@@ -1,0 +1,36 @@
+@inherits LocalizedComponent
+
+<MudDatePicker Label="@Label"
+               Date="_date"
+               DateChanged="OnDateChanged"
+               Editable="true"
+               Clearable="true"
+               Class="@Class"
+               data-testid="@TestId" />
+
+@code {
+    /// <summary>The label of the field.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>The day of the field, or <see langword="null"/>.</summary>
+    [Parameter]
+    public DateOnly? Value { get; set; }
+
+    /// <summary>Raised when the reader picks another day.</summary>
+    [Parameter]
+    public EventCallback<DateOnly?> ValueChanged { get; set; }
+
+    /// <summary>An additional CSS class of the field.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>The test identity of the field.</summary>
+    [Parameter]
+    public string? TestId { get; set; }
+
+    private DateTime? _date => Value?.ToDateTime(TimeOnly.MinValue);
+
+    private Task OnDateChanged(DateTime? date) =>
+        ValueChanged.InvokeAsync(date is { } value ? DateOnly.FromDateTime(value) : null);
+}

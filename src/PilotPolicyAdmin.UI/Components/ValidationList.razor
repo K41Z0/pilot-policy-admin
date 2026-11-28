@@ -1,0 +1,42 @@
+@inherits LocalizedComponent
+
+<MudText Typo="Typo.subtitle2" GutterBottom="true">@Ui["validation.title"]</MudText>
+
+@if (Report is null || Report.Issues.Count == 0)
+{
+    <MudAlert Severity="Severity.Success" Dense="true" data-testid="validation-none">@Ui["validation.none"]</MudAlert>
+}
+else
+{
+    <MudList T="string" Dense="true" Class="validation-list">
+        @foreach (PolicyIssue issue in Report.Issues)
+        {
+            <MudListItem T="string" data-testid="@($"issue-{issue.Code.Value}")">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudChip T="string" Size="Size.Small" Color="@ColorOf(issue.Level)">@LevelOf(issue.Level)</MudChip>
+                    <MudText Typo="Typo.body2">@Ui.Error(issue.Code)</MudText>
+                </MudStack>
+            </MudListItem>
+        }
+    </MudList>
+}
+
+@code {
+    /// <summary>The findings of the policy rules, or <see langword="null"/> when they are not known.</summary>
+    [Parameter]
+    public PolicyValidationReport? Report { get; set; }
+
+    private string LevelOf(ValidationLevel level) => level switch
+    {
+        ValidationLevel.Block => Ui["validation.block"],
+        ValidationLevel.Refer => Ui["validation.refer"],
+        _ => Ui["validation.warn"],
+    };
+
+    private static Color ColorOf(ValidationLevel level) => level switch
+    {
+        ValidationLevel.Block => Color.Error,
+        ValidationLevel.Refer => Color.Warning,
+        _ => Color.Info,
+    };
+}

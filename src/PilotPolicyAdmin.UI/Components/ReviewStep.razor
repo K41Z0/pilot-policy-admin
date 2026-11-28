@@ -1,0 +1,149 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+@inject NavigationManager Navigation
+@inject PolicyText Policy
+
+@if (Session.Draft is { } draft && Session.Line is { } line)
+{
+    <MudText Typo="Typo.h5" GutterBottom="true">@Ui["review.title"]</MudText>
+    <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["review.body"]</MudText>
+
+    <MudSimpleTable Dense="true" Class="review-table">
+        <tbody>
+            <tr>
+                <td>@Ui["review.quoteNumber"]</td>
+                <td data-testid="review-quote-number">@draft.QuoteNumber</td>
+            </tr>
+            <tr>
+                <td>@Ui["review.policyNumber"]</td>
+                <td data-testid="review-policy-number">@(draft.PolicyNumber ?? Ui["value.notSet"])</td>
+            </tr>
+            <tr>
+                <td>@Ui["review.status"]</td>
+                <td data-testid="review-status">@Ui[$"status.{StatusKey(draft.Status)}"]</td>
+            </tr>
+            <tr>
+                <td>@Ui["review.premium"]</td>
+                <td data-testid="review-premium">
+                    @(Session.Premium is { } snapshot ? Ui.Money(snapshot.Total, Session.Currency) : Ui["value.notSet"])
+                </td>
+            </tr>
+            <tr>
+                <td>@Ui["review.party"]</td>
+                <td data-testid="review-party">@InsuredName(draft)</td>
+            </tr>
+            <tr>
+                <td>@Ui["review.subject"]</td>
+                <td data-testid="review-subject">@Subject(draft)</td>
+            </tr>
+        </tbody>
+    </MudSimpleTable>
+
+    <MudText Typo="Typo.subtitle2" GutterBottom="true">@Ui["review.coverages"]</MudText>
+
+    @foreach (Coverage coverage in draft.ActiveCoverages)
+    {
+        <MudPaper Elevation="0" Class="review-coverage" data-testid="@($"review-coverage-{coverage.Code}")">
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.body1">@Ui.Coverage(coverage.Code)</MudText>
+                <MudSpacer />
+                @if (Session.RowOf(coverage.Code) is { } row)
+                {
+                    <MudText Typo="Typo.subtitle2">@Ui.Money(row.Premium, Session.Currency)</MudText>
+                }
+            </MudStack>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                @string.Join(" · ", coverage.Limits.Select(limit => Policy.Limit(limit, Session.Currency)))
+                @if (coverage.Deductibles.Count > 0)
+                {
+                    @string.Concat(" · ", Policy.Deductible(coverage.Deductibles[0], Session.Currency))
+                }
+            </MudText>
+            @if (Session.RowOf(coverage.Code) is { FactorsApplied.Count: > 0 } priced)
+            {
+                <MudText Typo="Typo.caption" Class="mud-text-secondary factors">
+                    @string.Join(Ui["value.separator"], priced.FactorsApplied.Select(factor =>
+                        $"{Ui.Factor(factor.Code)}: {Ui.Key(factor.BandKey)} × {factor.Multiplier.ToString("0.00", Localization.Culture)}"))
+                </MudText>
+            }
+        </MudPaper>
+    }
+
+    @if (Session.Report is { Referrals.Count: > 0 } referred)
+    {
+        <MudText Typo="Typo.subtitle2" GutterBottom="true">@Ui["review.openReferrals"]</MudText>
+        <MudList T="string" Dense="true">
+            @foreach (PolicyIssue issue in referred.Referrals)
+            {
+                <MudListItem T="string">@Ui.Error(issue.Code)</MudListItem>
+            }
+        </MudList>
+    }
+
+    <MudDivider Class="my-4" />
+
+    <MudStack Row="true" Spacing="2" Class="review-actions">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(draft.Status != PolicyStatus.Quote || Session.Report is not { IsValid: true })"
+                   OnClick="Bind"
+                   data-testid="bind-policy">@Ui["action.bind"]</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Secondary"
+                   Disabled="@(draft.Status != PolicyStatus.Bound)"
+                   OnClick="Issue"
+                   data-testid="issue-policy">@Ui["action.issue"]</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.DataObject"
+                   Disabled="@(!Session.CanShowDocument)"
+                   OnClick="ViewJson"
+                   data-testid="view-json">@Ui["action.viewJson"]</MudButton>
+    </MudStack>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.Changed += OnSessionChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Session.Changed -= OnSessionChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private void Bind() => Session.Bind();
+
+    private void Issue() => Session.Issue();
+
+    private void ViewJson() => Navigation.NavigateTo("/policy");
+
+    private string InsuredName(Policy draft) =>
+        draft.Parties.FirstOrDefault(party => party.Roles.HasFlag(PartyRoles.NamedInsured))?.FullName
+        ?? Ui["value.notSet"];
+
+    private string Subject(Policy draft) => draft.Objects.FirstOrDefault() switch
+    {
+        Vehicle vehicle => $"{vehicle.Make} {vehicle.Model} ({vehicle.Plate})",
+        PropertyLocation location => $"{location.Address?.City}, {location.Address?.Street}",
+        Trip trip => $"{string.Join(Ui["value.separator"], trip.DestinationCountries)}: " +
+            $"{Ui.Date(trip.StartDate ?? default)} – {Ui.Date(trip.EndDate ?? default)}",
+        _ => Ui["value.notSet"],
+    };
+
+    private static string StatusKey(PolicyStatus status) => status switch
+    {
+        PolicyStatus.Quote => "QUOTE",
+        PolicyStatus.Bound => "BOUND",
+        _ => "ISSUED",
+    };
+}

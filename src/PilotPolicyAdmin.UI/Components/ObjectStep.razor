@@ -1,0 +1,20 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+@if (Session.Line is { } line)
+{
+    @switch (line.SubjectType)
+    {
+        case InsuredObjectType.Vehicle:
+            <VehicleForm />
+            break;
+        case InsuredObjectType.PropertyLocation:
+            <PropertyForm />
+            break;
+        case InsuredObjectType.Trip:
+            <TripForm />
+            break;
+        default:
+            throw new InvalidOperationException($"The line {line.Code} insures an object the wizard has no form for.");
+    }
+}

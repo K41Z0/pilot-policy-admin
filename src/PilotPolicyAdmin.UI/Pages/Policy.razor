@@ -1,0 +1,24 @@
+@page "/policy"
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+<PageTitle>@Ui["policy.title"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="policy-title">@Ui["policy.title"]</MudText>
+<MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["policy.body"]</MudText>
+
+@if (Session.Draft is null)
+{
+    <MudAlert Severity="Severity.Info" data-testid="policy-empty">@Ui["policy.noDraft"]</MudAlert>
+}
+else if (!Session.CanShowDocument || Session.DocumentJson() is not { } json)
+{
+    <MudAlert Severity="Severity.Info" Class="mb-4" data-testid="policy-not-ready">@Ui["policy.notReady"]</MudAlert>
+    <ValidationList Report="Session.Report" />
+}
+else
+{
+    <MudPaper Elevation="2" Class="policy-json">
+        <pre data-testid="policy-json">@json</pre>
+    </MudPaper>
+}

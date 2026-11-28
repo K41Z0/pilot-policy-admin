@@ -2,6 +2,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PilotPolicyAdmin.Domain\PilotPolicyAdmin.Domain.csproj" />
+    <!-- The configured catalog is the data the domain is priced from, and ARCHITECTURE.md §8.2 holds
+         its validity with the domain tests ("every line loads"). The reference is test-only: the domain
+         library itself still references no project (§4.1, §4.6). -->
+    <ProjectReference Include="..\..\src\PilotPolicyAdmin.Infrastructure.Mock\PilotPolicyAdmin.Infrastructure.Mock.csproj" />
   </ItemGroup>
 
 </Project>

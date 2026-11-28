@@ -1,0 +1,204 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+<MudText Typo="Typo.subtitle1" GutterBottom="true">@Ui["field.party"]</MudText>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="6">
+        <MudTextField Label="@Ui["field.fullName"]"
+                      @bind-Value="_fullName"
+                      @bind-Value:after="Save"
+                      Required="true"
+                      data-testid="party-full-name" />
+    </MudItem>
+    <MudItem xs="12" md="6">
+        <MudTextField Label="@Ui["field.identifier"]"
+                      @bind-Value="_identifier"
+                      @bind-Value:after="Save"
+                      data-testid="party-identifier" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <DateField Label="@Ui["field.dateOfBirth"]"
+                   Value="_dateOfBirth"
+                   ValueChanged="OnDateOfBirth"
+                   TestId="party-date-of-birth" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudTextField Label="@Ui["field.email"]"
+                      @bind-Value="_email"
+                      @bind-Value:after="Save"
+                      InputType="InputType.Email"
+                      data-testid="party-email" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudTextField Label="@Ui["field.phone"]"
+                      @bind-Value="_phone"
+                      @bind-Value:after="Save"
+                      data-testid="party-phone" />
+    </MudItem>
+    <MudItem xs="12" md="3">
+        <MudSelect T="string"
+                   Label="@Ui["field.country"]"
+                   Value="_country"
+                   ValueChanged="OnCountry"
+                   Dense="true">
+            @foreach (string countryCode in Countries.Codes)
+            {
+                <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="12" md="3">
+        <MudTextField Label="@Ui["field.city"]"
+                      @bind-Value="_city"
+                      @bind-Value:after="Save"
+                      data-testid="party-city" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudTextField Label="@Ui["field.street"]"
+                      @bind-Value="_street"
+                      @bind-Value:after="Save"
+                      data-testid="party-street" />
+    </MudItem>
+    <MudItem xs="12" md="2">
+        <MudTextField Label="@Ui["field.postalCode"]"
+                      @bind-Value="_postalCode"
+                      @bind-Value:after="Save"
+                      data-testid="party-postal-code" />
+    </MudItem>
+</MudGrid>
+
+<MudDivider Class="my-4" />
+
+<MudStack Row="true" AlignItems="AlignItems.Center">
+    <MudCheckBox T="bool" Value="_isDriver" ValueChanged="OnDriver" Color="Color.Primary" />
+    <MudText Typo="Typo.body2">@Ui["field.driver"]</MudText>
+</MudStack>
+
+@if (_isDriver)
+{
+    <MudGrid Spacing="3" Class="mt-1">
+        <MudItem xs="12" md="4">
+            <MudTextField Label="@Ui["field.licenceNumber"]"
+                          @bind-Value="_licenceNumber"
+                          @bind-Value:after="Save"
+                          data-testid="party-licence-number" />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <DateField Label="@Ui["field.licenceSince"]"
+                       Value="_licenceSince"
+                       ValueChanged="OnLicenceSince"
+                       TestId="party-licence-since" />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudSelect T="string"
+                       Label="@Ui["field.licenceCountry"]"
+                       Value="_licenceCountry"
+                       ValueChanged="OnLicenceCountry"
+                       Dense="true">
+                @foreach (string countryCode in Countries.Codes)
+                {
+                    <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private Guid _partyId = Guid.NewGuid();
+    private string? _fullName;
+    private string? _identifier;
+    private DateOnly? _dateOfBirth;
+    private string? _email;
+    private string? _phone;
+    private string _country = "LV";
+    private string? _city;
+    private string? _street;
+    private string? _postalCode;
+    private bool _isDriver;
+    private string? _licenceNumber;
+    private DateOnly? _licenceSince;
+    private string _licenceCountry = "LV";
+
+    protected override void OnInitialized()
+    {
+        Party? insured = Session.Draft?.Parties.FirstOrDefault(party =>
+            party.Roles.HasFlag(PartyRoles.NamedInsured));
+
+        if (insured is null)
+        {
+            return;
+        }
+
+        _partyId = insured.PartyId;
+        _fullName = insured.FullName;
+        _identifier = insured.Identifier;
+        _dateOfBirth = insured.DateOfBirth;
+        _email = insured.Email;
+        _phone = insured.Phone;
+        _country = insured.Address?.Country ?? _country;
+        _city = insured.Address?.City;
+        _street = insured.Address?.Street;
+        _postalCode = insured.Address?.PostalCode;
+        _isDriver = insured.Roles.HasFlag(PartyRoles.Driver);
+        _licenceNumber = insured.LicenseNumber;
+        _licenceSince = insured.LicenseSince;
+        _licenceCountry = insured.LicenseCountry ?? _licenceCountry;
+    }
+
+    private void OnDateOfBirth(DateOnly? value)
+    {
+        _dateOfBirth = value;
+        Save();
+    }
+
+    private void OnCountry(string value)
+    {
+        _country = value;
+        Save();
+    }
+
+    private void OnDriver(bool value)
+    {
+        _isDriver = value;
+        Save();
+    }
+
+    private void OnLicenceSince(DateOnly? value)
+    {
+        _licenceSince = value;
+        Save();
+    }
+
+    private void OnLicenceCountry(string value)
+    {
+        _licenceCountry = value;
+        Save();
+    }
+
+    private void Save()
+    {
+        PartyRoles roles = PartyRoles.NamedInsured | (_isDriver ? PartyRoles.Driver : PartyRoles.None);
+
+        Party party = new()
+        {
+            PartyId = _partyId,
+            Type = PartyType.Individual,
+            Roles = roles,
+            FullName = Blank(_fullName),
+            Identifier = Blank(_identifier),
+            DateOfBirth = _dateOfBirth,
+            Email = Blank(_email),
+            Phone = Blank(_phone),
+            Address = new Address(_country, _city ?? string.Empty, _street ?? string.Empty, _postalCode ?? string.Empty),
+            LicenseNumber = _isDriver ? Blank(_licenceNumber) : null,
+            LicenseSince = _isDriver ? _licenceSince : null,
+            LicenseCountry = _isDriver ? _licenceCountry : null,
+        };
+
+        Session.SaveParty(party);
+    }
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

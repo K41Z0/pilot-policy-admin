@@ -78,10 +78,11 @@ host.
 ```text
 src/PilotPolicyAdmin.Domain/
     Common/       Result, Error, ErrorCode
-    Policies/     Policy, PolicyStatus, Party, InsuredObject, Vehicle, PropertyLocation, Trip,
-                  Coverage, Limit, Deductible, UnderwritingAnswer
-    Lines/        LineDefinition, CoverageDefinition, Rate, LimitSet, DeductibleOption,
-                  FactorDefinition, QuestionDefinition
+    Policies/     Policy, PolicyStatus, PolicyForm, PolicyNumberFormat, PolicyRuleCodes, Party,
+                  InsuredObject (Vehicle, PropertyLocation, Trip), Coverage, Limit, Deductible,
+                  UnderwritingAnswer, PolicyValidator, PolicyIssue, PolicyValidationReport
+    Lines/        LineDefinition, CoverageDefinition, CoverageRequirement, Rate, LimitSet,
+                  DeductibleOption, FactorDefinition, QuestionDefinition, FeeDefinition
     Rating/       RatingRequest, PremiumRow, PremiumSnapshot, RatingEngine, RatingErrors
 src/PilotPolicyAdmin.Application/
     Abstractions/ ports (ILineCatalog, IPolicyDraftStore, IRatingService, IPolicyDocumentBuilder,
@@ -305,6 +306,7 @@ before the rules are written; a rule that cannot fail is not a rule.
 | §4.13 no literal UI string | review (§8.4); a search for Cyrillic and English sentences in `.razor` files is part of it |
 | §4.14 errors shown by code | `UI.Tests`: an error result renders its mapped resource text |
 | §5.2–§5.5 catalog validity | domain tests: every line loads, and each invalid catalog is rejected |
+| the policy rules, `docs/policy-rules.md` | `Domain.Tests`, one test per rule: a valid draft of every status has no finding, and a draft with one broken rule reports it |
 | §6.1 the formula | `Domain.Tests` rating suite, exact expected values of `docs/rating-model-v1.md` §9 |
 | §6.2–§6.4 the document | §8.3, plus `Application.Tests` round-trip and re-rate |
 

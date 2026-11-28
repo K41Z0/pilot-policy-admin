@@ -1,0 +1,95 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+<MudPaper Elevation="2" Class="premium-panel">
+    <MudText Typo="Typo.subtitle1" GutterBottom="true">@Ui["premium.title"]</MudText>
+
+    @if (Session.Premium is { } snapshot)
+    {
+        <MudText Typo="Typo.h4" data-testid="premium-total">@Ui.Money(snapshot.Total, Session.Currency)</MudText>
+
+        <MudSimpleTable Dense="true" Class="premium-table">
+            <thead>
+                <tr>
+                    <th>@Ui["premium.rows"]</th>
+                    <th class="money">@Ui["premium.total"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (PremiumRow row in snapshot.Rows)
+                {
+                    <tr data-testid="@($"premium-row-{row.CoverageCode}")">
+                        <td>@Ui.Coverage(row.CoverageCode)</td>
+                        <td class="money">@Ui.Money(row.Premium, Session.Currency)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td>@Ui["premium.net"]</td>
+                    <td class="money">@Ui.Money(snapshot.Net, Session.Currency)</td>
+                </tr>
+                @if (snapshot.Adjustments.Count > 0)
+                {
+                    @foreach (Adjustment adjustment in snapshot.Adjustments)
+                    {
+                        <tr data-testid="@($"premium-adjustment-{adjustment.Code}")">
+                            <td>@adjustment.Label</td>
+                            <td class="money">@Ui.Money(adjustment.Amount, Session.Currency)</td>
+                        </tr>
+                    }
+                }
+                <tr>
+                    <td>@Ui["premium.fees"]</td>
+                    <td class="money">@Ui.Money(snapshot.Fees, Session.Currency)</td>
+                </tr>
+                <tr>
+                    <td>@Ui["premium.tax"]</td>
+                    <td class="money">@Ui.Money(snapshot.Tax, Session.Currency)</td>
+                </tr>
+            </tfoot>
+        </MudSimpleTable>
+
+        @if (snapshot.MinimumPremiumApplied)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">@Ui["premium.minimum"]</MudAlert>
+        }
+    }
+    else
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" data-testid="premium-empty">@Ui["premium.noPremium"]</MudAlert>
+    }
+
+    @if (Session.Failure is { } failure)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2" data-testid="premium-failure">@Ui.Error(failure)</MudAlert>
+    }
+    else if (Session.Premium is null && Session.PremiumFailure is { } premiumFailure)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2" data-testid="premium-failure">@Ui.Error(premiumFailure)</MudAlert>
+    }
+
+    <MudDivider Class="my-4" />
+
+    <ValidationList Report="Session.Report" />
+</MudPaper>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.Changed += OnSessionChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Session.Changed -= OnSessionChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+}
