@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Администратор полисов</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Оформление полиса по одной страховой линии за раз</value>
+  </data>
+  <data name="HomeIntro" xml:space="preserve">
+    <value>Опишите риск и страхователя, выберите покрытия, лимиты и франшизы, ответьте на вопросы андеррайтинга, рассчитайте премию, заключите и выпустите полис, затем прочитайте канонический JSON-документ, который он породил.</value>
+  </data>
+  <data name="HomeStatus" xml:space="preserve">
+    <value>Каркас готов: жизненный цикл полиса, каталог линий, движок тарификации и мастер оформления приходят вместе со слайсами, которые ими владеют.</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Страница не найдена</value>
+  </data>
+  <data name="NotFoundBody" xml:space="preserve">
+    <value>Страницы, которую вы запросили, в этом приложении нет.</value>
+  </data>
+</root>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain references no project and no framework package: BCL only (ARCHITECTURE.md §4.1). -->
+
+</Project>

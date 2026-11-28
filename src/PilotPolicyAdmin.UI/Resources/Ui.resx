@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Pilot Policy Admin</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Policy administration for one insurance line at a time</value>
+  </data>
+  <data name="HomeIntro" xml:space="preserve">
+    <value>Quote a risk, choose coverages, limits and deductibles, answer the underwriting questions, rate the premium, bind and issue the policy, then read the canonical JSON document it produced.</value>
+  </data>
+  <data name="HomeStatus" xml:space="preserve">
+    <value>The skeleton is in place: the policy lifecycle, the line catalog, the rating engine and the wizard arrive with the slices that own them.</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="NotFoundBody" xml:space="preserve">
+    <value>The page you asked for does not exist in this application.</value>
+  </data>
+</root>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PilotPolicyAdmin.Application\PilotPolicyAdmin.Application.csproj" />
+    <ProjectReference Include="..\PilotPolicyAdmin.Domain\PilotPolicyAdmin.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Registration, and the browser's localStorage behind a port (ARCHITECTURE.md §4.3). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.JSInterop" />
+  </ItemGroup>
+
+</Project>

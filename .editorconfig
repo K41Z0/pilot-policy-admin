@@ -1,0 +1,65 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,csproj,props,targets,razor,resx}]
+indent_size = 2
+
+[*.{razor,cshtml}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.py]
+indent_size = 4
+
+[*.cs]
+# Namespaces are declared file-scoped everywhere; a block namespace is a style error (IDE0161).
+csharp_style_namespace_declarations = file_scoped:error
+
+# `using` directives stay outside the namespace, system namespaces first (IDE0065, IDE0055).
+csharp_using_directive_placement = outside_namespace:error
+dotnet_sort_system_directives_first = true
+
+# Braces are their own, always — the style the compiler and the BCL use.
+csharp_prefer_braces = true:error
+csharp_new_line_before_open_brace = all
+
+# Avoid `var` for built-in types so the type is visible at the point of use.
+csharp_style_var_for_built_in_types = false:error
+csharp_style_var_when_type_is_apparent = false:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Expression bodies only where they stay one line long.
+csharp_style_expression_bodied_methods = false:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_expression_bodied_accessors = true:suggestion
+
+# Prefer modern pattern and null-check syntax.
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_not_pattern = true:suggestion
+csharp_style_prefer_extended_property_pattern = true:suggestion
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true:error
+
+dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_start_with_i.style = begins_with_i
+dotnet_naming_rule.interfaces_start_with_i.severity = error
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.begins_with_i.required_prefix = I
+dotnet_naming_style.begins_with_i.capitalization = pascal_case
+
+[tests/**.cs]
+# Test names are sentences — MethodName_Scenario_ExpectedBehavior — so they contain underscores.
+dotnet_diagnostic.CA1707.severity = none
+
+[src/PilotPolicyAdmin.Domain/Common/Error.cs]
+# Error is the name ARCHITECTURE.md §3.1–§3.2 gives the shared-kernel type. The rule exists for
+# languages in which Error is a reserved word; this solution is C# only, so the conflict is not a defect.
+dotnet_diagnostic.CA1716.severity = none
