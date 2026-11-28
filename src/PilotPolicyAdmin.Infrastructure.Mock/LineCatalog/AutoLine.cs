@@ -6,7 +6,7 @@ using static PilotPolicyAdmin.Infrastructure.Mock.LineCatalog.LineParts;
 namespace PilotPolicyAdmin.Infrastructure.Mock.LineCatalog;
 
 /// <summary>
-/// The personal auto line: eleven coverages, thirteen rating factors and twelve underwriting questions
+/// The personal auto line: eleven coverages, thirteen rating factors and thirteen questions
 /// (ARCHITECTURE.md §5.1, docs/rating-model-v1.md §4).
 /// </summary>
 /// <remarks>
@@ -15,6 +15,11 @@ namespace PilotPolicyAdmin.Infrastructure.Mock.LineCatalog;
 /// questions are its data; the rates, multipliers and thresholds are pilot placeholders, not market
 /// rates. Everything the engine reads is here and nothing about auto is in the engine, so a tariff
 /// change is an edit of this file and a bump of <see cref="LineDefinition.CatalogVersion"/>.
+/// </para>
+/// <para>
+/// The continuity-of-insurance factor reads <c>Q_AUTO_PRIOR_INSURANCE</c>, and the line asks that question:
+/// a factor whose source no question of the line asks can never be priced, so every quote of the line would
+/// be refused for a missing value. A question that prices a factor goes with the factor.
 /// </para>
 /// <para>
 /// Two choices differ from the draft, and both are corrections rather than additions:
@@ -326,6 +331,16 @@ internal static class AutoLine
         ],
         Questions =
         [
+            new QuestionDefinition
+            {
+                Code = "Q_AUTO_PRIOR_INSURANCE",
+                Label = "Was the vehicle insured without a gap in the last twelve months?",
+                Version = 1,
+                AnswerType = AnswerType.Choice,
+                RequiredFrom = PolicyStatus.Quote,
+                Options = ["PRIOR_YES", "PRIOR_NO"],
+                Effects = [FactorEffect("AUTO_PRIOR_INSURANCE")],
+            },
             new QuestionDefinition
             {
                 Code = "Q_AUTO_USAGE",

@@ -1,13 +1,43 @@
-@inherits LayoutComponentBase
+@inherits LocalizedLayout
+@inject ThemeService Theme
 
-<MudThemeProvider />
+<MudThemeProvider Theme="_theme" IsDarkMode="Theme.IsDark" />
 <MudPopoverProvider />
+<MudDialogProvider />
 
-<div class="shell">
-    <header class="shell-header">
-        <span class="shell-title">@UiText.AppTitle</span>
-    </header>
-    <main class="shell-main">
-        @Body
-    </main>
-</div>
+<MudLayout>
+    <MudAppBar Elevation="0" Class="app-bar">
+        <MudIconButton Icon="@Icons.Material.Filled.Policy" Href="/" Color="Color.Inherit" Edge="Edge.Start" />
+        <MudText Typo="Typo.subtitle1" Class="app-title" data-testid="app-title">@Ui["app.title"]</MudText>
+        <MudSpacer />
+        <LanguageSwitch />
+        <ThemeToggle />
+    </MudAppBar>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="app-content">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private readonly MudTheme _theme = new();
+
+    protected override void OnInitialized()
+    {
+        Theme.ThemeChanged += OnThemeChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Theme.ThemeChanged -= OnThemeChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+}

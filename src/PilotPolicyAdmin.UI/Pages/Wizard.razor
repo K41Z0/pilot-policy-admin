@@ -1,0 +1,81 @@
+@page "/wizard/{LobCode}"
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+<PageTitle>@Ui["app.title"]</PageTitle>
+
+@if (Session.Draft is null || Session.Line is null)
+{
+    <MudAlert Severity="Severity.Error" data-testid="wizard-empty">@Ui["policy.noDraft"]</MudAlert>
+}
+else
+{
+    <div class="wizard">
+        <section class="wizard-main">
+            <MudText Typo="Typo.h4" data-testid="wizard-title">@Ui.Line(Session.Line.Code)</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true" data-testid="wizard-quote-number">
+                @Ui.Format("wizard.quoteNumber", Session.Draft.QuoteNumber)
+            </MudText>
+
+            @if (Session.Failure is { } failure)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-4" data-testid="wizard-failure">@Ui.Error(failure)</MudAlert>
+            }
+
+            <MudProgressLinear Color="Color.Primary" Value="@Progress" Class="wizard-progress" />
+            <MudText Typo="Typo.caption" Class="mud-text-secondary mb-4" data-testid="wizard-progress">
+                @Ui.Format("wizard.progress", _step + 1, StepCount)
+            </MudText>
+
+            <MudStepper @bind-ActiveIndex="_step"
+                        NonLinear="true"
+
+                        Class="wizard-steps"
+                        data-testid="wizard-stepper">
+                <ChildContent>
+                    <MudStep Title="@Ui["step.party"]">
+                        <PartyStep />
+                    </MudStep>
+                    <MudStep Title="@Ui["step.object"]">
+                        <ObjectStep />
+                    </MudStep>
+                    <MudStep Title="@Ui["step.coverages"]">
+                        <CoverageStep />
+                    </MudStep>
+                    <MudStep Title="@Ui["step.questions"]">
+                        <QuestionStep />
+                    </MudStep>
+                    <MudStep Title="@Ui["step.review"]">
+                        <ReviewStep />
+                    </MudStep>
+                </ChildContent>
+            </MudStepper>
+        </section>
+
+        <aside class="wizard-side">
+            <PremiumPanel />
+        </aside>
+    </div>
+}
+
+@code {
+    private const int StepCount = 5;
+
+    /// <summary>The line code of the route, for example <c>LOB_AUTO</c>.</summary>
+    [Parameter]
+    public string LobCode { get; set; } = string.Empty;
+
+    private int _step;
+
+    private double Progress => (_step + 1) * 100d / StepCount;
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(LobCode))
+        {
+            Session.Start(LobCode);
+        }
+
+        base.OnParametersSet();
+    }
+}

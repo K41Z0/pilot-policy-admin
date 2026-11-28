@@ -1,0 +1,154 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+@inject PolicyText Policy
+
+<MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["coverage.hint"]</MudText>
+
+@if (Session.Draft is not null && Session.Line is { } line)
+{
+    <MudGrid Spacing="3">
+        @foreach (CoverageDefinition definition in line.Coverages)
+        {
+            <MudItem xs="12" md="6" xl="4">
+                <MudCard Elevation="1" Class="@($"coverage-card{(@IsSelected(definition) ? " selected" : string.Empty)}")"
+                         data-testid="@($"coverage-{definition.Code}")">
+                    <MudCardContent>
+                        <MudStack Row="true" AlignItems="AlignItems.Center">
+                            <MudCheckBox T="bool"
+                                         Value="@IsSelected(definition)"
+                                         ValueChanged="@(selected => OnSelected(definition, selected))"
+                                         Color="Color.Primary"
+                                         Dense="true" />
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.subtitle1">@Ui.Coverage(definition.Code)</MudText>
+                                @if (definition.Mandatory)
+                                {
+                                    <MudText Typo="Typo.caption" Class="mud-text-secondary">@Ui["coverage.mandatory"]</MudText>
+                                }
+                            </MudStack>
+                            <MudSpacer />
+                            @if (Session.RowOf(definition.Code) is { } row)
+                            {
+                                <MudText Typo="Typo.subtitle2" Color="Color.Primary">@Ui.Money(row.Premium, Session.Currency)</MudText>
+                            }
+                        </MudStack>
+
+                        @if (IsSelected(definition))
+                        {
+                            <MudStack Spacing="2" Class="mt-2">
+                                @if (definition.LimitSets.Count > 0)
+                                {
+                                    <MudSelect T="string"
+                                               Label="@Ui["coverage.limit"]"
+                                               Value="@CurrentLimitSetKey(definition)"
+                                               ValueChanged="@(key => OnLimitSet(definition, key))"
+                                               ToStringFunc="@(key => LimitSetText(definition, key))"
+                                               Dense="true"
+                                               data-testid="@($"limit-{definition.Code}")">
+                                        @foreach (LimitSet set in definition.LimitSets)
+                                        {
+                                            <MudSelectItem T="string" Value="@set.Key">@Policy.LimitSet(set, Session.Currency)</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                }
+
+                                @if (definition.Deductibles.Count > 0)
+                                {
+                                    <MudSelect T="DeductibleOption"
+                                               Label="@Ui["coverage.deductible"]"
+                                               Value="@CurrentDeductible(definition)"
+                                               ValueChanged="@(option => OnDeductible(definition, option))"
+                                               ToStringFunc="@(option => option is null ? Ui["value.notSet"] : Policy.DeductibleOption(option, Session.Currency))"
+                                               Dense="true"
+                                               data-testid="@($"deductible-{definition.Code}")">
+                                        @foreach (DeductibleOption option in definition.Deductibles)
+                                        {
+                                            <MudSelectItem T="DeductibleOption" Value="@option">@Policy.DeductibleOption(option, Session.Currency)</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                }
+
+                                @if (definition.Deductibles.Count == 0)
+                                {
+                                    <MudText Typo="Typo.caption" Class="mud-text-secondary">@Ui["coverage.noDeductible"]</MudText>
+                                }
+                            </MudStack>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        }
+    </MudGrid>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.Changed += OnSessionChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Session.Changed -= OnSessionChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private bool IsSelected(CoverageDefinition definition) =>
+        Session.Draft?.ActiveCoverages.Any(coverage =>
+            string.Equals(coverage.Code, definition.Code, StringComparison.Ordinal)) == true;
+
+    private Coverage? Chosen(CoverageDefinition definition) =>
+        Session.Draft?.ActiveCoverages.FirstOrDefault(coverage =>
+            string.Equals(coverage.Code, definition.Code, StringComparison.Ordinal));
+
+    private string? CurrentLimitSetKey(CoverageDefinition definition) =>
+        Chosen(definition) is { } coverage && definition.LimitSets.Count > 0
+            ? LimitSetMatcher.Find(definition, coverage)
+            : null;
+
+    private DeductibleOption? CurrentDeductible(CoverageDefinition definition)
+    {
+        if (Chosen(definition) is not { } coverage || coverage.Deductibles.Count == 0)
+        {
+            return null;
+        }
+
+        Deductible chosen = coverage.Deductibles[0];
+
+        return definition.Deductibles.FirstOrDefault(option =>
+            option.Type == chosen.Type
+            && option.Amount == chosen.Amount
+            && option.Basis == chosen.Basis
+            && string.Equals(option.Group, chosen.Group, StringComparison.Ordinal));
+    }
+
+    private string LimitSetText(CoverageDefinition definition, string? key) =>
+        key is not null && definition.FindLimitSet(key) is { } set
+            ? Policy.LimitSet(set, Session.Currency)
+            : Ui["value.notSet"];
+
+    private void OnSelected(CoverageDefinition definition, bool selected)
+    {
+        string? limitSetKey = selected
+            ? CurrentLimitSetKey(definition) ?? definition.LimitSets.FirstOrDefault()?.Key
+            : null;
+        DeductibleOption? deductible = selected
+            ? CurrentDeductible(definition) ?? definition.Deductibles.FirstOrDefault()
+            : null;
+
+        Session.SelectCoverage(definition.Code, limitSetKey, deductible, selected);
+    }
+
+    private void OnLimitSet(CoverageDefinition definition, string? key) =>
+        Session.SelectCoverage(definition.Code, key, CurrentDeductible(definition), selected: true);
+
+    private void OnDeductible(CoverageDefinition definition, DeductibleOption? option) =>
+        Session.SelectCoverage(definition.Code, CurrentLimitSetKey(definition), option, selected: true);
+}

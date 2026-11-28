@@ -1,0 +1,36 @@
+@inherits LocalizedComponent
+
+<MudSelect T="string"
+           Label="@Label"
+           SelectedValues="@Value"
+           SelectedValuesChanged="OnChanged"
+           MultiSelection="true"
+           Clearable="true"
+           Dense="true"
+           Class="@Class">
+    @foreach (string countryCode in Countries.Codes)
+    {
+        <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    /// <summary>The label of the field.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>The chosen country codes.</summary>
+    [Parameter]
+    public IReadOnlyList<string> Value { get; set; } = [];
+
+    /// <summary>Raised when the reader chooses other countries.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<string>> ValueChanged { get; set; }
+
+    /// <summary>An additional CSS class of the field.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    private Task OnChanged(IEnumerable<string> codes) =>
+        ValueChanged.InvokeAsync([.. codes.Where(code => !string.IsNullOrWhiteSpace(code))]);
+}

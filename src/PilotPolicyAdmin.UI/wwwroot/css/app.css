@@ -8,25 +8,145 @@ h1:focus {
     outline: none;
 }
 
-.shell {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-.shell-header {
-    padding: 0.75rem 2rem;
-    border-bottom: 1px solid #e0e0e0;
-}
-
-.shell-title {
-    font-size: 1.125rem;
+/* The shell of the application: the bar, the content, and the wizard's two columns. */
+.app-title {
+    margin-inline-start: 0.5rem;
     font-weight: 600;
 }
 
-.shell-main {
+.app-content {
+    padding-block: 1.5rem 3rem;
+}
+
+.home-intro {
+    max-width: 60rem;
+}
+
+.line-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.line-card .mud-card-content {
     flex: 1;
-    padding: 2rem;
+}
+
+/* The wizard: the steps on the left, the premium on the right, one column on a phone. */
+.wizard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.wizard-side {
+    position: sticky;
+    top: 1rem;
+}
+
+/* A grid track is only as narrow as the widest thing it may not break, and the step labels of the stepper do
+   not break: without this the column keeps the width of the label row on a phone and the page scrolls sideways. */
+.wizard-main,
+.wizard-side {
+    min-width: 0;
+}
+
+.wizard-progress {
+    margin-block-start: 0.5rem;
+    border-radius: 0.5rem;
+}
+
+.wizard-steps .mud-stepper-content {
+    padding-block: 1rem;
+}
+
+@media (max-width: 1100px) {
+    .wizard {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wizard-side {
+        position: static;
+        grid-row: 2;
+    }
+}
+
+/* The premium panel. */
+.premium-panel {
+    padding: 1rem;
+}
+
+.premium-table {
+    margin-block-start: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.premium-table .money,
+.review-table .money {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.premium-table tfoot td:first-child {
+    font-weight: 600;
+}
+
+/* The coverage cards. */
+.coverage-card {
+    height: 100%;
+    border: 1px solid transparent;
+}
+
+.coverage-card.selected {
+    border-color: var(--mud-palette-primary);
+}
+
+/* The underwriting questions. */
+.question-row {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.question-row:last-of-type {
+    border-bottom: none;
+}
+
+.traveller-row {
+    padding-block: 0.25rem;
+}
+
+/* The review and the document. */
+.review-coverage {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.review-coverage .factors {
+    display: block;
+    margin-block-start: 0.25rem;
+}
+
+.review-actions {
+    flex-wrap: wrap;
+}
+
+.policy-json {
+    padding: 1rem;
+    overflow: auto;
+    max-height: 75vh;
+}
+
+.policy-json pre {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.validation-list {
+    padding-block: 0;
 }
 
 #blazor-error-ui {

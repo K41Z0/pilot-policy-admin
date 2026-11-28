@@ -12,22 +12,715 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AppTitle" xml:space="preserve">
-    <value>Администратор полисов</value>
+  <data name="action.add" xml:space="preserve">
+    <value>Добавить</value>
   </data>
-  <data name="HomeTitle" xml:space="preserve">
-    <value>Оформление полиса по одной страховой линии за раз</value>
+  <data name="action.addTraveller" xml:space="preserve">
+    <value>Добавить путешественника</value>
   </data>
-  <data name="HomeIntro" xml:space="preserve">
-    <value>Опишите риск и страхователя, выберите покрытия, лимиты и франшизы, ответьте на вопросы андеррайтинга, рассчитайте премию, заключите и выпустите полис, затем прочитайте канонический JSON-документ, который он породил.</value>
+  <data name="action.back" xml:space="preserve">
+    <value>Назад</value>
   </data>
-  <data name="HomeStatus" xml:space="preserve">
-    <value>Каркас готов: жизненный цикл полиса, каталог линий, движок тарификации и мастер оформления приходят вместе со слайсами, которые ими владеют.</value>
+  <data name="action.bind" xml:space="preserve">
+    <value>Связать полис</value>
   </data>
-  <data name="NotFoundTitle" xml:space="preserve">
+  <data name="action.issue" xml:space="preserve">
+    <value>Выпустить полис</value>
+  </data>
+  <data name="action.next" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="action.of" xml:space="preserve">
+    <value>из</value>
+  </data>
+  <data name="action.remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="action.viewJson" xml:space="preserve">
+    <value>Смотреть JSON полиса</value>
+  </data>
+  <data name="app.home" xml:space="preserve">
+    <value>Главная</value>
+  </data>
+  <data name="app.language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="app.tagline" xml:space="preserve">
+    <value>Расчёт, премия, связывание и выпуск полиса одной линии</value>
+  </data>
+  <data name="app.theme.dark" xml:space="preserve">
+    <value>Тёмная тема</value>
+  </data>
+  <data name="app.theme.light" xml:space="preserve">
+    <value>Светлая тема</value>
+  </data>
+  <data name="app.title" xml:space="preserve">
+    <value>Пилотный Policy Admin</value>
+  </data>
+  <data name="coverage.deductible" xml:space="preserve">
+    <value>Франшиза</value>
+  </data>
+  <data name="coverage.groupDeductible" xml:space="preserve">
+    <value>Одна франшиза для A–D</value>
+  </data>
+  <data name="coverage.hint" xml:space="preserve">
+    <value>Выберите покрытия полиса, затем лимит и франшизу каждого. Премия пересчитывается на каждое изменение.</value>
+  </data>
+  <data name="coverage.limit" xml:space="preserve">
+    <value>Лимит</value>
+  </data>
+  <data name="coverage.mandatory" xml:space="preserve">
+    <value>Обязательно для линии</value>
+  </data>
+  <data name="coverage.noDeductible" xml:space="preserve">
+    <value>Без франшизы</value>
+  </data>
+  <data name="coverage.noLimit" xml:space="preserve">
+    <value>Лимит не выбирается</value>
+  </data>
+  <data name="coverage.selected" xml:space="preserve">
+    <value>Выбрано</value>
+  </data>
+  <data name="error.answer.coverage_missing" xml:space="preserve">
+    <value>Ответ требует покрытие, которое не выбрано.</value>
+  </data>
+  <data name="error.answer.missing" xml:space="preserve">
+    <value>Нет ответа на вопрос, обязательный для этого статуса.</value>
+  </data>
+  <data name="error.answer.object_unknown" xml:space="preserve">
+    <value>Ответ ссылается на объект вне полиса.</value>
+  </data>
+  <data name="error.answer.option_unknown" xml:space="preserve">
+    <value>Ответ не из вариантов вопроса.</value>
+  </data>
+  <data name="error.answer.party_unknown" xml:space="preserve">
+    <value>Ответ ссылается на сторону вне полиса.</value>
+  </data>
+  <data name="error.answer.question_unknown" xml:space="preserve">
+    <value>Ответ ссылается на вопрос, которого нет в каталоге.</value>
+  </data>
+  <data name="error.answer.stale_version" xml:space="preserve">
+    <value>Ответ дан на другую версию вопроса.</value>
+  </data>
+  <data name="error.answer.type_mismatch" xml:space="preserve">
+    <value>Ответ другого типа, чем ждёт вопрос.</value>
+  </data>
+  <data name="error.answer.value_invalid" xml:space="preserve">
+    <value>Ответ непригоден для своего типа.</value>
+  </data>
+  <data name="error.coverage.attribute_mismatch" xml:space="preserve">
+    <value>Покрытие повторяет категорию или уровень, которых нет в каталоге.</value>
+  </data>
+  <data name="error.coverage.duplicate" xml:space="preserve">
+    <value>Два активных покрытия одного объекта с одним кодом.</value>
+  </data>
+  <data name="error.coverage.financing_missing" xml:space="preserve">
+    <value>У объекта в кредите нет обязательного покрытия.</value>
+  </data>
+  <data name="error.coverage.limit_missing" xml:space="preserve">
+    <value>У покрытия нет лимита.</value>
+  </data>
+  <data name="error.coverage.limit_unknown" xml:space="preserve">
+    <value>Выбранные лимиты не из наборов, которые предлагает покрытие.</value>
+  </data>
+  <data name="error.coverage.mandatory_missing" xml:space="preserve">
+    <value>Не выбрано покрытие, которое линия требует всегда.</value>
+  </data>
+  <data name="error.coverage.missing" xml:space="preserve">
+    <value>В полисе нет активных покрытий.</value>
+  </data>
+  <data name="error.coverage.object_forbidden" xml:space="preserve">
+    <value>Покрытие уровня полиса ссылается на объект.</value>
+  </data>
+  <data name="error.coverage.object_required" xml:space="preserve">
+    <value>У покрытия объекта нет объекта.</value>
+  </data>
+  <data name="error.coverage.object_unknown" xml:space="preserve">
+    <value>Покрытие ссылается на объект вне полиса.</value>
+  </data>
+  <data name="error.coverage.requirement_unmet" xml:space="preserve">
+    <value>Не выполнено требование к сочетанию покрытий.</value>
+  </data>
+  <data name="error.coverage.unknown" xml:space="preserve">
+    <value>Версия каталога не предлагает это покрытие.</value>
+  </data>
+  <data name="error.deductible.above_limit" xml:space="preserve">
+    <value>Франшиза больше лимита, к которому применяется.</value>
+  </data>
+  <data name="error.deductible.group_conflict" xml:space="preserve">
+    <value>Покрытия одной группы несут разные франшизы.</value>
+  </data>
+  <data name="error.deductible.group_missing" xml:space="preserve">
+    <value>У покрытия с групповой франшизой нет франшизы группы.</value>
+  </data>
+  <data name="error.deductible.invalid" xml:space="preserve">
+    <value>Франшиза не соответствует своему типу.</value>
+  </data>
+  <data name="error.deductible.unknown" xml:space="preserve">
+    <value>Выбранная франшиза не предлагается покрытием.</value>
+  </data>
+  <data name="error.draft.source_unresolved" xml:space="preserve">
+    <value>Не хватает ответа, который нужен для расчёта премии.</value>
+  </data>
+  <data name="error.fallback" xml:space="preserve">
+    <value>Приложение отказало в запросе ({0}).</value>
+  </data>
+  <data name="error.limit.amount_invalid" xml:space="preserve">
+    <value>У лимита нет положительной суммы и он не производный.</value>
+  </data>
+  <data name="error.limit.derived_amount_mismatch" xml:space="preserve">
+    <value>Производный лимит не несёт процент от базового лимита.</value>
+  </data>
+  <data name="error.limit.derived_base_missing" xml:space="preserve">
+    <value>Производный лимит ссылается на невыбранное покрытие.</value>
+  </data>
+  <data name="error.limit.sum_insured_mismatch" xml:space="preserve">
+    <value>Лимит страховой суммы не равен стоимости объекта.</value>
+  </data>
+  <data name="error.object.details_missing" xml:space="preserve">
+    <value>У объекта нет нужной детали или деталь вне допустимых значений.</value>
+  </data>
+  <data name="error.object.duplicate_vin" xml:space="preserve">
+    <value>У двух объектов полиса один и тот же VIN.</value>
+  </data>
+  <data name="error.object.missing" xml:space="preserve">
+    <value>В полисе нет объекта страхования.</value>
+  </data>
+  <data name="error.object.replacement_cost_invalid" xml:space="preserve">
+    <value>Стоимость восстановления дома не положительная.</value>
+  </data>
+  <data name="error.object.sum_insured_missing" xml:space="preserve">
+    <value>Лимит — страховая сумма объекта, у которого её нет.</value>
+  </data>
+  <data name="error.object.traveller_unknown" xml:space="preserve">
+    <value>Путешественник не является стороной полиса.</value>
+  </data>
+  <data name="error.object.trip_cost_invalid" xml:space="preserve">
+    <value>Стоимость поездки отсутствует или отрицательна.</value>
+  </data>
+  <data name="error.object.trip_dates_invalid" xml:space="preserve">
+    <value>Даты поездки отсутствуют или идут назад.</value>
+  </data>
+  <data name="error.object.type_mismatch" xml:space="preserve">
+    <value>Объект не того вида, который страхует линия.</value>
+  </data>
+  <data name="error.object.vin_invalid" xml:space="preserve">
+    <value>Идентификационный номер не является VIN.</value>
+  </data>
+  <data name="error.party.driver_incomplete" xml:space="preserve">
+    <value>У водителя нет даты рождения или даты выдачи прав.</value>
+  </data>
+  <data name="error.party.identity_missing" xml:space="preserve">
+    <value>У стороны нет имени, кода или адреса.</value>
+  </data>
+  <data name="error.party.loss_payee_missing" xml:space="preserve">
+    <value>У объекта в кредите нет выгодоприобретателя в полисе.</value>
+  </data>
+  <data name="error.party.missing" xml:space="preserve">
+    <value>В полисе нет сторон.</value>
+  </data>
+  <data name="error.party.named_insured_count" xml:space="preserve">
+    <value>В полисе должен быть ровно один страхователь.</value>
+  </data>
+  <data name="error.party.role_missing" xml:space="preserve">
+    <value>Сторона без роли.</value>
+  </data>
+  <data name="error.party.type_fields" xml:space="preserve">
+    <value>У стороны заполнены поля другого типа.</value>
+  </data>
+  <data name="error.policy.catalog_mismatch" xml:space="preserve">
+    <value>Полис записывает другую версию каталога, чем та, по которой он проверяется.</value>
+  </data>
+  <data name="error.policy.catalog_version_invalid" xml:space="preserve">
+    <value>Версия каталога некорректна.</value>
+  </data>
+  <data name="error.policy.currency_invalid" xml:space="preserve">
+    <value>Валюта не является кодом валюты.</value>
+  </data>
+  <data name="error.policy.currency_mismatch" xml:space="preserve">
+    <value>Валюта полиса не совпадает с валютой линии.</value>
+  </data>
+  <data name="error.policy.form_invalid" xml:space="preserve">
+    <value>Форма полиса отсутствует там, где нужна, или задана там, где не нужна.</value>
+  </data>
+  <data name="error.policy.identity_invalid" xml:space="preserve">
+    <value>Идентификатор полиса непригоден.</value>
+  </data>
+  <data name="error.policy.jurisdiction_invalid" xml:space="preserve">
+    <value>Юрисдикция не является кодом страны.</value>
+  </data>
+  <data name="error.policy.line_code_invalid" xml:space="preserve">
+    <value>Код линии не соответствует форме кода линии.</value>
+  </data>
+  <data name="error.policy.line_mismatch" xml:space="preserve">
+    <value>Полис относится к другой линии, чем запись каталога, по которой он проверяется.</value>
+  </data>
+  <data name="error.policy.moment_invalid" xml:space="preserve">
+    <value>Моменты полиса идут не по порядку.</value>
+  </data>
+  <data name="error.policy.not_editable" xml:space="preserve">
+    <value>Полис уже не расчёт: изменить его нельзя.</value>
+  </data>
+  <data name="error.policy.not_found" xml:space="preserve">
+    <value>Сущности нет в полисе.</value>
+  </data>
+  <data name="error.policy.policy_number_invalid" xml:space="preserve">
+    <value>Номер полиса не соответствует форме для этой линии и года.</value>
+  </data>
+  <data name="error.policy.quote_date_invalid" xml:space="preserve">
+    <value>Расчёт датирован позже начала покрытия.</value>
+  </data>
+  <data name="error.policy.quote_number_invalid" xml:space="preserve">
+    <value>Номер расчёта не соответствует форме для этой линии.</value>
+  </data>
+  <data name="error.policy.status_invalid" xml:space="preserve">
+    <value>Операция недоступна в текущем статусе полиса.</value>
+  </data>
+  <data name="error.policy.term_invalid" xml:space="preserve">
+    <value>Срок полиса не тот, который продаёт линия.</value>
+  </data>
+  <data name="error.policy.travel_coverage_invalid" xml:space="preserve">
+    <value>Срок покрытия не содержит поездку.</value>
+  </data>
+  <data name="error.rating.catalog_unknown" xml:space="preserve">
+    <value>Линия с таким кодом и версией каталога не зарегистрирована.</value>
+  </data>
+  <data name="error.rating.config_invalid" xml:space="preserve">
+    <value>Каталог тарифов некорректен.</value>
+  </data>
+  <data name="error.rating.coverage_required_missing" xml:space="preserve">
+    <value>Не выбрано покрытие, которое требует линия.</value>
+  </data>
+  <data name="error.rating.coverage_unknown" xml:space="preserve">
+    <value>Выбранного покрытия нет в версии каталога.</value>
+  </data>
+  <data name="error.rating.deductible_unknown" xml:space="preserve">
+    <value>Вариант франшизы не предлагается покрытием.</value>
+  </data>
+  <data name="error.rating.exposure_unknown" xml:space="preserve">
+    <value>Ставка ссылается на сумму, которой нет в выборе.</value>
+  </data>
+  <data name="error.rating.factor_band_unknown" xml:space="preserve">
+    <value>Значение фактора не попадает ни в одну полосу.</value>
+  </data>
+  <data name="error.rating.factor_missing" xml:space="preserve">
+    <value>Нет значения фактора, который участвует в цене покрытия.</value>
+  </data>
+  <data name="error.rating.limit_unknown" xml:space="preserve">
+    <value>Набор лимитов не предлагается покрытием.</value>
+  </data>
+  <data name="error.underwriting.declined" xml:space="preserve">
+    <value>Ответ отклоняет риск: связать полис нельзя.</value>
+  </data>
+  <data name="error.underwriting.referred" xml:space="preserve">
+    <value>Ответ отправляет полис на ручную проверку: автоматически связать нельзя.</value>
+  </data>
+  <data name="field.activities" xml:space="preserve">
+    <value>Спорт в поездке</value>
+  </data>
+  <data name="field.annualMileage" xml:space="preserve">
+    <value>Годовой пробег, км</value>
+  </data>
+  <data name="field.antiTheft" xml:space="preserve">
+    <value>Есть противоугонное устройство</value>
+  </data>
+  <data name="field.bodyType" xml:space="preserve">
+    <value>Тип кузова</value>
+  </data>
+  <data name="field.city" xml:space="preserve">
+    <value>Город</value>
+  </data>
+  <data name="field.construction" xml:space="preserve">
+    <value>Конструкция</value>
+  </data>
+  <data name="field.contentsValue" xml:space="preserve">
+    <value>Стоимость домашнего имущества</value>
+  </data>
+  <data name="field.costNew" xml:space="preserve">
+    <value>Стоимость нового</value>
+  </data>
+  <data name="field.country" xml:space="preserve">
+    <value>Страна</value>
+  </data>
+  <data name="field.cruise" xml:space="preserve">
+    <value>Поездка включает круиз</value>
+  </data>
+  <data name="field.dateOfBirth" xml:space="preserve">
+    <value>Дата рождения</value>
+  </data>
+  <data name="field.destinations" xml:space="preserve">
+    <value>Страны поездки</value>
+  </data>
+  <data name="field.driver" xml:space="preserve">
+    <value>Это лицо управляет застрахованным автомобилем</value>
+  </data>
+  <data name="field.email" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="field.enginePower" xml:space="preserve">
+    <value>Мощность двигателя, кВт</value>
+  </data>
+  <data name="field.financed" xml:space="preserve">
+    <value>В лизинге или кредите</value>
+  </data>
+  <data name="field.floodZone" xml:space="preserve">
+    <value>Зона затопления</value>
+  </data>
+  <data name="field.form" xml:space="preserve">
+    <value>Форма полиса</value>
+  </data>
+  <data name="field.fuel" xml:space="preserve">
+    <value>Топливо</value>
+  </data>
+  <data name="field.fullName" xml:space="preserve">
+    <value>ФИО</value>
+  </data>
+  <data name="field.hasFuelTank" xml:space="preserve">
+    <value>Топливный бак или газовое оборудование</value>
+  </data>
+  <data name="field.hasPool" xml:space="preserve">
+    <value>Бассейн на участке</value>
+  </data>
+  <data name="field.identifier" xml:space="preserve">
+    <value>Персональный код</value>
+  </data>
+  <data name="field.insuranceToValue" xml:space="preserve">
+    <value>Лимит к стоимости восстановления, %</value>
+  </data>
+  <data name="field.leakProtection" xml:space="preserve">
+    <value>Датчики протечки или отсекатель воды</value>
+  </data>
+  <data name="field.licence" xml:space="preserve">
+    <value>Водительское удостоверение</value>
+  </data>
+  <data name="field.licenceCountry" xml:space="preserve">
+    <value>Страна выдачи</value>
+  </data>
+  <data name="field.licenceNumber" xml:space="preserve">
+    <value>Номер удостоверения</value>
+  </data>
+  <data name="field.licenceSince" xml:space="preserve">
+    <value>Дата выдачи</value>
+  </data>
+  <data name="field.livingArea" xml:space="preserve">
+    <value>Площадь, м²</value>
+  </data>
+  <data name="field.make" xml:space="preserve">
+    <value>Марка</value>
+  </data>
+  <data name="field.marketValue" xml:space="preserve">
+    <value>Рыночная стоимость</value>
+  </data>
+  <data name="field.model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="field.occupancy" xml:space="preserve">
+    <value>Проживание</value>
+  </data>
+  <data name="field.party" xml:space="preserve">
+    <value>Страхователь</value>
+  </data>
+  <data name="field.phone" xml:space="preserve">
+    <value>Телефон в международном формате</value>
+  </data>
+  <data name="field.plate" xml:space="preserve">
+    <value>Регистрационный номер</value>
+  </data>
+  <data name="field.postalCode" xml:space="preserve">
+    <value>Почтовый индекс</value>
+  </data>
+  <data name="field.property" xml:space="preserve">
+    <value>Недвижимость</value>
+  </data>
+  <data name="field.propertyUsage" xml:space="preserve">
+    <value>Использование дома</value>
+  </data>
+  <data name="field.protectionClass" xml:space="preserve">
+    <value>Класс пожарной охраны, 1–10</value>
+  </data>
+  <data name="field.purchaseDate" xml:space="preserve">
+    <value>Дата покупки</value>
+  </data>
+  <data name="field.purpose" xml:space="preserve">
+    <value>Цель поездки</value>
+  </data>
+  <data name="field.replacementCost" xml:space="preserve">
+    <value>Стоимость восстановления</value>
+  </data>
+  <data name="field.roofAge" xml:space="preserve">
+    <value>Возраст крыши, лет</value>
+  </data>
+  <data name="field.roofType" xml:space="preserve">
+    <value>Тип крыши</value>
+  </data>
+  <data name="field.safety" xml:space="preserve">
+    <value>Пассивная безопасность</value>
+  </data>
+  <data name="field.security" xml:space="preserve">
+    <value>Охранная сигнализация</value>
+  </data>
+  <data name="field.street" xml:space="preserve">
+    <value>Улица и дом</value>
+  </data>
+  <data name="field.travellerName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="field.travellers" xml:space="preserve">
+    <value>Путешественники</value>
+  </data>
+  <data name="field.trip" xml:space="preserve">
+    <value>Поездка</value>
+  </data>
+  <data name="field.tripCost" xml:space="preserve">
+    <value>Стоимость поездки</value>
+  </data>
+  <data name="field.tripEnd" xml:space="preserve">
+    <value>Последний день</value>
+  </data>
+  <data name="field.tripStart" xml:space="preserve">
+    <value>Первый день</value>
+  </data>
+  <data name="field.tripType" xml:space="preserve">
+    <value>Тип поездки</value>
+  </data>
+  <data name="field.usage" xml:space="preserve">
+    <value>Использование автомобиля</value>
+  </data>
+  <data name="field.vehicle" xml:space="preserve">
+    <value>Автомобиль</value>
+  </data>
+  <data name="field.vin" xml:space="preserve">
+    <value>VIN</value>
+  </data>
+  <data name="field.year" xml:space="preserve">
+    <value>Год выпуска</value>
+  </data>
+  <data name="field.yearBuilt" xml:space="preserve">
+    <value>Год постройки</value>
+  </data>
+  <data name="home.details" xml:space="preserve">
+    <value>{0} покрытий, {1} вопросов</value>
+  </data>
+  <data name="home.intro" xml:space="preserve">
+    <value>Полис относится к одной линии. Выберите линию, опишите риск, выберите покрытия, лимиты и франшизы, ответьте на вопросы андеррайтинга, рассчитайте премию, свяжите и выпустите полис — и посмотрите JSON полиса.</value>
+  </data>
+  <data name="home.start" xml:space="preserve">
+    <value>Начать расчёт</value>
+  </data>
+  <data name="home.title" xml:space="preserve">
+    <value>Выберите линию страхования</value>
+  </data>
+  <data name="notFound.body" xml:space="preserve">
+    <value>Такой страницы в приложении нет.</value>
+  </data>
+  <data name="notFound.title" xml:space="preserve">
     <value>Страница не найдена</value>
   </data>
-  <data name="NotFoundBody" xml:space="preserve">
-    <value>Страницы, которую вы запросили, в этом приложении нет.</value>
+  <data name="policy.body" xml:space="preserve">
+    <value>Канонический документ полиса: одна линия, стороны, объект, покрытия, ответы, премия и моменты аудита.</value>
+  </data>
+  <data name="policy.noDraft" xml:space="preserve">
+    <value>В сессии нет полиса. Начните расчёт с главной страницы.</value>
+  </data>
+  <data name="policy.notReady" xml:space="preserve">
+    <value>Документ появится, когда черновик пройдёт правила своего статуса.</value>
+  </data>
+  <data name="policy.title" xml:space="preserve">
+    <value>JSON полиса</value>
+  </data>
+  <data name="premium.adjustments" xml:space="preserve">
+    <value>Надбавки</value>
+  </data>
+  <data name="premium.factors" xml:space="preserve">
+    <value>Факторы</value>
+  </data>
+  <data name="premium.fees" xml:space="preserve">
+    <value>Сборы</value>
+  </data>
+  <data name="premium.minimum" xml:space="preserve">
+    <value>Итог поднят до минимальной премии линии</value>
+  </data>
+  <data name="premium.net" xml:space="preserve">
+    <value>Нетто</value>
+  </data>
+  <data name="premium.noPremium" xml:space="preserve">
+    <value>Премия появится, когда покрытия и ответы опишут риск.</value>
+  </data>
+  <data name="premium.rows" xml:space="preserve">
+    <value>Строки покрытий</value>
+  </data>
+  <data name="premium.tax" xml:space="preserve">
+    <value>Налог</value>
+  </data>
+  <data name="premium.title" xml:space="preserve">
+    <value>Премия</value>
+  </data>
+  <data name="premium.total" xml:space="preserve">
+    <value>Итого</value>
+  </data>
+  <data name="question.countries" xml:space="preserve">
+    <value>Страны</value>
+  </data>
+  <data name="question.dateFrom" xml:space="preserve">
+    <value>С</value>
+  </data>
+  <data name="question.dateTo" xml:space="preserve">
+    <value>По</value>
+  </data>
+  <data name="question.hint" xml:space="preserve">
+    <value>Ответ влияет на тариф или отправляет полис на ручную проверку. Премия и замечания обновляются сразу.</value>
+  </data>
+  <data name="question.no" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="question.notAnswered" xml:space="preserve">
+    <value>Нет ответа</value>
+  </data>
+  <data name="question.party" xml:space="preserve">
+    <value>Сторона</value>
+  </data>
+  <data name="question.requiredFrom" xml:space="preserve">
+    <value>Требуется с этапа {0}</value>
+  </data>
+  <data name="question.travellers" xml:space="preserve">
+    <value>Путешественники</value>
+  </data>
+  <data name="question.yes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="review.body" xml:space="preserve">
+    <value>Расчёт связывается с номером полиса своей линии и года, затем выпускается. Документ строится из черновика и посчитанной премии.</value>
+  </data>
+  <data name="review.coverages" xml:space="preserve">
+    <value>Покрытия</value>
+  </data>
+  <data name="review.openReferrals" xml:space="preserve">
+    <value>Открытые направления на проверку</value>
+  </data>
+  <data name="review.party" xml:space="preserve">
+    <value>Страхователь</value>
+  </data>
+  <data name="review.policyNumber" xml:space="preserve">
+    <value>Номер полиса</value>
+  </data>
+  <data name="review.premium" xml:space="preserve">
+    <value>Премия</value>
+  </data>
+  <data name="review.quoteNumber" xml:space="preserve">
+    <value>Номер расчёта</value>
+  </data>
+  <data name="review.status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="review.subject" xml:space="preserve">
+    <value>Объект</value>
+  </data>
+  <data name="review.title" xml:space="preserve">
+    <value>Проверка полиса</value>
+  </data>
+  <data name="status.BOUND" xml:space="preserve">
+    <value>Связан</value>
+  </data>
+  <data name="status.ISSUED" xml:space="preserve">
+    <value>Выпущен</value>
+  </data>
+  <data name="status.QUOTE" xml:space="preserve">
+    <value>Расчёт</value>
+  </data>
+  <data name="step.coverages" xml:space="preserve">
+    <value>Покрытия</value>
+  </data>
+  <data name="step.object" xml:space="preserve">
+    <value>Объект</value>
+  </data>
+  <data name="step.party" xml:space="preserve">
+    <value>Страхователь</value>
+  </data>
+  <data name="step.questions" xml:space="preserve">
+    <value>Андеррайтинг</value>
+  </data>
+  <data name="step.review" xml:space="preserve">
+    <value>Проверка</value>
+  </data>
+  <data name="validation.block" xml:space="preserve">
+    <value>Блокирует</value>
+  </data>
+  <data name="validation.none" xml:space="preserve">
+    <value>Черновик соответствует правилам своего статуса.</value>
+  </data>
+  <data name="validation.refer" xml:space="preserve">
+    <value>Ручная проверка</value>
+  </data>
+  <data name="validation.title" xml:space="preserve">
+    <value>Замечания</value>
+  </data>
+  <data name="validation.warn" xml:space="preserve">
+    <value>Предупреждение</value>
+  </data>
+  <data name="value.aggregate" xml:space="preserve">
+    <value>агрегатный</value>
+  </data>
+  <data name="value.amountOf" xml:space="preserve">
+    <value>{0} от {1}</value>
+  </data>
+  <data name="value.and" xml:space="preserve">
+    <value>и</value>
+  </data>
+  <data name="value.days" xml:space="preserve">
+    <value>{0} дн.</value>
+  </data>
+  <data name="value.fixed" xml:space="preserve">
+    <value>Фиксированная</value>
+  </data>
+  <data name="value.none" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="value.notSet" xml:space="preserve">
+    <value>не задано</value>
+  </data>
+  <data name="value.perAccident" xml:space="preserve">
+    <value>на происшествие</value>
+  </data>
+  <data name="value.perClaim" xml:space="preserve">
+    <value>на убыток</value>
+  </data>
+  <data name="value.perDay" xml:space="preserve">
+    <value>в день</value>
+  </data>
+  <data name="value.perEvent" xml:space="preserve">
+    <value>на событие</value>
+  </data>
+  <data name="value.perItem" xml:space="preserve">
+    <value>на предмет</value>
+  </data>
+  <data name="value.perOccurrence" xml:space="preserve">
+    <value>на случай</value>
+  </data>
+  <data name="value.perPerson" xml:space="preserve">
+    <value>на человека</value>
+  </data>
+  <data name="value.percent" xml:space="preserve">
+    <value>Процент</value>
+  </data>
+  <data name="value.percentOf" xml:space="preserve">
+    <value>{0} % от {1}</value>
+  </data>
+  <data name="value.separator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="value.sumInsured" xml:space="preserve">
+    <value>страховая сумма</value>
+  </data>
+  <data name="value.waitingDays" xml:space="preserve">
+    <value>Дни ожидания</value>
+  </data>
+  <data name="wizard.progress" xml:space="preserve">
+    <value>Шаг {0} из {1}</value>
+  </data>
+  <data name="wizard.quoteNumber" xml:space="preserve">
+    <value>Расчёт {0}</value>
+  </data>
+  <data name="wizard.title" xml:space="preserve">
+    <value>Новый полис</value>
   </data>
 </root>

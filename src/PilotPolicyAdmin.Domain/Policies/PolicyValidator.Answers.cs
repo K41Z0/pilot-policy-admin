@@ -165,11 +165,9 @@ public static partial class PolicyValidator
 
                 break;
             case PartyListValue list:
-                if (list.PartyIds.Count == 0)
-                {
-                    yield return Block(PolicyRuleCodes.AnswerValueInvalid, question.Code);
-                }
-
+                // An empty list is an answer, not a gap: "no other household member drives the vehicle" is a
+                // fact about the risk, and a question that needs at least one party enforces that where the
+                // parties are (the travellers of a trip are required by the object, not by the answer).
                 foreach (Guid partyId in list.PartyIds.Where(partyId => policy.FindParty(partyId) is null))
                 {
                     yield return Block(PolicyRuleCodes.AnswerPartyUnknown, question.Code);

@@ -1,7 +1,30 @@
 @page "/"
+@inject ILineCatalog Catalog
+@inherits LocalizedComponent
 
-<PageTitle>@UiText.AppTitle</PageTitle>
+<PageTitle>@Ui["app.title"]</PageTitle>
 
-<MudText Typo="Typo.h4" data-testid="home-title">@UiText.HomeTitle</MudText>
-<MudText Typo="Typo.body1" data-testid="home-intro">@UiText.HomeIntro</MudText>
-<MudText Typo="Typo.caption" data-testid="home-status">@UiText.HomeStatus</MudText>
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="home-title">@Ui["home.title"]</MudText>
+<MudText Typo="Typo.body1" Class="mud-text-secondary home-intro" data-testid="home-intro">@Ui["home.intro"]</MudText>
+
+<MudGrid Spacing="4" Class="mt-4">
+    @foreach (LineDefinition line in Catalog.Lines)
+    {
+        <MudItem xs="12" md="4">
+            <MudCard Elevation="2" Class="line-card" data-testid="@($"line-{line.Code}")">
+                <MudCardContent>
+                    <MudText Typo="Typo.h5">@Ui.Line(line.Code)</MudText>
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                        @Ui.Format("home.details", line.Coverages.Count, line.Questions.Count)
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Href="@($"/wizard/{line.Code}")"
+                               data-testid="@($"start-{line.Code}")">@Ui["home.start"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>

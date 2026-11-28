@@ -1,7 +1,8 @@
 @page "/not-found"
 @layout MainLayout
+@inherits LocalizedComponent
 
-<PageTitle>@UiText.NotFoundTitle</PageTitle>
+<PageTitle>@Ui["notFound.title"]</PageTitle>
 
-<MudText Typo="Typo.h5">@UiText.NotFoundTitle</MudText>
-<MudText Typo="Typo.body1">@UiText.NotFoundBody</MudText>
+<MudText Typo="Typo.h5">@Ui["notFound.title"]</MudText>
+<MudText Typo="Typo.body1">@Ui["notFound.body"]</MudText>

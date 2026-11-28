@@ -217,6 +217,17 @@ public sealed class AutoLineConfigurationTests
             Assert.IsTrue(factor.AppliesTo.All(code => code == "*" || auto.FindCoverage(code) is not null),
                 $"{factor.Code} prices a coverage the line does not offer.");
 
+            // A source that names a question the line does not ask can never be priced: the request would
+            // have no value for it and every quote would be refused. A sum of questions is checked term by term.
+            foreach (string term in factor.Source.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (term.StartsWith("Q_", StringComparison.Ordinal))
+                {
+                    Assert.IsNotNull(auto.FindQuestion(term),
+                        $"{factor.Code} reads {term}, which the line does not ask.");
+                }
+            }
+
             if (auto.FindQuestion(factor.Source) is { } source)
             {
                 Assert.IsTrue(
