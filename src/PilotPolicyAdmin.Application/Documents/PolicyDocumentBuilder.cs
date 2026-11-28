@@ -71,11 +71,11 @@ public static class PolicyDocumentBuilder
         PolicyId = draft.PolicyId,
         QuoteNumber = draft.QuoteNumber,
         PolicyNumber = draft.PolicyNumber,
-        Status = StatusKey(draft.Status),
+        Status = PolicyDocumentCodes.Key(draft.Status),
         LobCode = draft.LobCode,
         CatalogVersion = draft.CatalogVersion,
         PlanCode = draft.PlanCode,
-        PolicyFormCode = draft.Form is { } form ? FormKey(form) : null,
+        PolicyFormCode = draft.Form is { } form ? PolicyDocumentCodes.Key(form) : null,
         JurisdictionCode = draft.JurisdictionCode,
         Currency = draft.Currency,
         EffectiveDate = draft.EffectiveDate,
@@ -90,8 +90,8 @@ public static class PolicyDocumentBuilder
     private static PolicyDocumentParty Party(Domain.Policies.Party party) => new()
     {
         PartyId = party.PartyId,
-        PartyType = party.Type == PartyType.Organization ? "ORGANIZATION" : "INDIVIDUAL",
-        Roles = RoleKeys(party.Roles),
+        PartyType = PolicyDocumentCodes.Key(party.Type),
+        Roles = PolicyDocumentCodes.Keys(party.Roles),
         FullName = party.FullName,
         LegalName = party.LegalName,
         Identifier = party.Identifier,
@@ -118,7 +118,7 @@ public static class PolicyDocumentBuilder
     private static PolicyDocumentObject InsuredObject(InsuredObject insuredObject) => new()
     {
         ObjectId = insuredObject.ObjectId,
-        ObjectType = ObjectTypeKey(insuredObject.ObjectType),
+        ObjectType = PolicyDocumentCodes.Key(insuredObject.ObjectType),
         ExternalRef = insuredObject.ExternalRef,
         SumInsured = insuredObject.SumInsured,
         Details = insuredObject switch
@@ -142,16 +142,16 @@ public static class PolicyDocumentBuilder
         Add(details, "model", vehicle.Model);
         Add(details, "year", vehicle.Year);
         Add(details, "bodyType", vehicle.BodyType);
-        Add(details, "fuel", vehicle.Fuel is { } fuel ? FuelKey(fuel) : null);
+        Add(details, "fuel", vehicle.Fuel is { } fuel ? PolicyDocumentCodes.Key(fuel) : null);
         Add(details, "enginePowerKw", vehicle.EnginePowerKw);
         Add(details, "costNew", vehicle.CostNew);
         Add(details, "marketValue", vehicle.MarketValue);
         Add(details, "purchaseDate", vehicle.PurchaseDate);
         Add(details, "plate", vehicle.Plate);
-        Add(details, "usage", vehicle.Usage is { } usage ? UsageKey(usage) : null);
+        Add(details, "usage", vehicle.Usage is { } usage ? PolicyDocumentCodes.Key(usage) : null);
         Add(details, "annualMileage", vehicle.AnnualMileage);
         Add(details, "garagingTerritory", vehicle.GaragingTerritory);
-        Add(details, "safetyDevices", vehicle.SafetyDevices is { } safety ? SafetyKey(safety) : null);
+        Add(details, "safetyDevices", vehicle.SafetyDevices is { } safety ? PolicyDocumentCodes.Key(safety) : null);
         Add(details, "antiTheft", vehicle.AntiTheft);
         Add(details, "isLeasedOrFinanced", vehicle.IsLeasedOrFinanced);
         return details;
@@ -161,21 +161,21 @@ public static class PolicyDocumentBuilder
     private static JsonObject PropertyDetails(PropertyLocation location)
     {
         JsonObject details = [];
-        Add(details, "constructionType", location.ConstructionType is { } construction ? ConstructionKey(construction) : null);
+        Add(details, "constructionType", location.ConstructionType is { } construction ? PolicyDocumentCodes.Key(construction) : null);
         Add(details, "yearBuilt", location.YearBuilt);
         Add(details, "protectionClass", location.ProtectionClass);
-        Add(details, "occupancy", location.Occupancy is { } occupancy ? OccupancyKey(occupancy) : null);
-        Add(details, "usage", location.Usage is { } usage ? PropertyUsageKey(usage) : null);
+        Add(details, "occupancy", location.Occupancy is { } occupancy ? PolicyDocumentCodes.Key(occupancy) : null);
+        Add(details, "usage", location.Usage is { } usage ? PolicyDocumentCodes.Key(usage) : null);
         Add(details, "replacementCost", location.ReplacementCost);
         Add(details, "contentsValue", location.ContentsValue);
         Add(details, "roofType", location.RoofType);
         Add(details, "roofAge", location.RoofAge);
         Add(details, "livingAreaSqm", location.LivingAreaSqm);
-        Add(details, "security", location.Security is { } security ? AlarmKey(security) : null);
+        Add(details, "security", location.Security is { } security ? PolicyDocumentCodes.Key(security) : null);
         Add(details, "leakProtection", location.LeakProtection);
         Add(details, "hasPool", location.HasPool);
         Add(details, "hasFuelTank", location.HasFuelTank);
-        Add(details, "floodZone", location.FloodZone is { } floodZone ? FloodZoneKey(floodZone) : null);
+        Add(details, "floodZone", location.FloodZone is { } floodZone ? PolicyDocumentCodes.Key(floodZone) : null);
         Add(details, "insuranceToValuePercent", location.InsuranceToValuePercent);
         Add(details, "address", location.Address is { } address ? Writer(Address(address)) : null);
         return details;
@@ -189,10 +189,10 @@ public static class PolicyDocumentBuilder
         Add(details, "startDate", trip.StartDate);
         Add(details, "endDate", trip.EndDate);
         Add(details, "tripCost", trip.TripCost);
-        Add(details, "tripType", trip.TripType is { } tripType ? TripTypeKey(tripType) : null);
-        Add(details, "purpose", trip.Purpose is { } purpose ? PurposeKey(purpose) : null);
+        Add(details, "tripType", trip.TripType is { } tripType ? PolicyDocumentCodes.Key(tripType) : null);
+        Add(details, "purpose", trip.Purpose is { } purpose ? PolicyDocumentCodes.Key(purpose) : null);
         Add(details, "hasCruise", trip.HasCruise);
-        Add(details, "activities", trip.Activities is { } activities ? ActivityKey(activities) : null);
+        Add(details, "activities", trip.Activities is { } activities ? PolicyDocumentCodes.Key(activities) : null);
         Add(details, "travellerPartyIds", trip.TravellerPartyIds.Count == 0 ? null : List(trip.TravellerPartyIds));
         return details;
     }
@@ -203,15 +203,15 @@ public static class PolicyDocumentBuilder
         CoverageId = coverage.CoverageId,
         CoverageCode = coverage.Code,
         NameSnapshot = coverage.NameSnapshot,
-        Category = CategoryKey(coverage.Category),
-        AppliesTo = coverage.Scope == CoverageScope.PerPolicy ? "POLICY" : "OBJECT",
+        Category = PolicyDocumentCodes.Key(coverage.Category),
+        AppliesTo = PolicyDocumentCodes.Key(coverage.Scope),
         ObjectId = coverage.ObjectId,
-        Status = coverage.Status == CoverageStatus.Removed ? "REMOVED" : "ACTIVE",
+        Status = PolicyDocumentCodes.Key(coverage.Status),
         SelectedAt = coverage.SelectedAt,
         PerilBasis = PerilBasis(coverage, draft, line),
         Limits = [.. coverage.Limits.Select(limit => new PolicyDocumentLimit
         {
-            Scope = LimitScopeKey(limit.Scope),
+            Scope = PolicyDocumentCodes.Key(limit.Scope),
             Amount = limit.Amount,
             DerivedFrom = limit.DerivedFrom is { } derivation
                 ? new PolicyDocumentDerivation
@@ -223,9 +223,9 @@ public static class PolicyDocumentBuilder
         })],
         Deductibles = [.. coverage.Deductibles.Select(deductible => new PolicyDocumentDeductible
         {
-            Type = DeductibleTypeKey(deductible.Type),
+            Type = PolicyDocumentCodes.Key(deductible.Type),
             Amount = deductible.Amount,
-            Basis = deductible.Basis == DeductibleBasis.PerEvent ? "PER_EVENT" : "PER_CLAIM",
+            Basis = PolicyDocumentCodes.Key(deductible.Basis),
             Group = deductible.Group,
         })],
     };
@@ -311,29 +311,6 @@ public static class PolicyDocumentBuilder
         Total = snapshot.Total,
         MinimumPremiumApplied = snapshot.MinimumPremiumApplied,
     };
-
-    /// <summary>The roles of a party as the document names them, in the order the flag declares them.</summary>
-    private static List<string> RoleKeys(PartyRoles roles)
-    {
-        List<string> keys = [];
-        AddRole(keys, roles, PartyRoles.NamedInsured, "NAMED_INSURED");
-        AddRole(keys, roles, PartyRoles.JointInsured, "JOINT_INSURED");
-        AddRole(keys, roles, PartyRoles.Driver, "DRIVER");
-        AddRole(keys, roles, PartyRoles.AdditionalInsured, "ADDITIONAL_INSURED");
-        AddRole(keys, roles, PartyRoles.MortgageeLossPayee, "MORTGAGEE_LOSS_PAYEE");
-        AddRole(keys, roles, PartyRoles.Beneficiary, "BENEFICIARY");
-        AddRole(keys, roles, PartyRoles.Agent, "AGENT");
-        return keys;
-    }
-
-    /// <summary>Adds a role when the party holds it.</summary>
-    private static void AddRole(List<string> keys, PartyRoles roles, PartyRoles role, string key)
-    {
-        if (roles.HasFlag(role))
-        {
-            keys.Add(key);
-        }
-    }
 
     /// <summary>Adds a detail to the object, and nothing when the value is absent.</summary>
     private static void Add(JsonObject details, string name, string? value)
@@ -422,133 +399,10 @@ public static class PolicyDocumentBuilder
         ["postalCode"] = address.PostalCode,
     };
 
-    private static string StatusKey(PolicyStatus status) => status switch
-    {
-        PolicyStatus.Quote => "QUOTE",
-        PolicyStatus.Bound => "BOUND",
-        _ => "ISSUED",
-    };
-
-    private static string FormKey(PolicyForm form) => form switch
-    {
-        PolicyForm.Ho2 => "HO-2",
-        PolicyForm.Ho3 => "HO-3",
-        _ => "HO-5",
-    };
-
-    private static string ObjectTypeKey(InsuredObjectType objectType) => objectType switch
-    {
-        InsuredObjectType.Vehicle => "VEHICLE",
-        InsuredObjectType.PropertyLocation => "PROPERTY_LOCATION",
-        _ => "TRIP",
-    };
-
-    private static string CategoryKey(CoverageCategory category) => category switch
-    {
-        CoverageCategory.Liability => "LIABILITY",
-        CoverageCategory.Property => "PROPERTY",
-        CoverageCategory.Medical => "MEDICAL",
-        CoverageCategory.Financial => "FINANCIAL",
-        _ => "ASSISTANCE",
-    };
-
-    private static string LimitScopeKey(LimitScope scope) => scope switch
-    {
-        LimitScope.PerPerson => "PER_PERSON",
-        LimitScope.PerAccident => "PER_ACCIDENT",
-        LimitScope.PerOccurrence => "PER_OCCURRENCE",
-        LimitScope.Aggregate => "AGGREGATE",
-        LimitScope.PerDay => "PER_DAY",
-        LimitScope.PerItem => "PER_ITEM",
-        _ => "SUM_INSURED",
-    };
-
-    private static string DeductibleTypeKey(DeductibleType type) => type switch
-    {
-        DeductibleType.Percent => "PERCENT",
-        DeductibleType.WaitingDays => "WAITING_DAYS",
-        _ => "FIXED",
-    };
-
     private static string RateTypeKey(RateType rateType) => rateType switch
     {
         RateType.PerMille => "PER_MILLE",
         RateType.PercentOfExposure => "PERCENT_OF_EXPOSURE",
         _ => "FLAT",
-    };
-
-    private static string FuelKey(FuelType fuel) => fuel switch
-    {
-        FuelType.Diesel => "DIESEL",
-        FuelType.Hybrid => "HYBRID",
-        FuelType.Electric => "ELECTRIC",
-        FuelType.Lpg => "LPG",
-        FuelType.Other => "OTHER",
-        _ => "PETROL",
-    };
-
-    private static string UsageKey(VehicleUsage usage) => usage switch
-    {
-        VehicleUsage.Commute => "COMMUTE",
-        VehicleUsage.Business => "BUSINESS",
-        VehicleUsage.Farm => "FARM",
-        _ => "PLEASURE",
-    };
-
-    private static string SafetyKey(SafetyDevices devices) => devices switch
-    {
-        SafetyDevices.Full => "SAFE_FULL",
-        SafetyDevices.Partial => "SAFE_PART",
-        _ => "SAFE_NONE",
-    };
-
-    private static string ConstructionKey(ConstructionType construction) => construction switch
-    {
-        ConstructionType.Mixed => "MIXED",
-        ConstructionType.Frame => "FRAME",
-        _ => "MASONRY",
-    };
-
-    private static string OccupancyKey(Occupancy occupancy) =>
-        occupancy == Occupancy.Tenant ? "TENANT" : "OWNER";
-
-    private static string PropertyUsageKey(PropertyUsage usage) => usage switch
-    {
-        PropertyUsage.Secondary => "SECONDARY",
-        PropertyUsage.Seasonal => "SEASONAL",
-        _ => "PRIMARY",
-    };
-
-    private static string AlarmKey(AlarmType alarm) => alarm switch
-    {
-        AlarmType.Local => "ALARM_LOCAL",
-        AlarmType.Monitored => "ALARM_MONITORED",
-        _ => "ALARM_NONE",
-    };
-
-    private static string FloodZoneKey(FloodZone zone) => zone switch
-    {
-        FloodZone.Yes => "YES",
-        FloodZone.Unknown => "UNKNOWN",
-        _ => "NO",
-    };
-
-    private static string TripTypeKey(TripType tripType) =>
-        tripType == TripType.Annual ? "ANNUAL" : "SINGLE";
-
-    private static string PurposeKey(TripPurpose purpose) => purpose switch
-    {
-        TripPurpose.Business => "BUSINESS",
-        TripPurpose.Study => "STUDY",
-        TripPurpose.Work => "WORK",
-        TripPurpose.Migration => "MIGRATION",
-        _ => "TOURISM",
-    };
-
-    private static string ActivityKey(SportLevel level) => level switch
-    {
-        SportLevel.Active => "SPORT_YES",
-        SportLevel.Extreme => "SPORT_EXTREME",
-        _ => "SPORT_NO",
     };
 }

@@ -71,6 +71,10 @@ else
 
     protected override void OnParametersSet()
     {
+        // A reload of the page starts a new session: the draft the store holds is brought back before the
+        // line of the route is asked for, so a restored quote is not replaced by a new one.
+        Session.Restore();
+
         if (!string.IsNullOrWhiteSpace(LobCode))
         {
             Session.Start(LobCode);

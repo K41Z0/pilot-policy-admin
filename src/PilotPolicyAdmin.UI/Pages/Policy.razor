@@ -1,4 +1,6 @@
 @page "/policy"
+@using System.IO
+@using System.Text
 @inherits LocalizedComponent
 @inject WizardSession Session
 
@@ -6,6 +8,31 @@
 
 <MudText Typo="Typo.h4" GutterBottom="true" data-testid="policy-title">@Ui["policy.title"]</MudText>
 <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["policy.body"]</MudText>
+
+<div class="policy-actions">
+    @if (Session.DocumentJson() is { } downloadJson)
+    {
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Download"
+                   Href="@DownloadHref(downloadJson)"
+                   download="@Session.DocumentFileName()"
+                   data-testid="download-json">@Ui["action.download"]</MudButton>
+    }
+
+    <InputFile OnChange="Load" accept=".json,application/json" class="policy-load" data-testid="load-json" />
+    <MudText Typo="Typo.caption" Class="mud-text-secondary">@Ui["policy.loadHint"]</MudText>
+</div>
+
+@if (_loadFailure is { } loadFailure)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4" data-testid="policy-load-failure">@loadFailure</MudAlert>
+}
+
+@if (Session.Failure is { } failure)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4" data-testid="policy-failure">@Ui.Error(failure)</MudAlert>
+}
 
 @if (Session.Draft is null)
 {
@@ -21,4 +48,41 @@ else
     <MudPaper Elevation="2" Class="policy-json">
         <pre data-testid="policy-json">@json</pre>
     </MudPaper>
+}
+
+@code {
+    /// <summary>The largest file the page reads: a policy document is kilobytes, not megabytes.</summary>
+    private const long MaxDocumentBytes = 1_048_576;
+
+    private string? _loadFailure;
+
+    protected override void OnInitialized()
+    {
+        // A reader who reloads this page returns to the draft the store holds, exactly as the wizard does.
+        Session.Restore();
+        base.OnInitialized();
+    }
+
+    /// <summary>The document as a link the browser saves under the name of the policy.</summary>
+    private static string DownloadHref(string json) =>
+        "data:application/json;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+
+    /// <summary>Reads the file a reader chose and replaces the draft with the policy it holds.</summary>
+    private async Task Load(InputFileChangeEventArgs args)
+    {
+        _loadFailure = null;
+
+        try
+        {
+            using Stream stream = args.File.OpenReadStream(MaxDocumentBytes);
+            using StreamReader reader = new(stream, Encoding.UTF8);
+            Session.Import(await reader.ReadToEndAsync());
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException or JSException)
+        {
+            _loadFailure = Ui["policy.loadFailure"];
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
 }
