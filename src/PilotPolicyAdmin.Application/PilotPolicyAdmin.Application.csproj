@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PilotPolicyAdmin.Domain\PilotPolicyAdmin.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The one framework package this layer may use: its AddApplication (ARCHITECTURE.md §4.2). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+</Project>

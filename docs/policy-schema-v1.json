@@ -1,0 +1,555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pilot-policy-admin:policy:1.0",
+  "title": "Policy document",
+  "description": "Canonical JSON form of one policy of one line of business: identity and lifecycle, parties, insured objects, selected coverages with their limits and deductibles, underwriting answers, the rating snapshot, and the audit moments. Produced by the application from a validated draft; no field is entered by hand. Field rules, status requirements and the invariants JSON Schema cannot express are in docs/policy-document.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "policy", "parties", "objects", "coverages", "underwriting", "premium", "audit"],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0",
+      "description": "Version of this format. Breaking change = major, new line of business = minor."
+    },
+    "policy": { "$ref": "#/$defs/policy" },
+    "parties": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/party" }
+    },
+    "objects": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/insuredObject" }
+    },
+    "coverages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/coverage" }
+    },
+    "underwriting": { "$ref": "#/$defs/underwriting" },
+    "premium": { "$ref": "#/$defs/premium" },
+    "audit": { "$ref": "#/$defs/audit" }
+  },
+
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Stable identifier. It is the identity of the entity: a re-export keeps it, and an import matches on it."
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+      "description": "Machine code of a line, coverage, factor, question or adjustment. Comes from the line catalog; never translated."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "description": "Key of a line-defined option or band (a limit set, a deductible, a factor band). Data: the application core never interprets it."
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Money in the currency of the policy, two decimal places, as a JSON number - never a formatted string. The two-decimal rule is a domain rule, not a schema rule: multipleOf is unreliable across validators for ordinary values such as 151.42."
+    },
+    "signedAmount": {
+      "type": "number",
+      "description": "A premium adjustment, which may be negative. Two decimal places."
+    },
+    "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "date": { "type": "string", "format": "date" },
+    "dateTime": { "type": "string", "format": "date-time" },
+    "countryCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2."
+    },
+
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyId", "status", "lobCode", "catalogVersion", "jurisdictionCode", "currency",
+                   "effectiveDate", "expirationDate", "quoteDate"],
+      "properties": {
+        "policyId": { "$ref": "#/$defs/uuid" },
+        "quoteNumber": {
+          "type": "string",
+          "pattern": "^Q-(AUTO|PROPERTY|TRAVEL)-[0-9]{4}-[0-9]{6}$",
+          "description": "Assigned when the quote is created."
+        },
+        "policyNumber": {
+          "type": "string",
+          "pattern": "^(AUTO|PROPERTY|TRAVEL)-[0-9]{4}-[0-9]{6}$",
+          "description": "Assigned at bind: line, year of binding, six-digit sequence."
+        },
+        "status": {
+          "enum": ["QUOTE", "BOUND", "ISSUED"],
+          "description": "Lifecycle position; forward only."
+        },
+        "lobCode": { "enum": ["LOB_AUTO", "LOB_PROPERTY", "LOB_TRAVEL"] },
+        "catalogVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Version of the line catalog the policy was rated with. A published catalog version is immutable."
+        },
+        "planCode": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Product plan of the line, where the line has plans (travel: BASIC / STANDARD / PLUS)."
+        },
+        "policyFormCode": {
+          "enum": ["HO-2", "HO-3", "HO-5"],
+          "description": "Property policy form. Absent for auto and travel."
+        },
+        "jurisdictionCode": {
+          "$ref": "#/$defs/countryCode",
+          "description": "Jurisdiction whose required coverages and minimum limits apply."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217. One currency per policy; the application does not convert."
+        },
+        "effectiveDate": { "$ref": "#/$defs/date", "description": "First day of cover, inclusive." },
+        "expirationDate": { "$ref": "#/$defs/date", "description": "Day after the last day of cover: the term is [effectiveDate, expirationDate)." },
+        "quoteDate": { "$ref": "#/$defs/date", "description": "Day the quote was created." },
+        "boundAt": { "$ref": "#/$defs/dateTime", "description": "Moment the binder was accepted; the premium froze here." },
+        "issuedAt": { "$ref": "#/$defs/dateTime", "description": "Moment the policy document was issued." },
+        "referralReasons": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/text" },
+          "description": "Open underwriting referrals: the policy stays a QUOTE and cannot be bound while this list is not empty."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "QUOTE" } }, "required": ["status"] },
+          "then": {
+            "required": ["quoteNumber"],
+            "properties": { "policyNumber": false, "boundAt": false, "issuedAt": false }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "BOUND" } }, "required": ["status"] },
+          "then": {
+            "required": ["quoteNumber", "policyNumber", "boundAt"],
+            "properties": { "issuedAt": false }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "ISSUED" } }, "required": ["status"] },
+          "then": { "required": ["quoteNumber", "policyNumber", "boundAt", "issuedAt"] }
+        }
+      ]
+    },
+
+    "party": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["partyId", "partyType", "roles", "address"],
+      "properties": {
+        "partyId": { "$ref": "#/$defs/uuid" },
+        "partyType": { "enum": ["INDIVIDUAL", "ORGANIZATION"] },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["NAMED_INSURED", "JOINT_INSURED", "DRIVER", "ADDITIONAL_INSURED",
+                     "MORTGAGEE_LOSS_PAYEE", "BENEFICIARY", "AGENT"]
+          },
+          "description": "A party exists only in the roles it holds on this policy."
+        },
+        "fullName": { "$ref": "#/$defs/text" },
+        "legalName": { "$ref": "#/$defs/text" },
+        "identifier": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "description": "Personal code or registration number as given by the party. Masked wherever it leaves the application."
+        },
+        "dateOfBirth": { "$ref": "#/$defs/date" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "pattern": "^\\+[0-9]{6,15}$" },
+        "address": { "$ref": "#/$defs/address" },
+        "licenseNumber": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "licenseCountry": { "$ref": "#/$defs/countryCode" },
+        "licenseSince": { "$ref": "#/$defs/date" },
+        "vatNumber": { "type": "string", "minLength": 3, "maxLength": 32 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "partyType": { "const": "INDIVIDUAL" } }, "required": ["partyType"] },
+          "then": { "required": ["fullName"] }
+        },
+        {
+          "if": { "properties": { "partyType": { "const": "ORGANIZATION" } }, "required": ["partyType"] },
+          "then": { "required": ["legalName"], "properties": { "fullName": false, "dateOfBirth": false } }
+        },
+        {
+          "if": { "properties": { "roles": { "contains": { "const": "DRIVER" } } }, "required": ["roles"] },
+          "then": { "required": ["dateOfBirth", "licenseSince"] }
+        }
+      ]
+    },
+    "address": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["country", "city", "street", "postalCode"],
+      "properties": {
+        "country": { "$ref": "#/$defs/countryCode" },
+        "city": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "street": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "postalCode": { "type": "string", "minLength": 1, "maxLength": 20 }
+      }
+    },
+
+    "insuredObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectId", "objectType", "details"],
+      "properties": {
+        "objectId": { "$ref": "#/$defs/uuid" },
+        "objectType": { "enum": ["VEHICLE", "PROPERTY_LOCATION", "TRIP"] },
+        "externalRef": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "External identifier of the subject: VIN, cadastral number, booking reference."
+        },
+        "sumInsured": { "$ref": "#/$defs/amount" },
+        "details": { "type": "object", "description": "Details of the subject, typed by objectType." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "objectType": { "const": "VEHICLE" } }, "required": ["objectType"] },
+          "then": { "properties": { "details": { "$ref": "#/$defs/vehicleDetails" } } }
+        },
+        {
+          "if": { "properties": { "objectType": { "const": "PROPERTY_LOCATION" } }, "required": ["objectType"] },
+          "then": { "properties": { "details": { "$ref": "#/$defs/propertyDetails" } } }
+        },
+        {
+          "if": { "properties": { "objectType": { "const": "TRIP" } }, "required": ["objectType"] },
+          "then": { "properties": { "details": { "$ref": "#/$defs/tripDetails" } } }
+        }
+      ]
+    },
+    "vehicleDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vin", "make", "model", "year", "usage"],
+      "properties": {
+        "vin": {
+          "type": "string",
+          "pattern": "^[A-HJ-NPR-Z0-9]{17}$",
+          "description": "17 characters; I, O and Q are not used in a VIN."
+        },
+        "make": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "year": { "type": "integer", "minimum": 1950, "maximum": 2100, "description": "Model year." },
+        "bodyType": { "type": "string", "maxLength": 32 },
+        "fuel": { "enum": ["PETROL", "DIESEL", "HYBRID", "ELECTRIC", "LPG", "OTHER"] },
+        "enginePowerKw": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "costNew": { "$ref": "#/$defs/amount", "description": "Cost new of the vehicle: the base of the vehicle-group factor." },
+        "marketValue": { "$ref": "#/$defs/amount" },
+        "purchaseDate": { "$ref": "#/$defs/date" },
+        "plate": { "type": "string", "maxLength": 20 },
+        "usage": {
+          "enum": ["PLEASURE", "COMMUTE", "BUSINESS", "FARM"],
+          "description": "How the vehicle is used; the same vocabulary as the usage question."
+        },
+        "annualMileage": { "type": "integer", "minimum": 0, "maximum": 200000 },
+        "garagingTerritory": { "$ref": "#/$defs/key" },
+        "safetyDevices": { "enum": ["SAFE_FULL", "SAFE_PART", "SAFE_NONE"] },
+        "antiTheft": { "type": "boolean" },
+        "isLeasedOrFinanced": {
+          "type": "boolean",
+          "description": "True requires comprehensive and collision cover, and a loss payee on the policy."
+        }
+      }
+    },
+    "propertyDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constructionType", "yearBuilt", "protectionClass", "occupancy", "usage",
+                   "replacementCost", "address"],
+      "properties": {
+        "constructionType": { "enum": ["MASONRY", "MIXED", "FRAME"] },
+        "yearBuilt": { "type": "integer", "minimum": 1800, "maximum": 2100 },
+        "protectionClass": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "occupancy": { "enum": ["OWNER", "TENANT"] },
+        "usage": { "enum": ["PRIMARY", "SECONDARY", "SEASONAL"] },
+        "replacementCost": { "$ref": "#/$defs/amount", "description": "Rebuild cost of the dwelling; the base of coverage A." },
+        "contentsValue": { "$ref": "#/$defs/amount" },
+        "roofType": { "type": "string", "maxLength": 32 },
+        "roofAge": { "type": "integer", "minimum": 0, "maximum": 150 },
+        "livingAreaSqm": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "security": { "enum": ["ALARM_MONITORED", "ALARM_LOCAL", "ALARM_NONE"] },
+        "leakProtection": { "type": "boolean" },
+        "hasPool": { "type": "boolean" },
+        "hasFuelTank": { "type": "boolean" },
+        "floodZone": { "enum": ["NO", "YES", "UNKNOWN"] },
+        "insuranceToValuePercent": { "type": "number", "minimum": 10, "maximum": 150 },
+        "address": { "$ref": "#/$defs/address" }
+      }
+    },
+    "tripDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["destinationCountries", "startDate", "endDate", "tripCost", "tripType", "purpose",
+                   "travellerPartyIds"],
+      "properties": {
+        "destinationCountries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/countryCode" }
+        },
+        "startDate": { "$ref": "#/$defs/date" },
+        "endDate": { "$ref": "#/$defs/date" },
+        "tripCost": { "$ref": "#/$defs/amount", "description": "Total trip cost; the rating basis of cancellation and interruption." },
+        "tripType": { "enum": ["SINGLE", "ANNUAL"] },
+        "purpose": { "enum": ["TOURISM", "BUSINESS", "STUDY", "WORK", "MIGRATION"] },
+        "hasCruise": { "type": "boolean" },
+        "activities": { "enum": ["SPORT_NO", "SPORT_YES", "SPORT_EXTREME"] },
+        "travellerPartyIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/uuid" }
+        }
+      }
+    },
+
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coverageId", "coverageCode", "category", "appliesTo", "status", "limits"],
+      "properties": {
+        "coverageId": { "$ref": "#/$defs/uuid" },
+        "coverageCode": { "$ref": "#/$defs/code" },
+        "nameSnapshot": {
+          "$ref": "#/$defs/text",
+          "description": "English name of the coverage at the moment it was chosen, so the document stays readable if the catalog changes."
+        },
+        "category": { "enum": ["LIABILITY", "PROPERTY", "MEDICAL", "FINANCIAL", "ASSISTANCE"] },
+        "appliesTo": { "enum": ["OBJECT", "POLICY"] },
+        "objectId": { "$ref": "#/$defs/uuid" },
+        "status": { "enum": ["ACTIVE", "REMOVED"] },
+        "selectedAt": { "$ref": "#/$defs/dateTime" },
+        "perilBasis": {
+          "enum": ["ALL_RISK", "NAMED_PERILS"],
+          "description": "Cause of loss of the policy form (HO-2 broad, HO-3 special, HO-5 comprehensive). Property only."
+        },
+        "limits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/limit" }
+        },
+        "deductibles": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/deductible" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "appliesTo": { "const": "OBJECT" } }, "required": ["appliesTo"] },
+          "then": { "required": ["objectId"] }
+        },
+        {
+          "if": { "properties": { "appliesTo": { "const": "POLICY" } }, "required": ["appliesTo"] },
+          "then": { "properties": { "objectId": false } }
+        }
+      ]
+    },
+    "limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "amount"],
+      "properties": {
+        "scope": {
+          "enum": ["PER_PERSON", "PER_ACCIDENT", "PER_OCCURRENCE", "AGGREGATE", "PER_DAY", "PER_ITEM", "SUM_INSURED"],
+          "description": "How the limit applies to a loss. Split limits are several limit entries on one coverage."
+        },
+        "amount": { "$ref": "#/$defs/amount", "description": "Resolved amount. A limit derived from another coverage carries the derived value, never null." },
+        "derivedFrom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coverageCode", "percent"],
+          "properties": {
+            "coverageCode": { "$ref": "#/$defs/code" },
+            "percent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+          },
+          "description": "Set when the amount is a percentage of another coverage's limit (A = dwelling, B/C/D derived from it)."
+        }
+      }
+    },
+    "deductible": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "amount", "basis"],
+      "properties": {
+        "type": {
+          "enum": ["FIXED", "PERCENT", "WAITING_DAYS"],
+          "description": "FIXED: money. PERCENT: percent of the loss. WAITING_DAYS: days before the cover responds."
+        },
+        "amount": { "type": "number", "minimum": 0 },
+        "basis": { "enum": ["PER_CLAIM", "PER_EVENT"] },
+        "group": {
+          "$ref": "#/$defs/key",
+          "description": "Deductibles sharing a group are chosen once for the policy (homeowners BASE_DEDUCTIBLE)."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "PERCENT" } }, "required": ["type"] },
+          "then": { "properties": { "amount": { "maximum": 100 } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "WAITING_DAYS" } }, "required": ["type"] },
+          "then": { "properties": { "amount": { "multipleOf": 1, "maximum": 365 } } }
+        }
+      ]
+    },
+
+    "underwriting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answers"],
+      "properties": {
+        "answers": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/answer" }
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionCode", "questionVersion", "value", "answeredAt"],
+      "properties": {
+        "questionCode": { "$ref": "#/$defs/code" },
+        "questionVersion": { "type": "integer", "minimum": 1 },
+        "objectId": { "$ref": "#/$defs/uuid" },
+        "partyId": { "$ref": "#/$defs/uuid" },
+        "answeredAt": { "$ref": "#/$defs/dateTime" },
+        "value": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "number" },
+            { "type": "string", "maxLength": 500 },
+            { "type": "array", "maxItems": 50, "items": { "type": "string" } },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to"],
+              "properties": { "from": { "$ref": "#/$defs/date" }, "to": { "$ref": "#/$defs/date" } }
+            }
+          ],
+          "description": "The answer. Its concrete type is fixed by the question's answerType at questionVersion: boolean, integer, money, text, enum/country, date, date range, party reference or party list."
+        }
+      }
+    },
+
+    "premium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshotId", "engineVersion", "rows", "adjustments", "net", "fees", "taxRate", "tax",
+                   "total", "minimumPremiumApplied"],
+      "properties": {
+        "snapshotId": { "$ref": "#/$defs/uuid", "description": "Identity of the rating snapshot. Immutable once bound." },
+        "engineVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$",
+          "description": "Version of the rating model that produced these numbers."
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": { "$ref": "#/$defs/premiumRow" }
+        },
+        "adjustments": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/adjustment" }
+        },
+        "net": { "$ref": "#/$defs/amount", "description": "Sum of the row premiums plus the minimum-premium adjustment." },
+        "fees": { "$ref": "#/$defs/amount", "description": "Sum of the fee adjustments." },
+        "taxRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "tax": { "$ref": "#/$defs/amount", "description": "Round((net + fees) x taxRate), once." },
+        "total": { "$ref": "#/$defs/amount", "description": "net + fees + tax." },
+        "minimumPremiumApplied": {
+          "type": "boolean",
+          "description": "True when the line minimum raised the computed premium; the difference is a MINIMUM adjustment row."
+        }
+      }
+    },
+    "premiumRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coverageCode", "rateType", "rateValue", "exposureUnits", "base", "factorsApplied",
+                   "limitMultiplier", "deductibleMultiplier", "premium"],
+      "properties": {
+        "coverageCode": { "$ref": "#/$defs/code" },
+        "objectId": { "$ref": "#/$defs/uuid" },
+        "rateType": { "enum": ["FLAT", "PER_MILLE", "PERCENT_OF_EXPOSURE"] },
+        "rateValue": { "type": "number", "minimum": 0, "description": "Rate as published: money for FLAT, per mille for PER_MILLE, fraction for PERCENT_OF_EXPOSURE." },
+        "exposureUnits": { "type": "number", "exclusiveMinimum": 0, "description": "Vehicles, locations, insured travellers, trip days or 1, as the coverage basis requires." },
+        "base": { "$ref": "#/$defs/amount", "description": "rateValue applied to the exposure, before factors and loadings." },
+        "factorsApplied": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "bandKey", "multiplier"],
+            "properties": {
+              "code": { "$ref": "#/$defs/code" },
+              "bandKey": { "$ref": "#/$defs/key" },
+              "multiplier": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          },
+          "description": "Factors that apply to this coverage, in the order the catalog declares them."
+        },
+        "limitMultiplier": { "type": "number", "exclusiveMinimum": 0 },
+        "deductibleMultiplier": { "type": "number", "exclusiveMinimum": 0 },
+        "premium": {
+          "$ref": "#/$defs/amount",
+          "description": "Round(base x product of factors x limitMultiplier x deductibleMultiplier), once."
+        }
+      }
+    },
+    "adjustment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "label", "kind", "amount"],
+      "properties": {
+        "code": { "$ref": "#/$defs/code" },
+        "label": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["MINIMUM", "FEE"] },
+        "amount": { "$ref": "#/$defs/signedAmount" }
+      }
+    },
+
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["createdAt", "updatedAt"],
+      "properties": {
+        "createdAt": { "$ref": "#/$defs/dateTime" },
+        "updatedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    }
+  }
+}

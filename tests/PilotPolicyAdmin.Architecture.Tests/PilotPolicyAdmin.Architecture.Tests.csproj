@@ -1,0 +1,14 @@
+<Project Sdk="MSTest.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PilotPolicyAdmin.Application\PilotPolicyAdmin.Application.csproj" />
+    <ProjectReference Include="..\..\src\PilotPolicyAdmin.Domain\PilotPolicyAdmin.Domain.csproj" />
+    <ProjectReference Include="..\..\src\PilotPolicyAdmin.Infrastructure.Mock\PilotPolicyAdmin.Infrastructure.Mock.csproj" />
+    <ProjectReference Include="..\..\src\PilotPolicyAdmin.UI\PilotPolicyAdmin.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,25 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- The target framework is named here and nowhere else in the solution.
+         .NET 11 is the intended baseline (ARCHITECTURE.md §7.1). The toolchain of this machine and
+         of the runner carries .NET 10, so the line below pins net10.0 — the documented fallback.
+         Moving to net11.0 is this single line plus the package band in Directory.Packages.props;
+         no source file changes, because no API used here exists only in .NET 11. -->
+    <TargetFramework>net10.0</TargetFramework>
+
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

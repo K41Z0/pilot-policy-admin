@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+artifacts/
+
+# Test results and coverage
+TestResults/
+coverage*.json
+coverage*.xml
+
+# A locally installed SDK (see README)
+.dotnet/
+
+# The document check's virtual environment
+.venv-tools/
+
+# IDE and editor state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db

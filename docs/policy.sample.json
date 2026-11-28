@@ -1,0 +1,682 @@
+{
+  "schemaVersion": "1.0",
+  "policy": {
+    "policyId": "3f1c0a5e-9b24-4c11-8f7a-6d2b0e5c9a41",
+    "quoteNumber": "Q-AUTO-2026-000417",
+    "policyNumber": "AUTO-2026-000417",
+    "status": "ISSUED",
+    "lobCode": "LOB_AUTO",
+    "catalogVersion": 1,
+    "jurisdictionCode": "LV",
+    "currency": "EUR",
+    "effectiveDate": "2027-01-01",
+    "expirationDate": "2028-01-01",
+    "quoteDate": "2026-12-01",
+    "boundAt": "2026-12-15T09:00:00Z",
+    "issuedAt": "2026-12-20T10:15:00Z",
+    "referralReasons": []
+  },
+  "parties": [
+    {
+      "partyId": "b1d4e2f6-0a37-4c85-9e11-7c3a5d9b2f68",
+      "partyType": "INDIVIDUAL",
+      "roles": [
+        "NAMED_INSURED",
+        "DRIVER"
+      ],
+      "fullName": "Anna Berzina",
+      "identifier": "PC-000000001",
+      "dateOfBirth": "1992-03-14",
+      "email": "anna.berzina@example.com",
+      "address": {
+        "country": "LV",
+        "city": "Riga",
+        "street": "Brivibas iela 12, apartment 4",
+        "postalCode": "LV-1010"
+      },
+      "licenseNumber": "LV-0000001",
+      "licenseCountry": "LV",
+      "licenseSince": "2014-06-01"
+    }
+  ],
+  "objects": [
+    {
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "objectType": "VEHICLE",
+      "externalRef": "JTDBR32E720123456",
+      "sumInsured": 25000.0,
+      "details": {
+        "vin": "JTDBR32E720123456",
+        "make": "Toyota",
+        "model": "Corolla",
+        "year": 2021,
+        "bodyType": "SEDAN",
+        "fuel": "PETROL",
+        "enginePowerKw": 103,
+        "costNew": 28000.0,
+        "marketValue": 25000.0,
+        "purchaseDate": "2021-04-10",
+        "plate": "LV-1234",
+        "usage": "COMMUTE",
+        "annualMileage": 15000,
+        "garagingTerritory": "RIGA",
+        "safetyDevices": "SAFE_FULL",
+        "antiTheft": true,
+        "isLeasedOrFinanced": false
+      }
+    }
+  ],
+  "coverages": [
+    {
+      "coverageId": "0a1b2c3d-0001-4e5f-8a9b-0c1d2e3f4a01",
+      "coverageCode": "AUTO_LIAB_BI",
+      "nameSnapshot": "Bodily Injury Liability",
+      "category": "LIABILITY",
+      "appliesTo": "OBJECT",
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "status": "ACTIVE",
+      "selectedAt": "2026-12-01T09:20:00Z",
+      "limits": [
+        {
+          "scope": "PER_PERSON",
+          "amount": 300000.0
+        },
+        {
+          "scope": "PER_ACCIDENT",
+          "amount": 600000.0
+        }
+      ],
+      "deductibles": []
+    },
+    {
+      "coverageId": "0a1b2c3d-0002-4e5f-8a9b-0c1d2e3f4a02",
+      "coverageCode": "AUTO_LIAB_PD",
+      "nameSnapshot": "Property Damage Liability",
+      "category": "LIABILITY",
+      "appliesTo": "OBJECT",
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "status": "ACTIVE",
+      "selectedAt": "2026-12-01T09:20:00Z",
+      "limits": [
+        {
+          "scope": "PER_ACCIDENT",
+          "amount": 100000.0
+        }
+      ],
+      "deductibles": []
+    },
+    {
+      "coverageId": "0a1b2c3d-0003-4e5f-8a9b-0c1d2e3f4a03",
+      "coverageCode": "AUTO_MEDPAY",
+      "nameSnapshot": "Medical Payments",
+      "category": "MEDICAL",
+      "appliesTo": "OBJECT",
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "status": "ACTIVE",
+      "selectedAt": "2026-12-01T09:20:00Z",
+      "limits": [
+        {
+          "scope": "PER_PERSON",
+          "amount": 10000.0
+        }
+      ],
+      "deductibles": []
+    },
+    {
+      "coverageId": "0a1b2c3d-0004-4e5f-8a9b-0c1d2e3f4a04",
+      "coverageCode": "AUTO_COMP",
+      "nameSnapshot": "Comprehensive",
+      "category": "PROPERTY",
+      "appliesTo": "OBJECT",
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "status": "ACTIVE",
+      "selectedAt": "2026-12-01T09:20:00Z",
+      "limits": [
+        {
+          "scope": "SUM_INSURED",
+          "amount": 25000.0
+        }
+      ],
+      "deductibles": [
+        {
+          "type": "FIXED",
+          "amount": 300,
+          "basis": "PER_CLAIM"
+        }
+      ]
+    },
+    {
+      "coverageId": "0a1b2c3d-0005-4e5f-8a9b-0c1d2e3f4a05",
+      "coverageCode": "AUTO_COLL",
+      "nameSnapshot": "Collision",
+      "category": "PROPERTY",
+      "appliesTo": "OBJECT",
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "status": "ACTIVE",
+      "selectedAt": "2026-12-01T09:20:00Z",
+      "limits": [
+        {
+          "scope": "SUM_INSURED",
+          "amount": 25000.0
+        }
+      ],
+      "deductibles": [
+        {
+          "type": "FIXED",
+          "amount": 300,
+          "basis": "PER_CLAIM"
+        }
+      ]
+    },
+    {
+      "coverageId": "0a1b2c3d-0006-4e5f-8a9b-0c1d2e3f4a06",
+      "coverageCode": "AUTO_TOWING",
+      "nameSnapshot": "Towing and Labor",
+      "category": "ASSISTANCE",
+      "appliesTo": "OBJECT",
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "status": "ACTIVE",
+      "selectedAt": "2026-12-01T09:20:00Z",
+      "limits": [
+        {
+          "scope": "PER_OCCURRENCE",
+          "amount": 250.0
+        }
+      ],
+      "deductibles": []
+    },
+    {
+      "coverageId": "0a1b2c3d-0007-4e5f-8a9b-0c1d2e3f4a07",
+      "coverageCode": "AUTO_RENTAL",
+      "nameSnapshot": "Transportation Expenses / Rental Reimbursement",
+      "category": "ASSISTANCE",
+      "appliesTo": "OBJECT",
+      "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+      "status": "ACTIVE",
+      "selectedAt": "2026-12-01T09:20:00Z",
+      "limits": [
+        {
+          "scope": "PER_DAY",
+          "amount": 25.0
+        }
+      ],
+      "deductibles": []
+    }
+  ],
+  "underwriting": {
+    "answers": [
+      {
+        "questionCode": "Q_AUTO_USAGE",
+        "questionVersion": 1,
+        "value": "COMMUTE",
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_ANNUAL_MILEAGE",
+        "questionVersion": 1,
+        "value": 15000,
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_COMMUTE_KM",
+        "questionVersion": 1,
+        "value": 20,
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_GARAGING",
+        "questionVersion": 1,
+        "value": "RIGA",
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_PRIMARY_DRIVER",
+        "questionVersion": 1,
+        "value": "b1d4e2f6-0a37-4c85-9e11-7c3a5d9b2f68",
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_HOUSEHOLD_DRIVERS",
+        "questionVersion": 1,
+        "value": [],
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_OWNERSHIP",
+        "questionVersion": 1,
+        "value": "OWNED",
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_VEHICLE_MODS",
+        "questionVersion": 1,
+        "value": false,
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_BUSINESS_USE",
+        "questionVersion": 1,
+        "value": false,
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_PRIOR_LOSSES",
+        "questionVersion": 1,
+        "value": 0,
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_VIOLATIONS",
+        "questionVersion": 1,
+        "value": "NONE",
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
+        "questionCode": "Q_AUTO_LICENSE_STATUS",
+        "questionVersion": 1,
+        "value": true,
+        "answeredAt": "2026-12-01T09:25:00Z"
+      }
+    ]
+  },
+  "premium": {
+    "snapshotId": "8c7e2b14-55d1-4a0e-9f3b-2a6d1e8c4702",
+    "engineVersion": "1.0",
+    "rows": [
+      {
+        "coverageCode": "AUTO_LIAB_BI",
+        "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+        "rateType": "FLAT",
+        "rateValue": 120.0,
+        "exposureUnits": 1.0,
+        "base": 120.0,
+        "factorsApplied": [
+          {
+            "code": "AUTO_TERRITORY",
+            "bandKey": "RIGA",
+            "multiplier": 1.1
+          },
+          {
+            "code": "AUTO_DRIVER_AGE_BAND",
+            "bandKey": "A_30_59",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_DRIVER_EXPERIENCE",
+            "bandKey": "EXP_5P",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_USAGE",
+            "bandKey": "COMMUTE",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_ANNUAL_MILEAGE",
+            "bandKey": "KM_10_20",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_COMMUTE_DISTANCE",
+            "bandKey": "DIST_11_30",
+            "multiplier": 1.05
+          },
+          {
+            "code": "AUTO_MULTI_VEHICLE",
+            "bandKey": "MV_1",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_RECORD_POINTS",
+            "bandKey": "REC_0",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_PRIOR_INSURANCE",
+            "bandKey": "PRIOR_YES",
+            "multiplier": 0.95
+          }
+        ],
+        "limitMultiplier": 1.15,
+        "deductibleMultiplier": 1.0,
+        "premium": 151.42
+      },
+      {
+        "coverageCode": "AUTO_LIAB_PD",
+        "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+        "rateType": "FLAT",
+        "rateValue": 60.0,
+        "exposureUnits": 1.0,
+        "base": 60.0,
+        "factorsApplied": [
+          {
+            "code": "AUTO_TERRITORY",
+            "bandKey": "RIGA",
+            "multiplier": 1.1
+          },
+          {
+            "code": "AUTO_DRIVER_AGE_BAND",
+            "bandKey": "A_30_59",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_DRIVER_EXPERIENCE",
+            "bandKey": "EXP_5P",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_USAGE",
+            "bandKey": "COMMUTE",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_ANNUAL_MILEAGE",
+            "bandKey": "KM_10_20",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_COMMUTE_DISTANCE",
+            "bandKey": "DIST_11_30",
+            "multiplier": 1.05
+          },
+          {
+            "code": "AUTO_MULTI_VEHICLE",
+            "bandKey": "MV_1",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_RECORD_POINTS",
+            "bandKey": "REC_0",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_PRIOR_INSURANCE",
+            "bandKey": "PRIOR_YES",
+            "multiplier": 0.95
+          }
+        ],
+        "limitMultiplier": 1.0,
+        "deductibleMultiplier": 1.0,
+        "premium": 65.84
+      },
+      {
+        "coverageCode": "AUTO_MEDPAY",
+        "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+        "rateType": "FLAT",
+        "rateValue": 25.0,
+        "exposureUnits": 1.0,
+        "base": 25.0,
+        "factorsApplied": [
+          {
+            "code": "AUTO_TERRITORY",
+            "bandKey": "RIGA",
+            "multiplier": 1.1
+          },
+          {
+            "code": "AUTO_DRIVER_AGE_BAND",
+            "bandKey": "A_30_59",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_DRIVER_EXPERIENCE",
+            "bandKey": "EXP_5P",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_USAGE",
+            "bandKey": "COMMUTE",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_ANNUAL_MILEAGE",
+            "bandKey": "KM_10_20",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_COMMUTE_DISTANCE",
+            "bandKey": "DIST_11_30",
+            "multiplier": 1.05
+          },
+          {
+            "code": "AUTO_MULTI_VEHICLE",
+            "bandKey": "MV_1",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_SAFETY_DEVICES",
+            "bandKey": "SAFE_FULL",
+            "multiplier": 0.95
+          },
+          {
+            "code": "AUTO_RECORD_POINTS",
+            "bandKey": "REC_0",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_PRIOR_INSURANCE",
+            "bandKey": "PRIOR_YES",
+            "multiplier": 0.95
+          }
+        ],
+        "limitMultiplier": 1.0,
+        "deductibleMultiplier": 1.0,
+        "premium": 26.06
+      },
+      {
+        "coverageCode": "AUTO_COMP",
+        "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+        "rateType": "FLAT",
+        "rateValue": 90.0,
+        "exposureUnits": 1.0,
+        "base": 90.0,
+        "factorsApplied": [
+          {
+            "code": "AUTO_TERRITORY",
+            "bandKey": "RIGA",
+            "multiplier": 1.1
+          },
+          {
+            "code": "AUTO_VEHICLE_GROUP",
+            "bandKey": "G3",
+            "multiplier": 1.1
+          },
+          {
+            "code": "AUTO_VEHICLE_AGE",
+            "bandKey": "V4_7",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_DRIVER_AGE_BAND",
+            "bandKey": "A_30_59",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_DRIVER_EXPERIENCE",
+            "bandKey": "EXP_5P",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_USAGE",
+            "bandKey": "COMMUTE",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_ANNUAL_MILEAGE",
+            "bandKey": "KM_10_20",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_COMMUTE_DISTANCE",
+            "bandKey": "DIST_11_30",
+            "multiplier": 1.05
+          },
+          {
+            "code": "AUTO_MULTI_VEHICLE",
+            "bandKey": "MV_1",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_SAFETY_DEVICES",
+            "bandKey": "SAFE_FULL",
+            "multiplier": 0.95
+          },
+          {
+            "code": "AUTO_THEFT_DEVICE",
+            "bandKey": "AT_YES",
+            "multiplier": 0.97
+          },
+          {
+            "code": "AUTO_RECORD_POINTS",
+            "bandKey": "REC_0",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_PRIOR_INSURANCE",
+            "bandKey": "PRIOR_YES",
+            "multiplier": 0.95
+          }
+        ],
+        "limitMultiplier": 1.0,
+        "deductibleMultiplier": 0.9,
+        "premium": 90.09
+      },
+      {
+        "coverageCode": "AUTO_COLL",
+        "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+        "rateType": "FLAT",
+        "rateValue": 180.0,
+        "exposureUnits": 1.0,
+        "base": 180.0,
+        "factorsApplied": [
+          {
+            "code": "AUTO_TERRITORY",
+            "bandKey": "RIGA",
+            "multiplier": 1.1
+          },
+          {
+            "code": "AUTO_VEHICLE_GROUP",
+            "bandKey": "G3",
+            "multiplier": 1.1
+          },
+          {
+            "code": "AUTO_VEHICLE_AGE",
+            "bandKey": "V4_7",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_DRIVER_AGE_BAND",
+            "bandKey": "A_30_59",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_DRIVER_EXPERIENCE",
+            "bandKey": "EXP_5P",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_USAGE",
+            "bandKey": "COMMUTE",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_ANNUAL_MILEAGE",
+            "bandKey": "KM_10_20",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_COMMUTE_DISTANCE",
+            "bandKey": "DIST_11_30",
+            "multiplier": 1.05
+          },
+          {
+            "code": "AUTO_MULTI_VEHICLE",
+            "bandKey": "MV_1",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_SAFETY_DEVICES",
+            "bandKey": "SAFE_FULL",
+            "multiplier": 0.95
+          },
+          {
+            "code": "AUTO_RECORD_POINTS",
+            "bandKey": "REC_0",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_PRIOR_INSURANCE",
+            "bandKey": "PRIOR_YES",
+            "multiplier": 0.95
+          }
+        ],
+        "limitMultiplier": 1.0,
+        "deductibleMultiplier": 0.9,
+        "premium": 185.75
+      },
+      {
+        "coverageCode": "AUTO_TOWING",
+        "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+        "rateType": "FLAT",
+        "rateValue": 12.0,
+        "exposureUnits": 1.0,
+        "base": 12.0,
+        "factorsApplied": [
+          {
+            "code": "AUTO_MULTI_VEHICLE",
+            "bandKey": "MV_1",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_PRIOR_INSURANCE",
+            "bandKey": "PRIOR_YES",
+            "multiplier": 0.95
+          }
+        ],
+        "limitMultiplier": 1.0,
+        "deductibleMultiplier": 1.0,
+        "premium": 11.4
+      },
+      {
+        "coverageCode": "AUTO_RENTAL",
+        "objectId": "e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24",
+        "rateType": "FLAT",
+        "rateValue": 20.0,
+        "exposureUnits": 1.0,
+        "base": 20.0,
+        "factorsApplied": [
+          {
+            "code": "AUTO_MULTI_VEHICLE",
+            "bandKey": "MV_1",
+            "multiplier": 1.0
+          },
+          {
+            "code": "AUTO_PRIOR_INSURANCE",
+            "bandKey": "PRIOR_YES",
+            "multiplier": 0.95
+          }
+        ],
+        "limitMultiplier": 1.0,
+        "deductibleMultiplier": 1.0,
+        "premium": 19.0
+      }
+    ],
+    "adjustments": [
+      {
+        "code": "POLICY_FEE",
+        "label": "Policy issue fee",
+        "kind": "FEE",
+        "amount": 10.0
+      }
+    ],
+    "net": 549.56,
+    "fees": 10.0,
+    "taxRate": 0.0,
+    "tax": 0.0,
+    "total": 559.56,
+    "minimumPremiumApplied": false
+  },
+  "audit": {
+    "createdAt": "2026-12-01T09:12:00Z",
+    "updatedAt": "2026-12-20T10:15:00Z"
+  }
+}

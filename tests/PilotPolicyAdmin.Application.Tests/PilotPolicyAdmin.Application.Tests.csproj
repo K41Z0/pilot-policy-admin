@@ -1,0 +1,8 @@
+<Project Sdk="MSTest.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PilotPolicyAdmin.Application\PilotPolicyAdmin.Application.csproj" />
+    <ProjectReference Include="..\..\src\PilotPolicyAdmin.Domain\PilotPolicyAdmin.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
