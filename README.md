@@ -10,7 +10,7 @@ There is no server and no database.
 `ARCHITECTURE.md` is the constitution of this repository: the layers, the dependency rules, the
 catalog of lines and how each rule is enforced. The rating formula is `docs/rating-model-v1.md`, the
 policy document is `docs/policy-document.md` with `docs/policy-schema-v1.json` and a validated
-example in `docs/policy.sample.json`.
+example in `docs/policy.sample.json`, and the rules a draft must satisfy are `docs/policy-rules.md`.
 
 ## Build and test
 
