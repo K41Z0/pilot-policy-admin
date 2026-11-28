@@ -18,7 +18,6 @@ internal static class RatingTestData
     internal static readonly Guid VehicleId = Guid.Parse("e5a9c318-6f42-4b7d-8c05-1d9e3a7b6c24");
     internal static readonly Guid TripId = Guid.Parse("0b7f3a52-9c41-4d1e-8a6f-2d5c7e9b1f03");
     internal static readonly Guid DwellingId = Guid.Parse("6c2d8e14-3f57-4a90-b6d1-84e2f0a9c735");
-    internal static readonly Guid TravellerId = Guid.Parse("a1c4e7f2-5b83-4d69-9e0a-3f7b1d8c2e46");
 
     /// <summary>The catalog of the auto example: seven coverages and the thirteen factors that price them.</summary>
     internal static LineDefinition AutoLine() => new()
@@ -390,9 +389,6 @@ internal static class RatingTestData
         Selection("PROP_B", "B_10", factors ?? NoFactors, DwellingId,
             deductible: new Deductible(DeductibleType.Fixed, deductible, DeductibleBasis.PerClaim, "BASE_DEDUCTIBLE"),
             limits: [new Limit(LimitScope.SumInsured, 18000m, new DerivedFrom("PROP_A", 10m))]);
-
-    internal static CoverageSelection PropertyLiability() =>
-        Selection("PROP_E", "E_300", NoFactors, null, limits: [new Limit(LimitScope.PerOccurrence, 300000m)]);
 
     internal static CoverageSelection Selection(
         string coverageCode,
