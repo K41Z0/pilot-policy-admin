@@ -1,5 +1,6 @@
 using PilotPolicyAdmin.Application.Abstractions;
 using PilotPolicyAdmin.Domain.Lines;
+using PilotPolicyAdmin.Domain.Policies;
 
 namespace PilotPolicyAdmin.Application.Tests.Abstractions;
 
@@ -9,7 +10,16 @@ public sealed class LineCatalogPortTests
     [TestMethod]
     public void ThePort_IsImplementedByATestFake_WithoutTheMockProject()
     {
-        ILineCatalog catalog = new FakeLineCatalog([new LineDefinition("LOB_AUTO")]);
+        ILineCatalog catalog = new FakeLineCatalog(
+        [
+            new LineDefinition
+            {
+                Code = "LOB_AUTO",
+                Name = "Personal auto",
+                SubjectType = InsuredObjectType.Vehicle,
+                Currency = "EUR",
+            },
+        ]);
 
         Assert.HasCount(1, catalog.Lines);
         Assert.AreEqual("LOB_AUTO", catalog.Lines[0].Code);
