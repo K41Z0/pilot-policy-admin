@@ -147,6 +147,8 @@
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
+
         _form = Session.Draft?.Form;
 
         if (Session.Draft?.Objects.OfType<PropertyLocation>().FirstOrDefault() is not { } location)

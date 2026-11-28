@@ -101,6 +101,8 @@
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
+
         if (Session.Draft?.Objects.OfType<Vehicle>().FirstOrDefault() is not { } vehicle)
         {
             return;

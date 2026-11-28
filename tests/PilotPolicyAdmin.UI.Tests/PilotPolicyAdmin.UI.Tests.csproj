@@ -8,4 +8,10 @@
     <PackageReference Include="bunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The sample document the README calls validated: a test imports it, so a sample that stops being a
+         policy of the application fails the build instead of the reader who loads it. -->
+    <None Include="..\..\docs\policy.sample.json" Link="docs\policy.sample.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

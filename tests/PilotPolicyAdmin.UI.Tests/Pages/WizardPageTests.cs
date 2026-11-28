@@ -59,6 +59,20 @@ public sealed class WizardPageTests : UiTestContext
     }
 
     [TestMethod]
+    public void TheWizard_ReportsACorruptStoredDraft_InsteadOfReplacingIt()
+    {
+        Guid policyId = Guid.NewGuid();
+        Store.Put(policyId, "this is not a policy document");
+
+        IRenderedComponent<TestHost> cut = RenderInHost<Wizard>(("LobCode", "LOB_AUTO"));
+
+        Assert.HasCount(1, cut.FindAll("[data-testid=wizard-failure]"), "The reason the stored draft cannot be read is shown.");
+        Assert.IsNull(Resolve<WizardSession>().Draft, "No quote is started over the document the reader lost.");
+        Assert.AreEqual<Guid?>(policyId, Store.ReadCurrentPolicyId().Value, "The stored document is left where it is.");
+        Assert.AreEqual("this is not a policy document", Store.CurrentDocument, "The stored document is not overwritten.");
+    }
+
+    [TestMethod]
     public void TheSwitch_ChangesTheLanguageOfEveryLineOfText()
     {
         IRenderedComponent<TestHost> cut = RenderInHost<LanguageProbe>();

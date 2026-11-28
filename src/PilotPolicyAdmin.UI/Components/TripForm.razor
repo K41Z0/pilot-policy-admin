@@ -100,6 +100,8 @@
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
+
         Trip? trip = Session.Draft?.Objects.OfType<Trip>().FirstOrDefault();
         if (trip is null)
         {

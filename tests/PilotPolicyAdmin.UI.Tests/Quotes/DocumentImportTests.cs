@@ -112,6 +112,21 @@ public sealed class DocumentImportTests : UiTestContext
         Assert.AreEqual(PolicyRuleCodes.DriverIncomplete, Import(json).Error!.Code.Value);
     }
 
+    [TestMethod]
+    public void TheSampleDocumentOfTheRepository_Imports_AndShowsItsPolicy()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "docs", "policy.sample.json");
+        string json = File.ReadAllText(path);
+
+        WizardSession session = NewSession();
+        Assert.IsTrue(session.Import(json).IsSuccess, session.Failure?.ToString());
+
+        Assert.AreEqual(PolicyStatus.Issued, session.Draft!.Status);
+        Assert.AreEqual("AUTO-2026-000417", session.Draft.PolicyNumber);
+        Assert.AreEqual(559.56m, session.Premium!.Total, "The premium of the sample is the premium of its selections.");
+        Assert.IsNotNull(session.DocumentJson(), "The imported sample is a document the page can show.");
+    }
+
     /// <summary>Imports a text, and fails the test when the import was not asked to refuse it.</summary>
     private Result<Policy> Import(string documentJson)
     {

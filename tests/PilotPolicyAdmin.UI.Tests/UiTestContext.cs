@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using MudBlazor;
 using MudBlazor.Services;
 using PilotPolicyAdmin.Application;
 using PilotPolicyAdmin.Application.Abstractions;
@@ -39,6 +40,9 @@ public abstract class UiTestContext : BunitContext
         Services.AddScoped<UiText>();
         Services.AddScoped<PolicyText>();
         Services.AddScoped<WizardSession>();
+
+        // As Program composes it: the words of MudBlazor come from the resources of the application.
+        Services.AddTransient<MudLocalizer, MudUiLocalizer>();
 
         JSInterop.Mode = JSRuntimeMode.Loose;
     }

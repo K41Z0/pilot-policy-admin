@@ -489,6 +489,9 @@
   <data name="field.street" xml:space="preserve">
     <value>Street and building</value>
   </data>
+  <data name="field.travellerBirth" xml:space="preserve">
+    <value>Traveller's date of birth</value>
+  </data>
   <data name="field.travellerName" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -536,6 +539,21 @@
   </data>
   <data name="home.title" xml:space="preserve">
     <value>Choose a line of business</value>
+  </data>
+  <data name="mud.stepper.complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="mud.stepper.next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="mud.stepper.previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="mud.stepper.reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="mud.stepper.skip" xml:space="preserve">
+    <value>Skip</value>
   </data>
   <data name="notFound.body" xml:space="preserve">
     <value>The page you asked for does not exist in this application.</value>
@@ -605,6 +623,9 @@
   </data>
   <data name="question.no" xml:space="preserve">
     <value>No</value>
+  </data>
+  <data name="question.noOne" xml:space="preserve">
+    <value>No one</value>
   </data>
   <data name="question.notAnswered" xml:space="preserve">
     <value>Not answered</value>

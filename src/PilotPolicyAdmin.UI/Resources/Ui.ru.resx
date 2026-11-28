@@ -489,6 +489,9 @@
   <data name="field.street" xml:space="preserve">
     <value>Улица и дом</value>
   </data>
+  <data name="field.travellerBirth" xml:space="preserve">
+    <value>Дата рождения путешественника</value>
+  </data>
   <data name="field.travellerName" xml:space="preserve">
     <value>Имя</value>
   </data>
@@ -536,6 +539,21 @@
   </data>
   <data name="home.title" xml:space="preserve">
     <value>Выберите линию страхования</value>
+  </data>
+  <data name="mud.stepper.complete" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="mud.stepper.next" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="mud.stepper.previous" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="mud.stepper.reset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="mud.stepper.skip" xml:space="preserve">
+    <value>Пропустить</value>
   </data>
   <data name="notFound.body" xml:space="preserve">
     <value>Такой страницы в приложении нет.</value>
@@ -605,6 +623,9 @@
   </data>
   <data name="question.no" xml:space="preserve">
     <value>Нет</value>
+  </data>
+  <data name="question.noOne" xml:space="preserve">
+    <value>Никого</value>
   </data>
   <data name="question.notAnswered" xml:space="preserve">
     <value>Нет ответа</value>
