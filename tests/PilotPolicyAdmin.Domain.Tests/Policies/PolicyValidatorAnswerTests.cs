@@ -2,6 +2,7 @@ using PilotPolicyAdmin.Domain.Common;
 using PilotPolicyAdmin.Domain.Lines;
 using PilotPolicyAdmin.Domain.Policies;
 using PilotPolicyAdmin.Domain.Tests.TestData;
+using MockLineCatalog = PilotPolicyAdmin.Infrastructure.Mock.LineCatalog.LineCatalog;
 
 namespace PilotPolicyAdmin.Domain.Tests.Policies;
 
@@ -224,5 +225,26 @@ public sealed class PolicyValidatorAnswerTests
         PolicyValidationReport report = PolicyValidator.Validate(policy, AutoLine, PolicyStatus.Quote);
 
         report.ShouldReport(PolicyRuleCodes.AnswerObjectUnknown);
+    }
+
+    [TestMethod]
+    public void Validate_AnEmptyListOfParties_IsAnAnswerAndNotAGap()
+    {
+        LineDefinition line = new MockLineCatalog().Lines.Single(candidate =>
+            string.Equals(candidate.Code, "LOB_AUTO", StringComparison.Ordinal));
+        Policy policy = TestDrafts.AutoQuote(line);
+        policy.SetAnswer(
+            new UnderwritingAnswer
+            {
+                QuestionCode = "Q_AUTO_HOUSEHOLD_DRIVERS",
+                QuestionVersion = 1,
+                Value = new PartyListValue([]),
+                AnsweredAt = TestDrafts.Later,
+            },
+            TestDrafts.Later).ShouldSucceed();
+
+        PolicyValidationReport report = PolicyValidator.Validate(policy, line, PolicyStatus.Quote);
+
+        report.ShouldNotReport(PolicyRuleCodes.AnswerValueInvalid);
     }
 }

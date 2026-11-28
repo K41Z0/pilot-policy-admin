@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using PilotPolicyAdmin.Application.Abstractions;
 using PilotPolicyAdmin.Infrastructure.Mock.LineCatalog;
+using PilotPolicyAdmin.Infrastructure.Mock.Rating;
+using PilotPolicyAdmin.Infrastructure.Mock.Runtime;
 
 namespace PilotPolicyAdmin.Infrastructure.Mock;
 
@@ -17,6 +19,9 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddSingleton<ILineCatalog, LineCatalog.LineCatalog>();
+        services.AddSingleton<IRatingService, RatingService>();
+        services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton<IPolicyNumberGenerator, PolicyNumberGenerator>();
 
         return services;
     }

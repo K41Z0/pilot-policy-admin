@@ -1,0 +1,684 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="coverage.AUTO_COLL" xml:space="preserve">
+    <value>Collision</value>
+  </data>
+  <data name="coverage.AUTO_COMP" xml:space="preserve">
+    <value>Comprehensive</value>
+  </data>
+  <data name="coverage.AUTO_LIAB_BI" xml:space="preserve">
+    <value>Bodily injury liability</value>
+  </data>
+  <data name="coverage.AUTO_LIAB_CSL" xml:space="preserve">
+    <value>Combined single limit liability</value>
+  </data>
+  <data name="coverage.AUTO_LIAB_PD" xml:space="preserve">
+    <value>Property damage liability</value>
+  </data>
+  <data name="coverage.AUTO_MEDPAY" xml:space="preserve">
+    <value>Medical payments</value>
+  </data>
+  <data name="coverage.AUTO_PIP" xml:space="preserve">
+    <value>Personal injury protection</value>
+  </data>
+  <data name="coverage.AUTO_RENTAL" xml:space="preserve">
+    <value>Transportation expenses</value>
+  </data>
+  <data name="coverage.AUTO_TOWING" xml:space="preserve">
+    <value>Towing and labor</value>
+  </data>
+  <data name="coverage.AUTO_UIM" xml:space="preserve">
+    <value>Underinsured motorists</value>
+  </data>
+  <data name="coverage.AUTO_UM" xml:space="preserve">
+    <value>Uninsured motorists</value>
+  </data>
+  <data name="coverage.PROP_A" xml:space="preserve">
+    <value>A — Dwelling</value>
+  </data>
+  <data name="coverage.PROP_B" xml:space="preserve">
+    <value>B — Other structures</value>
+  </data>
+  <data name="coverage.PROP_C" xml:space="preserve">
+    <value>C — Personal property</value>
+  </data>
+  <data name="coverage.PROP_D" xml:space="preserve">
+    <value>D — Loss of use</value>
+  </data>
+  <data name="coverage.PROP_E" xml:space="preserve">
+    <value>E — Personal liability</value>
+  </data>
+  <data name="coverage.PROP_EARTHQUAKE" xml:space="preserve">
+    <value>Earthquake</value>
+  </data>
+  <data name="coverage.PROP_F" xml:space="preserve">
+    <value>F — Medical payments to others</value>
+  </data>
+  <data name="coverage.PROP_IDENTITY_FRAUD" xml:space="preserve">
+    <value>Identity fraud expense</value>
+  </data>
+  <data name="coverage.PROP_WATER_BACKUP" xml:space="preserve">
+    <value>Water backup of sewers and drains</value>
+  </data>
+  <data name="coverage.TRV_AD_D" xml:space="preserve">
+    <value>Accidental death and dismemberment</value>
+  </data>
+  <data name="coverage.TRV_BAGGAGE" xml:space="preserve">
+    <value>Baggage and personal effects</value>
+  </data>
+  <data name="coverage.TRV_BAG_DELAY" xml:space="preserve">
+    <value>Baggage delay</value>
+  </data>
+  <data name="coverage.TRV_CANCEL" xml:space="preserve">
+    <value>Trip cancellation</value>
+  </data>
+  <data name="coverage.TRV_DELAY" xml:space="preserve">
+    <value>Travel delay</value>
+  </data>
+  <data name="coverage.TRV_EVAC" xml:space="preserve">
+    <value>Medical evacuation and repatriation</value>
+  </data>
+  <data name="coverage.TRV_INTERRUPT" xml:space="preserve">
+    <value>Trip interruption</value>
+  </data>
+  <data name="coverage.TRV_LIAB" xml:space="preserve">
+    <value>Personal liability abroad</value>
+  </data>
+  <data name="coverage.TRV_MED" xml:space="preserve">
+    <value>Emergency medical expenses</value>
+  </data>
+  <data name="factor.AUTO_ANNUAL_MILEAGE" xml:space="preserve">
+    <value>Annual mileage</value>
+  </data>
+  <data name="factor.AUTO_COMMUTE_DISTANCE" xml:space="preserve">
+    <value>Distance to work</value>
+  </data>
+  <data name="factor.AUTO_DRIVER_AGE_BAND" xml:space="preserve">
+    <value>Age of the main driver</value>
+  </data>
+  <data name="factor.AUTO_DRIVER_EXPERIENCE" xml:space="preserve">
+    <value>Driving experience</value>
+  </data>
+  <data name="factor.AUTO_MULTI_VEHICLE" xml:space="preserve">
+    <value>Vehicles on the policy</value>
+  </data>
+  <data name="factor.AUTO_PRIOR_INSURANCE" xml:space="preserve">
+    <value>Continuity of insurance</value>
+  </data>
+  <data name="factor.AUTO_RECORD_POINTS" xml:space="preserve">
+    <value>Losses and violations in the last three years, in points</value>
+  </data>
+  <data name="factor.AUTO_SAFETY_DEVICES" xml:space="preserve">
+    <value>Passive safety devices</value>
+  </data>
+  <data name="factor.AUTO_TERRITORY" xml:space="preserve">
+    <value>Territory of the garaging address</value>
+  </data>
+  <data name="factor.AUTO_THEFT_DEVICE" xml:space="preserve">
+    <value>Anti-theft device</value>
+  </data>
+  <data name="factor.AUTO_USAGE" xml:space="preserve">
+    <value>Use of the vehicle</value>
+  </data>
+  <data name="factor.AUTO_VEHICLE_AGE" xml:space="preserve">
+    <value>Age of the vehicle</value>
+  </data>
+  <data name="factor.AUTO_VEHICLE_GROUP" xml:space="preserve">
+    <value>Vehicle group by cost when new</value>
+  </data>
+  <data name="factor.PROP_CLAIMS_HISTORY" xml:space="preserve">
+    <value>Property claims in the last five years</value>
+  </data>
+  <data name="factor.PROP_COINSURANCE" xml:space="preserve">
+    <value>Sum insured as a share of the replacement cost</value>
+  </data>
+  <data name="factor.PROP_CONSTRUCTION" xml:space="preserve">
+    <value>Construction of the dwelling</value>
+  </data>
+  <data name="factor.PROP_FUEL_TANK" xml:space="preserve">
+    <value>Fuel tank or gas installation on the site</value>
+  </data>
+  <data name="factor.PROP_LEAK_PROTECTION" xml:space="preserve">
+    <value>Leak sensors or an automatic water shut-off</value>
+  </data>
+  <data name="factor.PROP_OCCUPANCY" xml:space="preserve">
+    <value>Occupancy of the dwelling</value>
+  </data>
+  <data name="factor.PROP_POOL" xml:space="preserve">
+    <value>Swimming pool on the site</value>
+  </data>
+  <data name="factor.PROP_PROTECTION_CLASS" xml:space="preserve">
+    <value>Fire protection class</value>
+  </data>
+  <data name="factor.PROP_ROOF_AGE" xml:space="preserve">
+    <value>Age of the roof in years</value>
+  </data>
+  <data name="factor.PROP_SECURITY" xml:space="preserve">
+    <value>Burglar alarm</value>
+  </data>
+  <data name="factor.PROP_USAGE" xml:space="preserve">
+    <value>Use of the dwelling</value>
+  </data>
+  <data name="factor.PROP_YEAR_BUILT" xml:space="preserve">
+    <value>Year the dwelling was built</value>
+  </data>
+  <data name="factor.TRV_AGE_BAND" xml:space="preserve">
+    <value>Age of the oldest traveller</value>
+  </data>
+  <data name="factor.TRV_DEST_ZONE" xml:space="preserve">
+    <value>Zone of the destination</value>
+  </data>
+  <data name="factor.TRV_DURATION" xml:space="preserve">
+    <value>Duration of the trip in days</value>
+  </data>
+  <data name="factor.TRV_PLAN" xml:space="preserve">
+    <value>Plan of the cover</value>
+  </data>
+  <data name="factor.TRV_PREEX_WAIVER" xml:space="preserve">
+    <value>Waiver of the pre-existing conditions exclusion</value>
+  </data>
+  <data name="factor.TRV_SPORTS" xml:space="preserve">
+    <value>Active holidays and sport</value>
+  </data>
+  <data name="factor.TRV_TRAVELLERS" xml:space="preserve">
+    <value>Insured travellers on the trip</value>
+  </data>
+  <data name="factor.TRV_TRIP_TYPE" xml:space="preserve">
+    <value>Single trip or annual cover</value>
+  </data>
+  <data name="key.ALARM_LOCAL" xml:space="preserve">
+    <value>Local siren</value>
+  </data>
+  <data name="key.ALARM_MONITORED" xml:space="preserve">
+    <value>Monitored alarm</value>
+  </data>
+  <data name="key.ALARM_NONE" xml:space="preserve">
+    <value>No alarm</value>
+  </data>
+  <data name="key.AT_NO" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="key.AT_YES" xml:space="preserve">
+    <value>Factory or certified device</value>
+  </data>
+  <data name="key.A_21_24" xml:space="preserve">
+    <value>21 to 24</value>
+  </data>
+  <data name="key.A_25_29" xml:space="preserve">
+    <value>25 to 29</value>
+  </data>
+  <data name="key.A_30_59" xml:space="preserve">
+    <value>30 to 59</value>
+  </data>
+  <data name="key.A_60P" xml:space="preserve">
+    <value>60 and older</value>
+  </data>
+  <data name="key.A_LT21" xml:space="preserve">
+    <value>Under 21</value>
+  </data>
+  <data name="key.BUSINESS" xml:space="preserve">
+    <value>Business use</value>
+  </data>
+  <data name="key.CL_0" xml:space="preserve">
+    <value>No claim</value>
+  </data>
+  <data name="key.CL_1" xml:space="preserve">
+    <value>One claim</value>
+  </data>
+  <data name="key.CL_2P" xml:space="preserve">
+    <value>Two claims and more</value>
+  </data>
+  <data name="key.COIN_100" xml:space="preserve">
+    <value>100 per cent</value>
+  </data>
+  <data name="key.COIN_80" xml:space="preserve">
+    <value>80 per cent</value>
+  </data>
+  <data name="key.COIN_90" xml:space="preserve">
+    <value>90 per cent</value>
+  </data>
+  <data name="key.COMMUTE" xml:space="preserve">
+    <value>Commuting to work or study</value>
+  </data>
+  <data name="key.DIESEL" xml:space="preserve">
+    <value>Diesel</value>
+  </data>
+  <data name="key.DIST_0_10" xml:space="preserve">
+    <value>Up to 10 km</value>
+  </data>
+  <data name="key.DIST_11_30" xml:space="preserve">
+    <value>11 to 30 km</value>
+  </data>
+  <data name="key.DIST_31P" xml:space="preserve">
+    <value>31 km and more</value>
+  </data>
+  <data name="key.DUR_15_30" xml:space="preserve">
+    <value>15 to 30 days</value>
+  </data>
+  <data name="key.DUR_1_7" xml:space="preserve">
+    <value>1 to 7 days</value>
+  </data>
+  <data name="key.DUR_31_90" xml:space="preserve">
+    <value>31 to 90 days</value>
+  </data>
+  <data name="key.DUR_8_14" xml:space="preserve">
+    <value>8 to 14 days</value>
+  </data>
+  <data name="key.ELECTRIC" xml:space="preserve">
+    <value>Electric</value>
+  </data>
+  <data name="key.EXP_2_5" xml:space="preserve">
+    <value>2 to 5 years</value>
+  </data>
+  <data name="key.EXP_5P" xml:space="preserve">
+    <value>5 years and more</value>
+  </data>
+  <data name="key.EXP_LT2" xml:space="preserve">
+    <value>Less than 2 years</value>
+  </data>
+  <data name="key.FARM" xml:space="preserve">
+    <value>Farm use</value>
+  </data>
+  <data name="key.FINANCED" xml:space="preserve">
+    <value>Financed</value>
+  </data>
+  <data name="key.FRAME" xml:space="preserve">
+    <value>Timber frame</value>
+  </data>
+  <data name="key.G1" xml:space="preserve">
+    <value>Below 10 000</value>
+  </data>
+  <data name="key.G2" xml:space="preserve">
+    <value>10 000 to 20 000</value>
+  </data>
+  <data name="key.G3" xml:space="preserve">
+    <value>20 000 to 35 000</value>
+  </data>
+  <data name="key.G4" xml:space="preserve">
+    <value>35 000 to 60 000</value>
+  </data>
+  <data name="key.G5" xml:space="preserve">
+    <value>Above 60 000</value>
+  </data>
+  <data name="key.HYBRID" xml:space="preserve">
+    <value>Hybrid</value>
+  </data>
+  <data name="key.KM_10_20" xml:space="preserve">
+    <value>10 000 to 20 000 km</value>
+  </data>
+  <data name="key.KM_20_30" xml:space="preserve">
+    <value>20 000 to 30 000 km</value>
+  </data>
+  <data name="key.KM_30P" xml:space="preserve">
+    <value>30 000 km and more</value>
+  </data>
+  <data name="key.KM_LT10" xml:space="preserve">
+    <value>Below 10 000 km</value>
+  </data>
+  <data name="key.LEASED" xml:space="preserve">
+    <value>Leased</value>
+  </data>
+  <data name="key.LPG" xml:space="preserve">
+    <value>LPG</value>
+  </data>
+  <data name="key.MAJOR" xml:space="preserve">
+    <value>Major</value>
+  </data>
+  <data name="key.MASONRY" xml:space="preserve">
+    <value>Stone, brick or concrete</value>
+  </data>
+  <data name="key.MIGRATION" xml:space="preserve">
+    <value>Migration</value>
+  </data>
+  <data name="key.MINOR" xml:space="preserve">
+    <value>Minor</value>
+  </data>
+  <data name="key.MIXED" xml:space="preserve">
+    <value>Mixed construction</value>
+  </data>
+  <data name="key.MV_1" xml:space="preserve">
+    <value>One vehicle</value>
+  </data>
+  <data name="key.MV_2" xml:space="preserve">
+    <value>Two vehicles</value>
+  </data>
+  <data name="key.MV_3P" xml:space="preserve">
+    <value>Three vehicles and more</value>
+  </data>
+  <data name="key.NO" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="key.NONE" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="key.OTHER" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="key.OTHER_CITY" xml:space="preserve">
+    <value>Another city</value>
+  </data>
+  <data name="key.OWNED" xml:space="preserve">
+    <value>Owned</value>
+  </data>
+  <data name="key.OWNER" xml:space="preserve">
+    <value>The owner lives there</value>
+  </data>
+  <data name="key.PC_1_3" xml:space="preserve">
+    <value>Class 1 to 3</value>
+  </data>
+  <data name="key.PC_4_6" xml:space="preserve">
+    <value>Class 4 to 6</value>
+  </data>
+  <data name="key.PC_7_8" xml:space="preserve">
+    <value>Class 7 to 8</value>
+  </data>
+  <data name="key.PC_9_10" xml:space="preserve">
+    <value>Class 9 to 10</value>
+  </data>
+  <data name="key.PETROL" xml:space="preserve">
+    <value>Petrol</value>
+  </data>
+  <data name="key.PLAN_BASIC" xml:space="preserve">
+    <value>Basic</value>
+  </data>
+  <data name="key.PLAN_PLUS" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="key.PLAN_STANDARD" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="key.PLEASURE" xml:space="preserve">
+    <value>Private use without commuting</value>
+  </data>
+  <data name="key.PREEX_STANDARD" xml:space="preserve">
+    <value>The standard exclusion applies</value>
+  </data>
+  <data name="key.PREEX_WAIVED" xml:space="preserve">
+    <value>The exclusion is waived</value>
+  </data>
+  <data name="key.PRIMARY" xml:space="preserve">
+    <value>Main home</value>
+  </data>
+  <data name="key.PRIOR_NO" xml:space="preserve">
+    <value>No insurance or a gap</value>
+  </data>
+  <data name="key.PRIOR_YES" xml:space="preserve">
+    <value>Insured for the last twelve months</value>
+  </data>
+  <data name="key.REC_0" xml:space="preserve">
+    <value>No points</value>
+  </data>
+  <data name="key.REC_1_2" xml:space="preserve">
+    <value>1 to 2 points</value>
+  </data>
+  <data name="key.REC_3_4" xml:space="preserve">
+    <value>3 to 4 points</value>
+  </data>
+  <data name="key.REC_5P" xml:space="preserve">
+    <value>5 points and more</value>
+  </data>
+  <data name="key.RIGA" xml:space="preserve">
+    <value>Riga, other districts</value>
+  </data>
+  <data name="key.RIGA_CENTER" xml:space="preserve">
+    <value>Riga, centre</value>
+  </data>
+  <data name="key.ROOF_15P" xml:space="preserve">
+    <value>15 years and older</value>
+  </data>
+  <data name="key.ROOF_5_15" xml:space="preserve">
+    <value>5 to 14 years</value>
+  </data>
+  <data name="key.ROOF_LT5" xml:space="preserve">
+    <value>Under 5 years</value>
+  </data>
+  <data name="key.RURAL" xml:space="preserve">
+    <value>Rural area</value>
+  </data>
+  <data name="key.SAFE_FULL" xml:space="preserve">
+    <value>Airbags, ABS and ESP</value>
+  </data>
+  <data name="key.SAFE_NONE" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="key.SAFE_PART" xml:space="preserve">
+    <value>Partial</value>
+  </data>
+  <data name="key.SEASONAL" xml:space="preserve">
+    <value>Seasonal home</value>
+  </data>
+  <data name="key.SECONDARY" xml:space="preserve">
+    <value>Second home</value>
+  </data>
+  <data name="key.SPORT_EXTREME" xml:space="preserve">
+    <value>Extreme sports</value>
+  </data>
+  <data name="key.SPORT_NO" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="key.SPORT_YES" xml:space="preserve">
+    <value>Active holidays, winter sports included</value>
+  </data>
+  <data name="key.STUDY" xml:space="preserve">
+    <value>Study</value>
+  </data>
+  <data name="key.TA_18_35" xml:space="preserve">
+    <value>18 to 35</value>
+  </data>
+  <data name="key.TA_36_60" xml:space="preserve">
+    <value>36 to 60</value>
+  </data>
+  <data name="key.TA_61_70" xml:space="preserve">
+    <value>61 to 70</value>
+  </data>
+  <data name="key.TA_71_75" xml:space="preserve">
+    <value>71 to 75</value>
+  </data>
+  <data name="key.TA_76P" xml:space="preserve">
+    <value>76 and older</value>
+  </data>
+  <data name="key.TA_LT18" xml:space="preserve">
+    <value>Under 18</value>
+  </data>
+  <data name="key.TC_1" xml:space="preserve">
+    <value>One traveller</value>
+  </data>
+  <data name="key.TC_2" xml:space="preserve">
+    <value>Two travellers</value>
+  </data>
+  <data name="key.TC_3P" xml:space="preserve">
+    <value>Three travellers and more</value>
+  </data>
+  <data name="key.TENANT" xml:space="preserve">
+    <value>The insured is a tenant</value>
+  </data>
+  <data name="key.TOURISM" xml:space="preserve">
+    <value>Tourism</value>
+  </data>
+  <data name="key.TRIP_ANNUAL" xml:space="preserve">
+    <value>Annual cover of several trips</value>
+  </data>
+  <data name="key.TRIP_SINGLE" xml:space="preserve">
+    <value>One trip</value>
+  </data>
+  <data name="key.UNKNOWN" xml:space="preserve">
+    <value>Not known</value>
+  </data>
+  <data name="key.V0_3" xml:space="preserve">
+    <value>0 to 3 years</value>
+  </data>
+  <data name="key.V13P" xml:space="preserve">
+    <value>13 years and older</value>
+  </data>
+  <data name="key.V4_7" xml:space="preserve">
+    <value>4 to 7 years</value>
+  </data>
+  <data name="key.V8_12" xml:space="preserve">
+    <value>8 to 12 years</value>
+  </data>
+  <data name="key.WORK" xml:space="preserve">
+    <value>Work abroad</value>
+  </data>
+  <data name="key.YB_1950_1990" xml:space="preserve">
+    <value>1950 to 1990</value>
+  </data>
+  <data name="key.YB_1991_2010" xml:space="preserve">
+    <value>1991 to 2010</value>
+  </data>
+  <data name="key.YB_2011P" xml:space="preserve">
+    <value>2011 and later</value>
+  </data>
+  <data name="key.YB_LT1950" xml:space="preserve">
+    <value>Before 1950</value>
+  </data>
+  <data name="key.YES" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="key.Z1_EU" xml:space="preserve">
+    <value>The European Union and the European Economic Area</value>
+  </data>
+  <data name="key.Z2_EUROPE" xml:space="preserve">
+    <value>Europe outside the European Union</value>
+  </data>
+  <data name="key.Z3_NA_JP_AU" xml:space="preserve">
+    <value>The United States, Canada, Japan and Australia</value>
+  </data>
+  <data name="key.Z4_WORLD" xml:space="preserve">
+    <value>Other countries</value>
+  </data>
+  <data name="key.Z5_HIGH_RISK" xml:space="preserve">
+    <value>Countries of elevated risk</value>
+  </data>
+  <data name="line.LOB_AUTO" xml:space="preserve">
+    <value>Personal auto</value>
+  </data>
+  <data name="line.LOB_PROPERTY" xml:space="preserve">
+    <value>Homeowners</value>
+  </data>
+  <data name="line.LOB_TRAVEL" xml:space="preserve">
+    <value>Travel</value>
+  </data>
+  <data name="question.Q_AUTO_ANNUAL_MILEAGE" xml:space="preserve">
+    <value>Annual mileage in kilometres</value>
+  </data>
+  <data name="question.Q_AUTO_BUSINESS_USE" xml:space="preserve">
+    <value>Is the vehicle used for delivery, taxi or ride sharing?</value>
+  </data>
+  <data name="question.Q_AUTO_COMMUTE_KM" xml:space="preserve">
+    <value>One-way distance to work or study, km</value>
+  </data>
+  <data name="question.Q_AUTO_GARAGING" xml:space="preserve">
+    <value>Where is the vehicle parked overnight?</value>
+  </data>
+  <data name="question.Q_AUTO_HOUSEHOLD_DRIVERS" xml:space="preserve">
+    <value>Which other household members may drive the vehicle?</value>
+  </data>
+  <data name="question.Q_AUTO_LICENSE_STATUS" xml:space="preserve">
+    <value>Is the driver's licence valid and not suspended?</value>
+  </data>
+  <data name="question.Q_AUTO_OWNERSHIP" xml:space="preserve">
+    <value>Is the vehicle owned, leased or financed?</value>
+  </data>
+  <data name="question.Q_AUTO_PRIMARY_DRIVER" xml:space="preserve">
+    <value>Who is the main driver?</value>
+  </data>
+  <data name="question.Q_AUTO_PRIOR_INSURANCE" xml:space="preserve">
+    <value>Was the vehicle insured without a gap in the last twelve months?</value>
+  </data>
+  <data name="question.Q_AUTO_PRIOR_LOSSES" xml:space="preserve">
+    <value>Own-damage or liability losses in the last three years</value>
+  </data>
+  <data name="question.Q_AUTO_USAGE" xml:space="preserve">
+    <value>How is the vehicle used?</value>
+  </data>
+  <data name="question.Q_AUTO_VEHICLE_MODS" xml:space="preserve">
+    <value>Does the vehicle carry non-factory modifications?</value>
+  </data>
+  <data name="question.Q_AUTO_VIOLATIONS" xml:space="preserve">
+    <value>Traffic violations or a suspended licence in the last three years</value>
+  </data>
+  <data name="question.Q_PROP_ALARM" xml:space="preserve">
+    <value>Which burglar alarm is installed?</value>
+  </data>
+  <data name="question.Q_PROP_BUSINESS_ON_PREMISES" xml:space="preserve">
+    <value>Is there a home business, client visits or stock on the premises?</value>
+  </data>
+  <data name="question.Q_PROP_CONSTRUCTION" xml:space="preserve">
+    <value>What is the dwelling built of?</value>
+  </data>
+  <data name="question.Q_PROP_FLOOD_ZONE" xml:space="preserve">
+    <value>Is the dwelling in a flood zone?</value>
+  </data>
+  <data name="question.Q_PROP_FUEL_TANK" xml:space="preserve">
+    <value>Is there a fuel tank or a gas installation on the site?</value>
+  </data>
+  <data name="question.Q_PROP_KNOWN_LEAKS" xml:space="preserve">
+    <value>Is there a known leak, damage or unfinished renovation?</value>
+  </data>
+  <data name="question.Q_PROP_LEAK" xml:space="preserve">
+    <value>Are leak sensors or an automatic water shut-off installed?</value>
+  </data>
+  <data name="question.Q_PROP_OCCUPANCY" xml:space="preserve">
+    <value>Does the insured own the dwelling and live in it?</value>
+  </data>
+  <data name="question.Q_PROP_POOL" xml:space="preserve">
+    <value>Is there a swimming pool on the site?</value>
+  </data>
+  <data name="question.Q_PROP_PRIOR_CLAIMS" xml:space="preserve">
+    <value>Property claims in the last five years</value>
+  </data>
+  <data name="question.Q_PROP_PRIOR_DECLINE" xml:space="preserve">
+    <value>Was cover refused or cancelled in the last three years?</value>
+  </data>
+  <data name="question.Q_PROP_ROOF" xml:space="preserve">
+    <value>How old is the roof, in years?</value>
+  </data>
+  <data name="question.Q_PROP_USAGE" xml:space="preserve">
+    <value>How is the dwelling used?</value>
+  </data>
+  <data name="question.Q_PROP_YEAR_BUILT" xml:space="preserve">
+    <value>In which year was the dwelling built?</value>
+  </data>
+  <data name="question.Q_TRV_ACTIVITIES" xml:space="preserve">
+    <value>Does the trip include active or extreme sport?</value>
+  </data>
+  <data name="question.Q_TRV_CRUISE" xml:space="preserve">
+    <value>Does the trip include a cruise?</value>
+  </data>
+  <data name="question.Q_TRV_DATES" xml:space="preserve">
+    <value>On which days does the trip take place?</value>
+  </data>
+  <data name="question.Q_TRV_DESTINATION" xml:space="preserve">
+    <value>Which countries does the trip visit?</value>
+  </data>
+  <data name="question.Q_TRV_PLAN" xml:space="preserve">
+    <value>Which plan of cover?</value>
+  </data>
+  <data name="question.Q_TRV_PREEXISTING" xml:space="preserve">
+    <value>Is the pre-existing conditions exclusion waived?</value>
+  </data>
+  <data name="question.Q_TRV_PRIOR_CLAIMS" xml:space="preserve">
+    <value>Travel claims in the last three years</value>
+  </data>
+  <data name="question.Q_TRV_PURPOSE" xml:space="preserve">
+    <value>What is the purpose of the trip?</value>
+  </data>
+  <data name="question.Q_TRV_TRAVELLERS" xml:space="preserve">
+    <value>Who travels, and when were they born?</value>
+  </data>
+  <data name="question.Q_TRV_TRIP_COST" xml:space="preserve">
+    <value>What is the full cost of the trip?</value>
+  </data>
+</root>

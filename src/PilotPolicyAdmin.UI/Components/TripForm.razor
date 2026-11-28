@@ -1,0 +1,224 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+<MudText Typo="Typo.subtitle1" GutterBottom="true">@Ui["field.trip"]</MudText>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="8">
+        <CountryPicker Label="@Ui["field.destinations"]" Value="_destinations" ValueChanged="OnDestinations" />
+    </MudItem>
+    <MudItem xs="6" md="2">
+        <DateField Label="@Ui["field.tripStart"]" Value="_start" ValueChanged="OnStart" TestId="trip-start" />
+    </MudItem>
+    <MudItem xs="6" md="2">
+        <DateField Label="@Ui["field.tripEnd"]" Value="_end" ValueChanged="OnEnd" TestId="trip-end" />
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudNumericField T="decimal?" Label="@Ui["field.tripCost"]" @bind-Value="_tripCost" @bind-Value:after="Save" Min="0" data-testid="trip-cost" />
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="TripType?" Label="@Ui["field.tripType"]" Value="_tripType" ValueChanged="OnTripType" Dense="true" data-testid="trip-type">
+            <MudSelectItem T="TripType?" Value="@TripType.OneTrip">@Ui.Key("TRIP_SINGLE")</MudSelectItem>
+            <MudSelectItem T="TripType?" Value="@TripType.Annual">@Ui.Key("TRIP_ANNUAL")</MudSelectItem>
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="TripPurpose?" Label="@Ui["field.purpose"]" Value="_purpose" ValueChanged="OnPurpose" Dense="true" data-testid="trip-purpose">
+            @foreach (TripPurpose purpose in Enum.GetValues<TripPurpose>())
+            {
+                <MudSelectItem T="TripPurpose?" Value="@purpose">@Ui.Key(purpose.ToString().ToUpperInvariant())</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="SportLevel?" Label="@Ui["field.activities"]" Value="_activities" ValueChanged="OnActivities" Dense="true" data-testid="trip-activities">
+            @foreach (SportLevel level in Enum.GetValues<SportLevel>())
+            {
+                <MudSelectItem T="SportLevel?" Value="@level">@Ui.Key(level switch
+                    {
+                        SportLevel.Active => "SPORT_YES",
+                        SportLevel.Extreme => "SPORT_EXTREME",
+                        _ => "SPORT_NO",
+                    })</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudCheckBox T="bool" Value="_hasCruise" ValueChanged="OnHasCruise" Color="Color.Primary" />
+            <MudText Typo="Typo.body2">@Ui["field.cruise"]</MudText>
+        </MudStack>
+    </MudItem>
+</MudGrid>
+
+<MudDivider Class="my-4" />
+
+<MudText Typo="Typo.subtitle2" GutterBottom="true">@Ui["field.travellers"]</MudText>
+
+@foreach (Guid travellerId in _travellerIds)
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center" Class="traveller-row">
+        <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" />
+        <MudText Typo="Typo.body2">@TravellerName(travellerId)</MudText>
+        <MudSpacer />
+        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                       Size="Size.Small"
+                       OnClick="@(() => RemoveTraveller(travellerId))"
+                       aria-label="@Ui["action.remove"]" />
+    </MudStack>
+}
+
+<MudGrid Spacing="3" Class="mt-1">
+    <MudItem xs="12" md="5">
+        <MudTextField Label="@Ui["field.travellerName"]" @bind-Value="_travellerName" data-testid="traveller-name" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <DateField Label="@Ui["field.travellerBirth"]" Value="_travellerBirth" ValueChanged="OnTravellerBirth" TestId="traveller-birth" />
+    </MudItem>
+    <MudItem xs="12" md="3">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   OnClick="AddTraveller"
+                   Disabled="@(string.IsNullOrWhiteSpace(_travellerName))"
+                   data-testid="traveller-add">@Ui["action.addTraveller"]</MudButton>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private Guid _objectId = Guid.NewGuid();
+    private IReadOnlyList<string> _destinations = [];
+    private DateOnly? _start;
+    private DateOnly? _end;
+    private decimal? _tripCost;
+    private TripType? _tripType;
+    private TripPurpose? _purpose;
+    private SportLevel? _activities;
+    private bool _hasCruise;
+    private List<Guid> _travellerIds = [];
+    private string? _travellerName;
+    private DateOnly? _travellerBirth;
+
+    protected override void OnInitialized()
+    {
+        Trip? trip = Session.Draft?.Objects.OfType<Trip>().FirstOrDefault();
+        if (trip is null)
+        {
+            if (Session.Draft?.Parties.FirstOrDefault(party => party.Roles.HasFlag(PartyRoles.NamedInsured)) is { } insured)
+            {
+                _travellerIds = [insured.PartyId];
+            }
+
+            return;
+        }
+
+        _objectId = trip.ObjectId;
+        _destinations = trip.DestinationCountries;
+        _start = trip.StartDate;
+        _end = trip.EndDate;
+        _tripCost = trip.TripCost;
+        _tripType = trip.TripType;
+        _purpose = trip.Purpose;
+        _activities = trip.Activities;
+        _hasCruise = trip.HasCruise;
+        _travellerIds = [.. trip.TravellerPartyIds];
+    }
+
+    private void OnDestinations(IReadOnlyList<string> value)
+    {
+        _destinations = value;
+        Save();
+    }
+
+    private void OnStart(DateOnly? value)
+    {
+        _start = value;
+        Save();
+    }
+
+    private void OnEnd(DateOnly? value)
+    {
+        _end = value;
+        Save();
+    }
+
+    private void OnTripType(TripType? value)
+    {
+        _tripType = value;
+        Save();
+    }
+
+    private void OnPurpose(TripPurpose? value)
+    {
+        _purpose = value;
+        Save();
+    }
+
+    private void OnActivities(SportLevel? value)
+    {
+        _activities = value;
+        Save();
+    }
+
+    private void OnHasCruise(bool value)
+    {
+        _hasCruise = value;
+        Save();
+    }
+
+    private void OnTravellerBirth(DateOnly? value) => _travellerBirth = value;
+
+    private void AddTraveller()
+    {
+        if (string.IsNullOrWhiteSpace(_travellerName))
+        {
+            return;
+        }
+
+        Party traveller = new()
+        {
+            PartyId = Guid.NewGuid(),
+            Type = PartyType.Individual,
+            Roles = PartyRoles.AdditionalInsured,
+            FullName = _travellerName.Trim(),
+            DateOfBirth = _travellerBirth,
+        };
+
+        Session.SaveParty(traveller);
+        _travellerIds.Add(traveller.PartyId);
+        _travellerName = null;
+        _travellerBirth = null;
+        Save();
+    }
+
+    private void RemoveTraveller(Guid travellerId)
+    {
+        _travellerIds.Remove(travellerId);
+        Save();
+    }
+
+    private string TravellerName(Guid travellerId)
+    {
+        Party? party = Session.Draft?.FindParty(travellerId);
+        return party?.FullName ?? Ui["value.notSet"];
+    }
+
+    private void Save()
+    {
+        Trip trip = new()
+        {
+            ObjectId = _objectId,
+            SumInsured = _tripCost,
+            DestinationCountries = _destinations,
+            StartDate = _start,
+            EndDate = _end,
+            TripCost = _tripCost,
+            TripType = _tripType,
+            Purpose = _purpose,
+            HasCruise = _hasCruise,
+            Activities = _activities,
+            TravellerPartyIds = [.. _travellerIds],
+        };
+
+        Session.SaveObject(trip);
+    }
+}

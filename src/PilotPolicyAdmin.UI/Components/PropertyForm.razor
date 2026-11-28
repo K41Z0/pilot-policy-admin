@@ -1,0 +1,278 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+<MudText Typo="Typo.subtitle1" GutterBottom="true">@Ui["field.property"]</MudText>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="4">
+        <MudSelect T="PolicyForm?" Label="@Ui["field.form"]" Value="_form" ValueChanged="OnForm" Dense="true" data-testid="property-form">
+            <MudSelectItem T="PolicyForm?" Value="@PolicyForm.Ho2">HO-2</MudSelectItem>
+            <MudSelectItem T="PolicyForm?" Value="@PolicyForm.Ho3">HO-3</MudSelectItem>
+            <MudSelectItem T="PolicyForm?" Value="@PolicyForm.Ho5">HO-5</MudSelectItem>
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudSelect T="ConstructionType?" Label="@Ui["field.construction"]" Value="_construction" ValueChanged="OnConstruction" Dense="true" data-testid="property-construction">
+            @foreach (ConstructionType construction in Enum.GetValues<ConstructionType>())
+            {
+                <MudSelectItem T="ConstructionType?" Value="@construction">@Ui.Key(construction.ToString().ToUpperInvariant())</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="int?" Label="@Ui["field.yearBuilt"]" @bind-Value="_yearBuilt" @bind-Value:after="Save" Min="1800" Max="2100" data-testid="property-year-built" />
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudNumericField T="int?" Label="@Ui["field.protectionClass"]" @bind-Value="_protectionClass" @bind-Value:after="Save" Min="1" Max="10" data-testid="property-protection-class" />
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="Occupancy?" Label="@Ui["field.occupancy"]" Value="_occupancy" ValueChanged="OnOccupancy" Dense="true" data-testid="property-occupancy">
+            @foreach (Occupancy occupancy in Enum.GetValues<Occupancy>())
+            {
+                <MudSelectItem T="Occupancy?" Value="@occupancy">@Ui.Key(occupancy.ToString().ToUpperInvariant())</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="PropertyUsage?" Label="@Ui["field.propertyUsage"]" Value="_usage" ValueChanged="OnUsage" Dense="true" data-testid="property-usage">
+            @foreach (PropertyUsage usage in Enum.GetValues<PropertyUsage>())
+            {
+                <MudSelectItem T="PropertyUsage?" Value="@usage">@Ui.Key(usage.ToString().ToUpperInvariant())</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="AlarmType?" Label="@Ui["field.security"]" Value="_security" ValueChanged="OnSecurity" Dense="true" data-testid="property-security">
+            @foreach (AlarmType alarm in Enum.GetValues<AlarmType>())
+            {
+                <MudSelectItem T="AlarmType?" Value="@alarm">@Ui.Key(alarm switch
+                    {
+                        AlarmType.Local => "ALARM_LOCAL",
+                        AlarmType.Monitored => "ALARM_MONITORED",
+                        _ => "ALARM_NONE",
+                    })</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="decimal?" Label="@Ui["field.replacementCost"]" @bind-Value="_replacementCost" @bind-Value:after="Save" Min="0" data-testid="property-replacement-cost" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="decimal?" Label="@Ui["field.contentsValue"]" @bind-Value="_contentsValue" @bind-Value:after="Save" Min="0" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudSelect T="decimal?" Label="@Ui["field.insuranceToValue"]" Value="_insuranceToValue" ValueChanged="OnInsuranceToValue" Dense="true" data-testid="property-insurance-to-value">
+            <MudSelectItem T="decimal?" Value="@(80m)">80</MudSelectItem>
+            <MudSelectItem T="decimal?" Value="@(90m)">90</MudSelectItem>
+            <MudSelectItem T="decimal?" Value="@(100m)">100</MudSelectItem>
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudTextField Label="@Ui["field.roofType"]" @bind-Value="_roofType" @bind-Value:after="Save" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="int?" Label="@Ui["field.roofAge"]" @bind-Value="_roofAge" @bind-Value:after="Save" Min="0" data-testid="property-roof-age" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="int?" Label="@Ui["field.livingArea"]" @bind-Value="_livingArea" @bind-Value:after="Save" Min="1" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudCheckBox T="bool" Value="@(_leakProtection ?? false)" ValueChanged="OnLeakProtection" Color="Color.Primary" />
+            <MudText Typo="Typo.body2">@Ui["field.leakProtection"]</MudText>
+        </MudStack>
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudCheckBox T="bool" Value="@(_hasPool ?? false)" ValueChanged="OnHasPool" Color="Color.Primary" />
+            <MudText Typo="Typo.body2">@Ui["field.hasPool"]</MudText>
+        </MudStack>
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudCheckBox T="bool" Value="@(_hasFuelTank ?? false)" ValueChanged="OnHasFuelTank" Color="Color.Primary" />
+            <MudText Typo="Typo.body2">@Ui["field.hasFuelTank"]</MudText>
+        </MudStack>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="FloodZone?" Label="@Ui["field.floodZone"]" Value="_floodZone" ValueChanged="OnFloodZone" Dense="true" data-testid="property-flood-zone">
+            @foreach (FloodZone zone in Enum.GetValues<FloodZone>())
+            {
+                <MudSelectItem T="FloodZone?" Value="@zone">@Ui.Key(zone.ToString().ToUpperInvariant())</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudSelect T="string" Label="@Ui["field.country"]" Value="_country" ValueChanged="OnCountry" Dense="true">
+            @foreach (string countryCode in Countries.Codes)
+            {
+                <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudTextField Label="@Ui["field.city"]" @bind-Value="_city" @bind-Value:after="Save" data-testid="property-city" />
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudTextField Label="@Ui["field.street"]" @bind-Value="_street" @bind-Value:after="Save" data-testid="property-street" />
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudTextField Label="@Ui["field.postalCode"]" @bind-Value="_postalCode" @bind-Value:after="Save" data-testid="property-postal-code" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    private Guid _objectId = Guid.NewGuid();
+    private PolicyForm? _form;
+    private ConstructionType? _construction;
+    private int? _yearBuilt;
+    private int? _protectionClass;
+    private Occupancy? _occupancy;
+    private PropertyUsage? _usage;
+    private AlarmType? _security;
+    private decimal? _replacementCost;
+    private decimal? _contentsValue;
+    private decimal? _insuranceToValue;
+    private string? _roofType;
+    private int? _roofAge;
+    private int? _livingArea;
+    private bool? _leakProtection;
+    private bool? _hasPool;
+    private bool? _hasFuelTank;
+    private FloodZone? _floodZone;
+    private string _country = "LV";
+    private string? _city;
+    private string? _street;
+    private string? _postalCode;
+
+    protected override void OnInitialized()
+    {
+        _form = Session.Draft?.Form;
+
+        if (Session.Draft?.Objects.OfType<PropertyLocation>().FirstOrDefault() is not { } location)
+        {
+            return;
+        }
+
+        _objectId = location.ObjectId;
+        _construction = location.ConstructionType;
+        _yearBuilt = location.YearBuilt;
+        _protectionClass = location.ProtectionClass;
+        _occupancy = location.Occupancy;
+        _usage = location.Usage;
+        _security = location.Security;
+        _replacementCost = location.ReplacementCost;
+        _contentsValue = location.ContentsValue;
+        _insuranceToValue = location.InsuranceToValuePercent;
+        _roofType = location.RoofType;
+        _roofAge = location.RoofAge;
+        _livingArea = location.LivingAreaSqm;
+        _leakProtection = location.LeakProtection;
+        _hasPool = location.HasPool;
+        _hasFuelTank = location.HasFuelTank;
+        _floodZone = location.FloodZone;
+        _country = location.Address?.Country ?? _country;
+        _city = location.Address?.City;
+        _street = location.Address?.Street;
+        _postalCode = location.Address?.PostalCode;
+    }
+
+    private void OnForm(PolicyForm? value)
+    {
+        _form = value;
+        if (value is { } form)
+        {
+            Session.SetForm(form);
+        }
+    }
+
+    private void OnConstruction(ConstructionType? value)
+    {
+        _construction = value;
+        Save();
+    }
+
+    private void OnOccupancy(Occupancy? value)
+    {
+        _occupancy = value;
+        Save();
+    }
+
+    private void OnUsage(PropertyUsage? value)
+    {
+        _usage = value;
+        Save();
+    }
+
+    private void OnSecurity(AlarmType? value)
+    {
+        _security = value;
+        Save();
+    }
+
+    private void OnLeakProtection(bool value)
+    {
+        _leakProtection = value;
+        Save();
+    }
+
+    private void OnHasPool(bool value)
+    {
+        _hasPool = value;
+        Save();
+    }
+
+    private void OnHasFuelTank(bool value)
+    {
+        _hasFuelTank = value;
+        Save();
+    }
+
+    private void OnFloodZone(FloodZone? value)
+    {
+        _floodZone = value;
+        Save();
+    }
+
+    private void OnInsuranceToValue(decimal? value)
+    {
+        _insuranceToValue = value;
+        Save();
+    }
+
+    private void OnCountry(string value)
+    {
+        _country = value;
+        Save();
+    }
+
+    private void Save()
+    {
+        PropertyLocation location = new()
+        {
+            ObjectId = _objectId,
+            SumInsured = _replacementCost,
+            ConstructionType = _construction,
+            YearBuilt = _yearBuilt,
+            ProtectionClass = _protectionClass,
+            Occupancy = _occupancy,
+            Usage = _usage,
+            ReplacementCost = _replacementCost,
+            ContentsValue = _contentsValue,
+            RoofType = Blank(_roofType),
+            RoofAge = _roofAge,
+            LivingAreaSqm = _livingArea,
+            Security = _security,
+            LeakProtection = _leakProtection,
+            HasPool = _hasPool,
+            HasFuelTank = _hasFuelTank,
+            FloodZone = _floodZone,
+            InsuranceToValuePercent = _insuranceToValue,
+            Address = new Address(_country, _city ?? string.Empty, _street ?? string.Empty, _postalCode ?? string.Empty),
+        };
+
+        Session.SaveObject(location);
+    }
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

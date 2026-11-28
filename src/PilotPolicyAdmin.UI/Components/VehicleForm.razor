@@ -1,0 +1,193 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+<MudText Typo="Typo.subtitle1" GutterBottom="true">@Ui["field.vehicle"]</MudText>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="4">
+        <MudTextField Label="@Ui["field.vin"]" @bind-Value="_vin" @bind-Value:after="Save" data-testid="vehicle-vin" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudTextField Label="@Ui["field.make"]" @bind-Value="_make" @bind-Value:after="Save" data-testid="vehicle-make" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudTextField Label="@Ui["field.model"]" @bind-Value="_model" @bind-Value:after="Save" data-testid="vehicle-model" />
+    </MudItem>
+    <MudItem xs="6" md="2">
+        <MudNumericField T="int?" Label="@Ui["field.year"]" @bind-Value="_year" @bind-Value:after="Save" Min="1950" Max="2100" />
+    </MudItem>
+    <MudItem xs="6" md="2">
+        <MudTextField Label="@Ui["field.bodyType"]" @bind-Value="_bodyType" @bind-Value:after="Save" />
+    </MudItem>
+    <MudItem xs="6" md="2">
+        <MudSelect T="FuelType?" Label="@Ui["field.fuel"]" Value="_fuel" ValueChanged="OnFuel" Dense="true">
+            @foreach (FuelType fuel in Enum.GetValues<FuelType>())
+            {
+                <MudSelectItem T="FuelType?" Value="@fuel">@Ui.Key(fuel.ToString().ToUpperInvariant())</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="2">
+        <MudNumericField T="int?" Label="@Ui["field.enginePower"]" @bind-Value="_enginePower" @bind-Value:after="Save" Min="1" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="decimal?" Label="@Ui["field.costNew"]" @bind-Value="_costNew" @bind-Value:after="Save" Min="0" data-testid="vehicle-cost-new" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="decimal?" Label="@Ui["field.marketValue"]" @bind-Value="_marketValue" @bind-Value:after="Save" Min="0" data-testid="vehicle-market-value" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <DateField Label="@Ui["field.purchaseDate"]" Value="_purchaseDate" ValueChanged="OnPurchaseDate" TestId="vehicle-purchase-date" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudTextField Label="@Ui["field.plate"]" @bind-Value="_plate" @bind-Value:after="Save" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudSelect T="VehicleUsage?" Label="@Ui["field.usage"]" Value="_usage" ValueChanged="OnUsage" Dense="true" data-testid="vehicle-usage">
+            @foreach (VehicleUsage usage in Enum.GetValues<VehicleUsage>())
+            {
+                <MudSelectItem T="VehicleUsage?" Value="@usage">@Ui.Key(usage.ToString().ToUpperInvariant())</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudNumericField T="int?" Label="@Ui["field.annualMileage"]" @bind-Value="_annualMileage" @bind-Value:after="Save" Min="0" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudSelect T="SafetyDevices?" Label="@Ui["field.safety"]" Value="_safety" ValueChanged="OnSafety" Dense="true">
+            @foreach (SafetyDevices devices in Enum.GetValues<SafetyDevices>())
+            {
+                <MudSelectItem T="SafetyDevices?" Value="@devices">@Ui.Key(devices switch
+                    {
+                        SafetyDevices.Full => "SAFE_FULL",
+                        SafetyDevices.Partial => "SAFE_PART",
+                        _ => "SAFE_NONE",
+                    })</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudCheckBox T="bool" Value="_antiTheft" ValueChanged="OnAntiTheft" Color="Color.Primary" />
+            <MudText Typo="Typo.body2">@Ui["field.antiTheft"]</MudText>
+        </MudStack>
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudCheckBox T="bool" Value="_financed" ValueChanged="OnFinanced" Color="Color.Primary" />
+            <MudText Typo="Typo.body2">@Ui["field.financed"]</MudText>
+        </MudStack>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private Guid _objectId = Guid.NewGuid();
+    private string? _vin;
+    private string? _make;
+    private string? _model;
+    private int? _year;
+    private string? _bodyType;
+    private FuelType? _fuel;
+    private int? _enginePower;
+    private decimal? _costNew;
+    private decimal? _marketValue;
+    private DateOnly? _purchaseDate;
+    private string? _plate;
+    private VehicleUsage? _usage;
+    private int? _annualMileage;
+    private SafetyDevices? _safety;
+    private bool _antiTheft;
+    private bool _financed;
+
+    protected override void OnInitialized()
+    {
+        if (Session.Draft?.Objects.OfType<Vehicle>().FirstOrDefault() is not { } vehicle)
+        {
+            return;
+        }
+
+        _objectId = vehicle.ObjectId;
+        _vin = vehicle.Vin;
+        _make = vehicle.Make;
+        _model = vehicle.Model;
+        _year = vehicle.Year;
+        _bodyType = vehicle.BodyType;
+        _fuel = vehicle.Fuel;
+        _enginePower = vehicle.EnginePowerKw;
+        _costNew = vehicle.CostNew;
+        _marketValue = vehicle.MarketValue;
+        _purchaseDate = vehicle.PurchaseDate;
+        _plate = vehicle.Plate;
+        _usage = vehicle.Usage;
+        _annualMileage = vehicle.AnnualMileage;
+        _safety = vehicle.SafetyDevices;
+        _antiTheft = vehicle.AntiTheft;
+        _financed = vehicle.IsLeasedOrFinanced;
+    }
+
+    private void OnFuel(FuelType? value)
+    {
+        _fuel = value;
+        Save();
+    }
+
+    private void OnPurchaseDate(DateOnly? value)
+    {
+        _purchaseDate = value;
+        Save();
+    }
+
+    private void OnUsage(VehicleUsage? value)
+    {
+        _usage = value;
+        Save();
+    }
+
+    private void OnSafety(SafetyDevices? value)
+    {
+        _safety = value;
+        Save();
+    }
+
+    private void OnAntiTheft(bool value)
+    {
+        _antiTheft = value;
+        Save();
+    }
+
+    private void OnFinanced(bool value)
+    {
+        _financed = value;
+        Save();
+    }
+
+    private void Save()
+    {
+        Vehicle vehicle = new()
+        {
+            ObjectId = _objectId,
+            ExternalRef = Blank(_vin),
+            SumInsured = _marketValue,
+            Vin = Blank(_vin),
+            Make = Blank(_make),
+            Model = Blank(_model),
+            Year = _year,
+            BodyType = Blank(_bodyType),
+            Fuel = _fuel,
+            EnginePowerKw = _enginePower,
+            CostNew = _costNew,
+            MarketValue = _marketValue,
+            PurchaseDate = _purchaseDate,
+            Plate = Blank(_plate),
+            Usage = _usage,
+            AnnualMileage = _annualMileage,
+            SafetyDevices = _safety,
+            AntiTheft = _antiTheft,
+            IsLeasedOrFinanced = _financed,
+        };
+
+        Session.SaveObject(vehicle);
+    }
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

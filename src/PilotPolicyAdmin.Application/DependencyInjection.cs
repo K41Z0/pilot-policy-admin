@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PilotPolicyAdmin.Application.Policies;
 
 namespace PilotPolicyAdmin.Application;
 
@@ -6,13 +7,26 @@ namespace PilotPolicyAdmin.Application;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the use cases of the draft lifecycle. The first use case arrives with the policy
-    /// slice; until then the method composes no services.
+    /// Registers the use cases of the draft lifecycle. A use case is stateless, so the lifetime only decides
+    /// how often one is created — the draft it changes is passed to it, never held by it (ARCHITECTURE.md
+    /// §4.7). The ports a use case needs are registered by the adapter that implements them.
     /// </summary>
     /// <exception cref="ArgumentNullException">The service collection is null.</exception>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        services.AddScoped<StartPolicyDraft>();
+        services.AddScoped<SaveParty>();
+        services.AddScoped<SaveInsuredObject>();
+        services.AddScoped<SetPolicyForm>();
+        services.AddScoped<SelectCoverage>();
+        services.AddScoped<AnswerQuestion>();
+        services.AddScoped<RateDraft>();
+        services.AddScoped<ValidateDraft>();
+        services.AddScoped<BindPolicy>();
+        services.AddScoped<IssuePolicy>();
+
         return services;
     }
 }

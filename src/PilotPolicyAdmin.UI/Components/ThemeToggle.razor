@@ -1,0 +1,12 @@
+@inherits LocalizedComponent
+@inject ThemeService Theme
+
+<MudIconButton Icon="@(Theme.IsDark ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+               Color="Color.Inherit"
+               aria-label="@(Theme.IsDark ? Ui["app.theme.light"] : Ui["app.theme.dark"])"
+               OnClick="Toggle"
+               data-testid="theme-toggle" />
+
+@code {
+    private void Toggle() => Theme.Toggle();
+}

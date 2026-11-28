@@ -12,22 +12,715 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AppTitle" xml:space="preserve">
+  <data name="action.add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="action.addTraveller" xml:space="preserve">
+    <value>Add a traveller</value>
+  </data>
+  <data name="action.back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="action.bind" xml:space="preserve">
+    <value>Bind the policy</value>
+  </data>
+  <data name="action.issue" xml:space="preserve">
+    <value>Issue the policy</value>
+  </data>
+  <data name="action.next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="action.of" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="action.remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="action.viewJson" xml:space="preserve">
+    <value>View policy JSON</value>
+  </data>
+  <data name="app.home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="app.language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="app.tagline" xml:space="preserve">
+    <value>Quote, rate, bind and issue one policy of one insurance line</value>
+  </data>
+  <data name="app.theme.dark" xml:space="preserve">
+    <value>Dark theme</value>
+  </data>
+  <data name="app.theme.light" xml:space="preserve">
+    <value>Light theme</value>
+  </data>
+  <data name="app.title" xml:space="preserve">
     <value>Pilot Policy Admin</value>
   </data>
-  <data name="HomeTitle" xml:space="preserve">
-    <value>Policy administration for one insurance line at a time</value>
+  <data name="coverage.deductible" xml:space="preserve">
+    <value>Deductible</value>
   </data>
-  <data name="HomeIntro" xml:space="preserve">
-    <value>Quote a risk, choose coverages, limits and deductibles, answer the underwriting questions, rate the premium, bind and issue the policy, then read the canonical JSON document it produced.</value>
+  <data name="coverage.groupDeductible" xml:space="preserve">
+    <value>One deductible for A to D</value>
   </data>
-  <data name="HomeStatus" xml:space="preserve">
-    <value>The skeleton is in place: the policy lifecycle, the line catalog, the rating engine and the wizard arrive with the slices that own them.</value>
+  <data name="coverage.hint" xml:space="preserve">
+    <value>Choose the coverages of the policy, then the limit and the deductible of each. The premium follows every choice.</value>
   </data>
-  <data name="NotFoundTitle" xml:space="preserve">
+  <data name="coverage.limit" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="coverage.mandatory" xml:space="preserve">
+    <value>Required by the line</value>
+  </data>
+  <data name="coverage.noDeductible" xml:space="preserve">
+    <value>No deductible</value>
+  </data>
+  <data name="coverage.noLimit" xml:space="preserve">
+    <value>No limit to choose</value>
+  </data>
+  <data name="coverage.selected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="error.answer.coverage_missing" xml:space="preserve">
+    <value>An answer requires a coverage that is not selected.</value>
+  </data>
+  <data name="error.answer.missing" xml:space="preserve">
+    <value>A question required at this status is unanswered.</value>
+  </data>
+  <data name="error.answer.object_unknown" xml:space="preserve">
+    <value>The answer names an object that is not part of the policy.</value>
+  </data>
+  <data name="error.answer.option_unknown" xml:space="preserve">
+    <value>The answer is not one of the options of the question.</value>
+  </data>
+  <data name="error.answer.party_unknown" xml:space="preserve">
+    <value>The answer names a party that is not part of the policy.</value>
+  </data>
+  <data name="error.answer.question_unknown" xml:space="preserve">
+    <value>The answer names a question the catalog version does not ask.</value>
+  </data>
+  <data name="error.answer.stale_version" xml:space="preserve">
+    <value>The answer was given to another version of the question.</value>
+  </data>
+  <data name="error.answer.type_mismatch" xml:space="preserve">
+    <value>The answer is of another type than the question expects.</value>
+  </data>
+  <data name="error.answer.value_invalid" xml:space="preserve">
+    <value>The answer is not a usable value of its type.</value>
+  </data>
+  <data name="error.coverage.attribute_mismatch" xml:space="preserve">
+    <value>A coverage repeats a category or a scope the catalog does not give it.</value>
+  </data>
+  <data name="error.coverage.duplicate" xml:space="preserve">
+    <value>Two active coverages of one object carry the same code.</value>
+  </data>
+  <data name="error.coverage.financing_missing" xml:space="preserve">
+    <value>A financed object lacks a coverage the line requires with it.</value>
+  </data>
+  <data name="error.coverage.limit_missing" xml:space="preserve">
+    <value>A coverage has no limit.</value>
+  </data>
+  <data name="error.coverage.limit_unknown" xml:space="preserve">
+    <value>The chosen limits are not one of the limit sets the coverage offers.</value>
+  </data>
+  <data name="error.coverage.mandatory_missing" xml:space="preserve">
+    <value>A coverage the line always requires is not selected.</value>
+  </data>
+  <data name="error.coverage.missing" xml:space="preserve">
+    <value>The policy has no active coverage.</value>
+  </data>
+  <data name="error.coverage.object_forbidden" xml:space="preserve">
+    <value>A coverage of policy scope names an object.</value>
+  </data>
+  <data name="error.coverage.object_required" xml:space="preserve">
+    <value>A coverage of object scope has no object.</value>
+  </data>
+  <data name="error.coverage.object_unknown" xml:space="preserve">
+    <value>A coverage names an object that is not part of the policy.</value>
+  </data>
+  <data name="error.coverage.requirement_unmet" xml:space="preserve">
+    <value>A choice between combinations of coverages is not satisfied.</value>
+  </data>
+  <data name="error.coverage.unknown" xml:space="preserve">
+    <value>The catalog version does not offer the coverage.</value>
+  </data>
+  <data name="error.deductible.above_limit" xml:space="preserve">
+    <value>A deductible is above the limit it applies to.</value>
+  </data>
+  <data name="error.deductible.group_conflict" xml:space="preserve">
+    <value>The coverages of one deductible group carry different deductibles.</value>
+  </data>
+  <data name="error.deductible.group_missing" xml:space="preserve">
+    <value>A coverage offering a grouped deductible carries none of the group.</value>
+  </data>
+  <data name="error.deductible.invalid" xml:space="preserve">
+    <value>A deductible does not match its type.</value>
+  </data>
+  <data name="error.deductible.unknown" xml:space="preserve">
+    <value>The chosen deductible is not one the coverage offers.</value>
+  </data>
+  <data name="error.draft.source_unresolved" xml:space="preserve">
+    <value>An answer the premium needs is still missing.</value>
+  </data>
+  <data name="error.fallback" xml:space="preserve">
+    <value>The application refused the request ({0}).</value>
+  </data>
+  <data name="error.limit.amount_invalid" xml:space="preserve">
+    <value>A limit has no positive amount and is not derived.</value>
+  </data>
+  <data name="error.limit.derived_amount_mismatch" xml:space="preserve">
+    <value>A derived limit does not carry the resolved percentage of its base limit.</value>
+  </data>
+  <data name="error.limit.derived_base_missing" xml:space="preserve">
+    <value>A derived limit names a base coverage that is not selected.</value>
+  </data>
+  <data name="error.limit.sum_insured_mismatch" xml:space="preserve">
+    <value>A limit of insured value does not equal the value of its object.</value>
+  </data>
+  <data name="error.object.details_missing" xml:space="preserve">
+    <value>An object lacks a detail the document requires, or a detail is out of range.</value>
+  </data>
+  <data name="error.object.duplicate_vin" xml:space="preserve">
+    <value>Two objects of the policy carry the same vehicle identification number.</value>
+  </data>
+  <data name="error.object.missing" xml:space="preserve">
+    <value>The policy has no insured object.</value>
+  </data>
+  <data name="error.object.replacement_cost_invalid" xml:space="preserve">
+    <value>The replacement cost of a dwelling is not a positive amount.</value>
+  </data>
+  <data name="error.object.sum_insured_missing" xml:space="preserve">
+    <value>A limit is the insured value of an object that carries none.</value>
+  </data>
+  <data name="error.object.traveller_unknown" xml:space="preserve">
+    <value>A traveller of a trip is not a party of the policy.</value>
+  </data>
+  <data name="error.object.trip_cost_invalid" xml:space="preserve">
+    <value>The cost of a trip is missing or negative.</value>
+  </data>
+  <data name="error.object.trip_dates_invalid" xml:space="preserve">
+    <value>The dates of a trip are missing or do not run forward.</value>
+  </data>
+  <data name="error.object.type_mismatch" xml:space="preserve">
+    <value>An object is not of the kind the line insures.</value>
+  </data>
+  <data name="error.object.vin_invalid" xml:space="preserve">
+    <value>The vehicle identification number is not a VIN.</value>
+  </data>
+  <data name="error.party.driver_incomplete" xml:space="preserve">
+    <value>A driver lacks a date of birth or a licence since-date.</value>
+  </data>
+  <data name="error.party.identity_missing" xml:space="preserve">
+    <value>A party lacks the name, the identifier or the address a policy needs.</value>
+  </data>
+  <data name="error.party.loss_payee_missing" xml:space="preserve">
+    <value>A financed object has no mortgagee or loss payee on the policy.</value>
+  </data>
+  <data name="error.party.missing" xml:space="preserve">
+    <value>The policy has no party.</value>
+  </data>
+  <data name="error.party.named_insured_count" xml:space="preserve">
+    <value>The policy does not have exactly one named insured.</value>
+  </data>
+  <data name="error.party.role_missing" xml:space="preserve">
+    <value>A party holds no role.</value>
+  </data>
+  <data name="error.party.type_fields" xml:space="preserve">
+    <value>A party carries the fields of the other party type.</value>
+  </data>
+  <data name="error.policy.catalog_mismatch" xml:space="preserve">
+    <value>The policy records another catalog version than the one it is checked against.</value>
+  </data>
+  <data name="error.policy.catalog_version_invalid" xml:space="preserve">
+    <value>The catalog version is not a version.</value>
+  </data>
+  <data name="error.policy.currency_invalid" xml:space="preserve">
+    <value>The currency is not a currency code.</value>
+  </data>
+  <data name="error.policy.currency_mismatch" xml:space="preserve">
+    <value>The policy is in another currency than the line.</value>
+  </data>
+  <data name="error.policy.form_invalid" xml:space="preserve">
+    <value>The policy form is missing where the line needs one, or set where it does not.</value>
+  </data>
+  <data name="error.policy.identity_invalid" xml:space="preserve">
+    <value>The identity of the policy is not usable.</value>
+  </data>
+  <data name="error.policy.jurisdiction_invalid" xml:space="preserve">
+    <value>The jurisdiction is not a country code.</value>
+  </data>
+  <data name="error.policy.line_code_invalid" xml:space="preserve">
+    <value>The line code does not have the form of a line code.</value>
+  </data>
+  <data name="error.policy.line_mismatch" xml:space="preserve">
+    <value>The policy is of another line than the catalog entry it is checked against.</value>
+  </data>
+  <data name="error.policy.moment_invalid" xml:space="preserve">
+    <value>A moment of the policy is out of order.</value>
+  </data>
+  <data name="error.policy.not_editable" xml:space="preserve">
+    <value>The policy is no longer a quote and cannot be changed.</value>
+  </data>
+  <data name="error.policy.not_found" xml:space="preserve">
+    <value>The entity is not part of the policy.</value>
+  </data>
+  <data name="error.policy.policy_number_invalid" xml:space="preserve">
+    <value>The policy number does not have the shape of a policy number of this line and year.</value>
+  </data>
+  <data name="error.policy.quote_date_invalid" xml:space="preserve">
+    <value>The quote is dated after the cover starts.</value>
+  </data>
+  <data name="error.policy.quote_number_invalid" xml:space="preserve">
+    <value>The quote number does not have the shape of a quote number of this line.</value>
+  </data>
+  <data name="error.policy.status_invalid" xml:space="preserve">
+    <value>The policy is in a status the operation does not accept.</value>
+  </data>
+  <data name="error.policy.term_invalid" xml:space="preserve">
+    <value>The term of the policy is not one the line sells.</value>
+  </data>
+  <data name="error.policy.travel_coverage_invalid" xml:space="preserve">
+    <value>The cover does not contain the trip it insures.</value>
+  </data>
+  <data name="error.rating.catalog_unknown" xml:space="preserve">
+    <value>No line with this code and catalog version is registered.</value>
+  </data>
+  <data name="error.rating.config_invalid" xml:space="preserve">
+    <value>The catalog itself is broken.</value>
+  </data>
+  <data name="error.rating.coverage_required_missing" xml:space="preserve">
+    <value>A coverage the line requires is not selected.</value>
+  </data>
+  <data name="error.rating.coverage_unknown" xml:space="preserve">
+    <value>A selected coverage is not in the catalog version.</value>
+  </data>
+  <data name="error.rating.deductible_unknown" xml:space="preserve">
+    <value>The deductible option is not offered by the coverage.</value>
+  </data>
+  <data name="error.rating.exposure_unknown" xml:space="preserve">
+    <value>The rate names an amount the selection does not carry.</value>
+  </data>
+  <data name="error.rating.factor_band_unknown" xml:space="preserve">
+    <value>The value of a factor falls in no band.</value>
+  </data>
+  <data name="error.rating.factor_missing" xml:space="preserve">
+    <value>The request has no value for a factor that prices a selected coverage.</value>
+  </data>
+  <data name="error.rating.limit_unknown" xml:space="preserve">
+    <value>The limit set is not offered by the coverage.</value>
+  </data>
+  <data name="error.underwriting.declined" xml:space="preserve">
+    <value>An answer declines the risk; the policy cannot be bound.</value>
+  </data>
+  <data name="error.underwriting.referred" xml:space="preserve">
+    <value>An answer sends the policy to manual review; it cannot be bound automatically.</value>
+  </data>
+  <data name="field.activities" xml:space="preserve">
+    <value>Sport included</value>
+  </data>
+  <data name="field.annualMileage" xml:space="preserve">
+    <value>Annual mileage, km</value>
+  </data>
+  <data name="field.antiTheft" xml:space="preserve">
+    <value>Anti-theft device fitted</value>
+  </data>
+  <data name="field.bodyType" xml:space="preserve">
+    <value>Body type</value>
+  </data>
+  <data name="field.city" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="field.construction" xml:space="preserve">
+    <value>Construction</value>
+  </data>
+  <data name="field.contentsValue" xml:space="preserve">
+    <value>Value of the contents</value>
+  </data>
+  <data name="field.costNew" xml:space="preserve">
+    <value>Cost when new</value>
+  </data>
+  <data name="field.country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="field.cruise" xml:space="preserve">
+    <value>The trip includes a cruise</value>
+  </data>
+  <data name="field.dateOfBirth" xml:space="preserve">
+    <value>Date of birth</value>
+  </data>
+  <data name="field.destinations" xml:space="preserve">
+    <value>Destination countries</value>
+  </data>
+  <data name="field.driver" xml:space="preserve">
+    <value>This party drives the insured vehicle</value>
+  </data>
+  <data name="field.email" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="field.enginePower" xml:space="preserve">
+    <value>Engine power, kW</value>
+  </data>
+  <data name="field.financed" xml:space="preserve">
+    <value>Leased or financed</value>
+  </data>
+  <data name="field.floodZone" xml:space="preserve">
+    <value>Flood zone</value>
+  </data>
+  <data name="field.form" xml:space="preserve">
+    <value>Policy form</value>
+  </data>
+  <data name="field.fuel" xml:space="preserve">
+    <value>Fuel</value>
+  </data>
+  <data name="field.fullName" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="field.hasFuelTank" xml:space="preserve">
+    <value>Fuel tank or gas installation</value>
+  </data>
+  <data name="field.hasPool" xml:space="preserve">
+    <value>Swimming pool on the site</value>
+  </data>
+  <data name="field.identifier" xml:space="preserve">
+    <value>Personal code</value>
+  </data>
+  <data name="field.insuranceToValue" xml:space="preserve">
+    <value>Sum insured as a share of the replacement cost, %</value>
+  </data>
+  <data name="field.leakProtection" xml:space="preserve">
+    <value>Leak sensors or automatic water shut-off</value>
+  </data>
+  <data name="field.licence" xml:space="preserve">
+    <value>Driving licence</value>
+  </data>
+  <data name="field.licenceCountry" xml:space="preserve">
+    <value>Country of the licence</value>
+  </data>
+  <data name="field.licenceNumber" xml:space="preserve">
+    <value>Licence number</value>
+  </data>
+  <data name="field.licenceSince" xml:space="preserve">
+    <value>Licence issued on</value>
+  </data>
+  <data name="field.livingArea" xml:space="preserve">
+    <value>Living area, m²</value>
+  </data>
+  <data name="field.make" xml:space="preserve">
+    <value>Make</value>
+  </data>
+  <data name="field.marketValue" xml:space="preserve">
+    <value>Market value</value>
+  </data>
+  <data name="field.model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="field.occupancy" xml:space="preserve">
+    <value>Occupancy</value>
+  </data>
+  <data name="field.party" xml:space="preserve">
+    <value>Named insured</value>
+  </data>
+  <data name="field.phone" xml:space="preserve">
+    <value>Phone, international form</value>
+  </data>
+  <data name="field.plate" xml:space="preserve">
+    <value>Registration plate</value>
+  </data>
+  <data name="field.postalCode" xml:space="preserve">
+    <value>Postal code</value>
+  </data>
+  <data name="field.property" xml:space="preserve">
+    <value>Dwelling</value>
+  </data>
+  <data name="field.propertyUsage" xml:space="preserve">
+    <value>Use of the dwelling</value>
+  </data>
+  <data name="field.protectionClass" xml:space="preserve">
+    <value>Fire protection class, 1 to 10</value>
+  </data>
+  <data name="field.purchaseDate" xml:space="preserve">
+    <value>Purchase date</value>
+  </data>
+  <data name="field.purpose" xml:space="preserve">
+    <value>Purpose of the trip</value>
+  </data>
+  <data name="field.replacementCost" xml:space="preserve">
+    <value>Replacement cost</value>
+  </data>
+  <data name="field.roofAge" xml:space="preserve">
+    <value>Roof age, years</value>
+  </data>
+  <data name="field.roofType" xml:space="preserve">
+    <value>Roof type</value>
+  </data>
+  <data name="field.safety" xml:space="preserve">
+    <value>Passive safety devices</value>
+  </data>
+  <data name="field.security" xml:space="preserve">
+    <value>Burglar alarm</value>
+  </data>
+  <data name="field.street" xml:space="preserve">
+    <value>Street and building</value>
+  </data>
+  <data name="field.travellerName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="field.travellers" xml:space="preserve">
+    <value>Travellers</value>
+  </data>
+  <data name="field.trip" xml:space="preserve">
+    <value>Trip</value>
+  </data>
+  <data name="field.tripCost" xml:space="preserve">
+    <value>Cost of the trip</value>
+  </data>
+  <data name="field.tripEnd" xml:space="preserve">
+    <value>Last day</value>
+  </data>
+  <data name="field.tripStart" xml:space="preserve">
+    <value>First day</value>
+  </data>
+  <data name="field.tripType" xml:space="preserve">
+    <value>Type of trip</value>
+  </data>
+  <data name="field.usage" xml:space="preserve">
+    <value>Use of the vehicle</value>
+  </data>
+  <data name="field.vehicle" xml:space="preserve">
+    <value>Vehicle</value>
+  </data>
+  <data name="field.vin" xml:space="preserve">
+    <value>VIN</value>
+  </data>
+  <data name="field.year" xml:space="preserve">
+    <value>Model year</value>
+  </data>
+  <data name="field.yearBuilt" xml:space="preserve">
+    <value>Year built</value>
+  </data>
+  <data name="home.details" xml:space="preserve">
+    <value>{0} coverages, {1} questions</value>
+  </data>
+  <data name="home.intro" xml:space="preserve">
+    <value>A policy is of one line. Choose the line, describe the risk, choose the coverages, limits and deductibles, answer the underwriting questions, rate the premium, bind and issue the policy, and read the JSON document it produced.</value>
+  </data>
+  <data name="home.start" xml:space="preserve">
+    <value>Start a quote</value>
+  </data>
+  <data name="home.title" xml:space="preserve">
+    <value>Choose a line of business</value>
+  </data>
+  <data name="notFound.body" xml:space="preserve">
+    <value>The page you asked for does not exist in this application.</value>
+  </data>
+  <data name="notFound.title" xml:space="preserve">
     <value>Page not found</value>
   </data>
-  <data name="NotFoundBody" xml:space="preserve">
-    <value>The page you asked for does not exist in this application.</value>
+  <data name="policy.body" xml:space="preserve">
+    <value>The canonical document of the policy: one policy of one line, with its parties, its subject, its coverages, its answers, the premium and the audit moments.</value>
+  </data>
+  <data name="policy.noDraft" xml:space="preserve">
+    <value>There is no policy in this session. Start a quote from the home page.</value>
+  </data>
+  <data name="policy.notReady" xml:space="preserve">
+    <value>The document appears when the draft satisfies the rules of its status.</value>
+  </data>
+  <data name="policy.title" xml:space="preserve">
+    <value>Policy JSON</value>
+  </data>
+  <data name="premium.adjustments" xml:space="preserve">
+    <value>Adjustments</value>
+  </data>
+  <data name="premium.factors" xml:space="preserve">
+    <value>Factors</value>
+  </data>
+  <data name="premium.fees" xml:space="preserve">
+    <value>Fees</value>
+  </data>
+  <data name="premium.minimum" xml:space="preserve">
+    <value>The minimum premium of the line raised the total</value>
+  </data>
+  <data name="premium.net" xml:space="preserve">
+    <value>Net</value>
+  </data>
+  <data name="premium.noPremium" xml:space="preserve">
+    <value>The premium appears when the coverages and the answers describe the risk.</value>
+  </data>
+  <data name="premium.rows" xml:space="preserve">
+    <value>Coverage rows</value>
+  </data>
+  <data name="premium.tax" xml:space="preserve">
+    <value>Tax</value>
+  </data>
+  <data name="premium.title" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="premium.total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="question.countries" xml:space="preserve">
+    <value>Countries</value>
+  </data>
+  <data name="question.dateFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="question.dateTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="question.hint" xml:space="preserve">
+    <value>An answer prices the risk or sends the policy to manual review. The premium and the findings follow every answer.</value>
+  </data>
+  <data name="question.no" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="question.notAnswered" xml:space="preserve">
+    <value>Not answered</value>
+  </data>
+  <data name="question.party" xml:space="preserve">
+    <value>Party</value>
+  </data>
+  <data name="question.requiredFrom" xml:space="preserve">
+    <value>Required from {0}</value>
+  </data>
+  <data name="question.travellers" xml:space="preserve">
+    <value>Travellers</value>
+  </data>
+  <data name="question.yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="review.body" xml:space="preserve">
+    <value>The quote is bound with the policy number of its line and year, and issued after it. The document is generated from the draft and the premium it was rated at.</value>
+  </data>
+  <data name="review.coverages" xml:space="preserve">
+    <value>Coverages</value>
+  </data>
+  <data name="review.openReferrals" xml:space="preserve">
+    <value>Open referrals</value>
+  </data>
+  <data name="review.party" xml:space="preserve">
+    <value>Insured</value>
+  </data>
+  <data name="review.policyNumber" xml:space="preserve">
+    <value>Policy number</value>
+  </data>
+  <data name="review.premium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="review.quoteNumber" xml:space="preserve">
+    <value>Quote number</value>
+  </data>
+  <data name="review.status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="review.subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="review.title" xml:space="preserve">
+    <value>Review the policy</value>
+  </data>
+  <data name="status.BOUND" xml:space="preserve">
+    <value>Bound</value>
+  </data>
+  <data name="status.ISSUED" xml:space="preserve">
+    <value>Issued</value>
+  </data>
+  <data name="status.QUOTE" xml:space="preserve">
+    <value>Quote</value>
+  </data>
+  <data name="step.coverages" xml:space="preserve">
+    <value>Coverages</value>
+  </data>
+  <data name="step.object" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="step.party" xml:space="preserve">
+    <value>Insured</value>
+  </data>
+  <data name="step.questions" xml:space="preserve">
+    <value>Underwriting</value>
+  </data>
+  <data name="step.review" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="validation.block" xml:space="preserve">
+    <value>Blocking</value>
+  </data>
+  <data name="validation.none" xml:space="preserve">
+    <value>The draft satisfies the rules of its status.</value>
+  </data>
+  <data name="validation.refer" xml:space="preserve">
+    <value>Manual review</value>
+  </data>
+  <data name="validation.title" xml:space="preserve">
+    <value>Findings</value>
+  </data>
+  <data name="validation.warn" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="value.aggregate" xml:space="preserve">
+    <value>in the aggregate</value>
+  </data>
+  <data name="value.amountOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="value.and" xml:space="preserve">
+    <value>and</value>
+  </data>
+  <data name="value.days" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="value.fixed" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="value.none" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="value.notSet" xml:space="preserve">
+    <value>not set</value>
+  </data>
+  <data name="value.perAccident" xml:space="preserve">
+    <value>per accident</value>
+  </data>
+  <data name="value.perClaim" xml:space="preserve">
+    <value>per claim</value>
+  </data>
+  <data name="value.perDay" xml:space="preserve">
+    <value>per day</value>
+  </data>
+  <data name="value.perEvent" xml:space="preserve">
+    <value>per event</value>
+  </data>
+  <data name="value.perItem" xml:space="preserve">
+    <value>per item</value>
+  </data>
+  <data name="value.perOccurrence" xml:space="preserve">
+    <value>per occurrence</value>
+  </data>
+  <data name="value.perPerson" xml:space="preserve">
+    <value>per person</value>
+  </data>
+  <data name="value.percent" xml:space="preserve">
+    <value>Percent</value>
+  </data>
+  <data name="value.percentOf" xml:space="preserve">
+    <value>{0} % of {1}</value>
+  </data>
+  <data name="value.separator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="value.sumInsured" xml:space="preserve">
+    <value>insured value</value>
+  </data>
+  <data name="value.waitingDays" xml:space="preserve">
+    <value>Waiting days</value>
+  </data>
+  <data name="wizard.progress" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="wizard.quoteNumber" xml:space="preserve">
+    <value>Quote {0}</value>
+  </data>
+  <data name="wizard.title" xml:space="preserve">
+    <value>New policy</value>
   </data>
 </root>

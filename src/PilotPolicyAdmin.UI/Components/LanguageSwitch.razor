@@ -1,0 +1,20 @@
+@inherits LocalizedComponent
+
+<MudButtonGroup OverrideStyles="false" Class="language-switch">
+    <MudButton Size="Size.Small"
+               Variant="@(IsEnglish ? Variant.Filled : Variant.Outlined)"
+               Color="Color.Inherit"
+               OnClick="@(() => SetLanguage("en"))"
+               data-testid="language-en">EN</MudButton>
+    <MudButton Size="Size.Small"
+               Variant="@(IsEnglish ? Variant.Outlined : Variant.Filled)"
+               Color="Color.Inherit"
+               OnClick="@(() => SetLanguage("ru"))"
+               data-testid="language-ru">RU</MudButton>
+</MudButtonGroup>
+
+@code {
+    private bool IsEnglish => string.Equals(Localization.Culture.Name, "en", StringComparison.Ordinal);
+
+    private void SetLanguage(string name) => Localization.SetCulture(name);
+}

@@ -1,0 +1,320 @@
+@inherits LocalizedComponent
+@inject WizardSession Session
+
+@if (Session.Draft is { } draft && Session.Line is { } line)
+{
+    <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["question.hint"]</MudText>
+
+    IReadOnlyList<(QuestionDefinition Question, UnderwritingAnswer? Answer)> asked = QuestionVisibility.Asked(draft, line);
+
+    @foreach ((QuestionDefinition question, UnderwritingAnswer? answer) in asked)
+    {
+        <MudPaper Elevation="0" Class="question-row" data-testid="@($"question-{question.Code}")">
+            <MudGrid Spacing="2">
+                <MudItem xs="12" md="6">
+                    <MudText Typo="Typo.body1">@Ui.Question(question.Code)</MudText>
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                        @Ui.Format("question.requiredFrom", Ui[$"status.{StatusKey(question.RequiredFrom)}"])
+                    </MudText>
+                </MudItem>
+                <MudItem xs="12" md="6">
+                    @switch (question.AnswerType)
+                    {
+                        case AnswerType.YesNo:
+                            <MudSelect T="string"
+                                       Value="@YesNo(draft, question)"
+                                       ValueChanged="@(value => AnswerText(question, value))"
+                                       ToStringFunc="@(value => value is null
+                                           ? Ui["question.notAnswered"]
+                                           : value == "true" ? Ui["question.yes"] : Ui["question.no"])"
+                                       Dense="true"
+                                       data-testid="@($"answer-{question.Code}")">
+                                <MudSelectItem T="string" Value="@("true")">@Ui["question.yes"]</MudSelectItem>
+                                <MudSelectItem T="string" Value="@("false")">@Ui["question.no"]</MudSelectItem>
+                            </MudSelect>
+                            break;
+
+                        case AnswerType.Choice:
+                            <MudSelect T="string"
+                                       Value="@Choice(draft, question)"
+                                       ValueChanged="@(value => AnswerText(question, value))"
+                                       ToStringFunc="@(value => value is null ? Ui["question.notAnswered"] : Ui.Key(value))"
+                                       Dense="true"
+                                       data-testid="@($"answer-{question.Code}")">
+                                @foreach (string option in question.Options)
+                                {
+                                    <MudSelectItem T="string" Value="@option">@Ui.Key(option)</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+
+                        case AnswerType.WholeNumber:
+                            <MudNumericField T="decimal?"
+                                             Value="@Number(draft, question)"
+                                             ValueChanged="@(value => AnswerNumber(question, value))"
+                                             Format="0"
+                                             Min="0"
+                                             Dense="true"
+                                             data-testid="@($"answer-{question.Code}")" />
+                            break;
+
+                        case AnswerType.Money:
+                            <MudNumericField T="decimal?"
+                                             Value="@Number(draft, question)"
+                                             ValueChanged="@(value => AnswerNumber(question, value))"
+                                             Min="0"
+                                             Dense="true"
+                                             data-testid="@($"answer-{question.Code}")" />
+                            break;
+
+                        case AnswerType.Date:
+                            <DateField Value="@Date(draft, question)"
+                                       ValueChanged="@(value => AnswerDate(question, value))"
+                                       TestId="@($"answer-{question.Code}")" />
+                            break;
+
+                        case AnswerType.DateRange:
+                            <MudGrid Spacing="2">
+                                <MudItem xs="6">
+                                    <DateField Label="@Ui["question.dateFrom"]"
+                                               Value="@Range(draft, question)?.From"
+                                               ValueChanged="@(value => AnswerRange(question, value, Range(draft, question)?.To))"
+                                               TestId="@($"answer-{question.Code}-from")" />
+                                </MudItem>
+                                <MudItem xs="6">
+                                    <DateField Label="@Ui["question.dateTo"]"
+                                               Value="@Range(draft, question)?.To"
+                                               ValueChanged="@(value => AnswerRange(question, Range(draft, question)?.From, value))"
+                                               TestId="@($"answer-{question.Code}-to")" />
+                                </MudItem>
+                            </MudGrid>
+                            break;
+
+                        case AnswerType.Country:
+                            <MudSelect T="string"
+                                       Value="@Choice(draft, question)"
+                                       ValueChanged="@(value => AnswerText(question, value))"
+                                       Dense="true"
+                                       data-testid="@($"answer-{question.Code}")">
+                                @foreach (string countryCode in Countries.Codes)
+                                {
+                                    <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+
+                        case AnswerType.CountryList:
+                            <CountryPicker Value="@CountriesOf(draft, question)"
+                                           ValueChanged="@(value => AnswerCountries(question, value))" />
+                            break;
+
+                        case AnswerType.PartyReference:
+                            <MudSelect T="Guid"
+                                       Value="@(Reference(draft, question) ?? Guid.Empty)"
+                                       ValueChanged="@(value => AnswerParty(question, value))"
+                                       ToStringFunc="@((Guid id) => id == Guid.Empty ? Ui["question.notAnswered"] : PartyName(id))"
+                                       Dense="true"
+                                       data-testid="@($"answer-{question.Code}")">
+                                @foreach (Party party in draft.Parties)
+                                {
+                                    <MudSelectItem T="Guid" Value="@party.PartyId">@PartyName(party.PartyId)</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+
+                        case AnswerType.PartyList:
+                            <MudSelect T="Guid"
+                                       SelectedValues="@PartiesOf(draft, question)"
+                                       SelectedValuesChanged="@(values => AnswerParties(question, values))"
+                                       MultiSelection="true"
+                                       ToStringFunc="@((Guid id) => PartyName(id))"
+                                       Dense="true"
+                                       data-testid="@($"answer-{question.Code}")">
+                                @foreach (Party party in draft.Parties)
+                                {
+                                    <MudSelectItem T="Guid" Value="@party.PartyId">@PartyName(party.PartyId)</MudSelectItem>
+                                }
+                            </MudSelect>
+                            break;
+
+                        default:
+                            <MudTextField T="string"
+                                          Value="@Text(draft, question)"
+                                          ValueChanged="@(value => AnswerText(question, value))"
+                                          Dense="true"
+                                          data-testid="@($"answer-{question.Code}")" />
+                            break;
+                    }
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Prefill();
+        Session.Changed += OnSessionChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Session.Changed -= OnSessionChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    /// <summary>
+    /// Answers the questions whose fact the draft already carries: the days of the trip, its countries and its
+    /// travellers. The reader confirms them on this step instead of typing the same dates twice, and a change
+    /// here is a change of the answer, not of the object.
+    /// </summary>
+    private void Prefill()
+    {
+        if (Session.Draft is not { } draft || Session.Line is not { } line || draft.Status != PolicyStatus.Quote)
+        {
+            return;
+        }
+
+        Trip? trip = draft.Objects.OfType<Trip>().FirstOrDefault();
+        Guid? insuredId = draft.Parties
+            .FirstOrDefault(party => party.Roles.HasFlag(PartyRoles.NamedInsured))?.PartyId;
+
+        foreach ((QuestionDefinition question, UnderwritingAnswer? answer) in QuestionVisibility.Asked(draft, line))
+        {
+            if (answer is not null)
+            {
+                continue;
+            }
+
+            switch (question.AnswerType)
+            {
+                case AnswerType.DateRange when trip is { StartDate: { } start, EndDate: { } end }:
+                    Session.Answer(question.Code, new DateRangeValue(start, end));
+                    break;
+
+                case AnswerType.CountryList when trip is { DestinationCountries.Count: > 0 }:
+                    Session.Answer(question.Code, new TextListValue(trip.DestinationCountries));
+                    break;
+
+                case AnswerType.PartyList when trip is { TravellerPartyIds.Count: > 0 }:
+                    Session.Answer(question.Code, new PartyListValue(trip.TravellerPartyIds));
+                    break;
+
+                case AnswerType.PartyReference when insuredId is { } id:
+                    Session.Answer(question.Code, new PartyReferenceValue(id));
+                    break;
+
+                default:
+                    break;
+            }
+        }
+    }
+
+    private UnderwritingAnswer? AnswerOf(Policy draft, QuestionDefinition question) =>
+        draft.Answers.FirstOrDefault(candidate =>
+            string.Equals(candidate.QuestionCode, question.Code, StringComparison.Ordinal));
+
+    private string? YesNo(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is BooleanValue boolean
+            ? boolean.Value ? "true" : "false"
+            : null;
+
+    private string? Choice(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is TextValue text ? text.Value : null;
+
+    private decimal? Number(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is NumberValue number ? number.Value : null;
+
+    private DateOnly? Date(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is DateValue date ? date.Value : null;
+
+    private DateRangeValue? Range(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value as DateRangeValue;
+
+    private IReadOnlyList<string> CountriesOf(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is TextListValue list ? list.Values : [];
+
+    private Guid? Reference(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is PartyReferenceValue reference ? reference.PartyId : null;
+
+    private IReadOnlyList<Guid> PartiesOf(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is PartyListValue list ? list.PartyIds : [];
+
+    private string? Text(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is TextValue text ? text.Value : null;
+
+    private string PartyName(Guid partyId) =>
+        Session.Draft?.FindParty(partyId)?.FullName ?? Ui["value.notSet"];
+
+    private void AnswerText(QuestionDefinition question, string? value)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            Session.Answer(question.Code, new TextValue(value));
+        }
+    }
+
+    private void AnswerNumber(QuestionDefinition question, decimal? value)
+    {
+        if (value is { } number)
+        {
+            Session.Answer(question.Code, new NumberValue(number));
+        }
+    }
+
+    private void AnswerDate(QuestionDefinition question, DateOnly? value)
+    {
+        if (value is { } date)
+        {
+            Session.Answer(question.Code, new DateValue(date));
+        }
+    }
+
+    private void AnswerRange(QuestionDefinition question, DateOnly? from, DateOnly? to)
+    {
+        if (from is { } start && to is { } end && end >= start)
+        {
+            Session.Answer(question.Code, new DateRangeValue(start, end));
+        }
+    }
+
+    private void AnswerCountries(QuestionDefinition question, IReadOnlyList<string> countries)
+    {
+        if (countries.Count > 0)
+        {
+            Session.Answer(question.Code, new TextListValue(countries));
+        }
+    }
+
+    private void AnswerParty(QuestionDefinition question, Guid partyId)
+    {
+        if (partyId != Guid.Empty)
+        {
+            Session.Answer(question.Code, new PartyReferenceValue(partyId));
+        }
+    }
+
+    private void AnswerParties(QuestionDefinition question, IEnumerable<Guid> partyIds)
+    {
+        List<Guid> chosen = [.. partyIds.Where(id => id != Guid.Empty)];
+        if (chosen.Count > 0)
+        {
+            Session.Answer(question.Code, new PartyListValue(chosen));
+        }
+    }
+
+    private static string StatusKey(PolicyStatus status) => status switch
+    {
+        PolicyStatus.Quote => "QUOTE",
+        PolicyStatus.Bound => "BOUND",
+        _ => "ISSUED",
+    };
+}

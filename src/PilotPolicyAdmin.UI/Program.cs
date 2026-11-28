@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using MudBlazor.Services;
 using PilotPolicyAdmin.Application;
 using PilotPolicyAdmin.Infrastructure.Mock;
+using PilotPolicyAdmin.UI.Services;
 
 namespace PilotPolicyAdmin.UI;
 
@@ -21,6 +22,14 @@ public static class Program
         builder.Services.AddApplication();
         builder.Services.AddMockInfrastructure();
         builder.Services.AddMudServices();
+
+        // The state of the user interface: the language, the theme and the draft of the wizard. Scoped, so
+        // one per browser tab: two tabs are two policies being written.
+        builder.Services.AddScoped<LocalizationService>();
+        builder.Services.AddScoped<ThemeService>();
+        builder.Services.AddScoped<UiText>();
+        builder.Services.AddScoped<PolicyText>();
+        builder.Services.AddScoped<WizardSession>();
 
         await builder.Build().RunAsync();
     }

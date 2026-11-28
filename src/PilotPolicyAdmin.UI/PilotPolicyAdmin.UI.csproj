@@ -2,6 +2,11 @@
 
   <PropertyGroup>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+
+    <!-- The interface is bilingual and switches language at run time, so the culture data of both languages
+         must be in the payload: the default shard holds the cultures of the browser, and dates and amounts in
+         the other language would fall back to the invariant formats (ASP.NET Core Blazor globalization). -->
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
   </PropertyGroup>
 
   <ItemGroup>
