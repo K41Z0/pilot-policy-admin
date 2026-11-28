@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The pipeline is the only gate: it builds, tests, checks the policy document and publishes the site.
+# A red run blocks the merge.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  build:
+    name: Build, test and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up the .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --solution PilotPolicyAdmin.sln --configuration Release --no-build
+
+      - name: Install the document check
+        run: |
+          python3 -m venv .venv-tools
+          .venv-tools/bin/pip install --quiet --disable-pip-version-check jsonschema==4.26.0
+
+      - name: Check the policy schema, the sample and its arithmetic
+        run: .venv-tools/bin/python tools/validate-policy-schema.py
+
+      - name: Publish the WebAssembly site
+        run: dotnet publish src/PilotPolicyAdmin.UI --configuration Release --output artifacts/site
+
+      # The site is served from https://<owner>.github.io/<repository>/, so the base path of the
+      # document follows the repository name. The published index.html is also the 404 page: a deep
+      # link reloads the application instead of a Pages error.
+      - name: Point the site at its Pages path
+        run: |
+          base="/${GITHUB_REPOSITORY#*/}/"
+          sed -i "s#<base href=\"/\" />#<base href=\"${base}\" />#" artifacts/site/wwwroot/index.html
+          grep -q "<base href=\"${base}\" />" artifacts/site/wwwroot/index.html
+          cp artifacts/site/wwwroot/index.html artifacts/site/wwwroot/404.html
+          echo "base path: ${base}"
+
+      - name: Report the published payload
+        run: |
+          raw=$(find artifacts/site/wwwroot -type f ! -name '*.br' ! -name '*.gz' -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
+          brotli=$(find artifacts/site/wwwroot -name '*.br' -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
+          du -sh artifacts/site/wwwroot
+          {
+            echo "### Published payload"
+            echo ""
+            echo "| measure | bytes |"
+            echo "| --- | ---: |"
+            echo "| wwwroot, the files a browser asks for | ${raw} |"
+            echo "| Brotli-compressed size of those files | ${brotli} |"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: artifacts/site/wwwroot
+
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: build
+    # main deploys itself; a manual run deploys the ref it was dispatched on, which is how the site is
+    # first published before the pull request that creates it is merged.
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
