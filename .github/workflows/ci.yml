@@ -88,8 +88,8 @@ jobs:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
     needs: build
-    # main deploys itself; a manual run deploys the ref it was dispatched on, which is how the site is
-    # first published before the pull request that creates it is merged.
+    # main deploys the site. A manual run deploys the ref it was dispatched on, which the
+    # github-pages environment further restricts to main.
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     permissions:
       pages: write

@@ -52,7 +52,8 @@ dotnet publish src/PilotPolicyAdmin.UI --configuration Release --output artifact
 ```
 
 The site is `artifacts/publish/wwwroot`. The pipeline publishes it, reports the size of the payload
-and deploys it to GitHub Pages on every push to `main`.
+and deploys it to GitHub Pages on every push to `main`:
+<https://k41z0.github.io/pilot-policy-admin/>.
 
 ## Layout
 
