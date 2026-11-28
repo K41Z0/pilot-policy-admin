@@ -9,7 +9,12 @@ namespace PilotPolicyAdmin.Infrastructure.Mock.LineCatalog;
 /// </summary>
 public sealed class LineCatalog : ILineCatalog
 {
-    private static readonly LineDefinition[] ConfiguredLines = [AutoLine.Definition];
+    private static readonly LineDefinition[] ConfiguredLines =
+    [
+        AutoLine.Definition,
+        PropertyLine.Definition,
+        TravelLine.Definition,
+    ];
 
     /// <inheritdoc />
     public IReadOnlyList<LineDefinition> Lines => ConfiguredLines;

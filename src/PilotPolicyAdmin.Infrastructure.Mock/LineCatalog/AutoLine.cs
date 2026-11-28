@@ -1,6 +1,7 @@
 using PilotPolicyAdmin.Domain.Common;
 using PilotPolicyAdmin.Domain.Lines;
 using PilotPolicyAdmin.Domain.Policies;
+using static PilotPolicyAdmin.Infrastructure.Mock.LineCatalog.LineParts;
 
 namespace PilotPolicyAdmin.Infrastructure.Mock.LineCatalog;
 
@@ -460,84 +461,5 @@ internal static class AutoLine
         MinimumPremium = 50m,
         Fees = [new FeeDefinition("POLICY_FEE", "Policy issue fee", 10m, Taxable: true)],
         TaxRate = 0m,
-    };
-
-    private static LimitSet Split(string key, string label, decimal perPerson, decimal perAccident, decimal multiplier) =>
-        new(key, label, [new LimitEntry(LimitScope.PerPerson, perPerson), new LimitEntry(LimitScope.PerAccident, perAccident)], multiplier);
-
-    private static LimitSet Person(string key, string label, decimal amount, decimal multiplier) =>
-        new(key, label, [new LimitEntry(LimitScope.PerPerson, amount)], multiplier);
-
-    private static LimitSet Accident(string key, string label, decimal amount, decimal multiplier) =>
-        new(key, label, [new LimitEntry(LimitScope.PerAccident, amount)], multiplier);
-
-    private static LimitSet Occurrence(string key, string label, decimal amount, decimal multiplier) =>
-        new(key, label, [new LimitEntry(LimitScope.PerOccurrence, amount)], multiplier);
-
-    private static LimitSet Day(string key, string label, decimal amount, decimal multiplier) =>
-        new(key, label, [new LimitEntry(LimitScope.PerDay, amount)], multiplier);
-
-    /// <summary>A limit set whose only limit is the insured value of the object; the catalog publishes zero.</summary>
-    private static LimitSet InsuredValue(string key, string label) =>
-        new(key, label, [new LimitEntry(LimitScope.SumInsured, 0m)], 1.0000m);
-
-    private static DeductibleOption FixedDeductible(decimal amount, decimal multiplier) =>
-        new(null, DeductibleType.Fixed, amount, DeductibleBasis.PerClaim, multiplier);
-
-    private static FactorDefinition Choice(
-        string code,
-        string label,
-        string source,
-        IReadOnlyList<string> appliesTo,
-        params (string Key, string Label, decimal Multiplier)[] bands) => new()
-        {
-            Code = code,
-            Label = label,
-            Kind = FactorKind.Choice,
-            Source = source,
-            AppliesTo = appliesTo,
-            Bands = [.. bands.Select(band => new FactorBand(band.Key, band.Label, null, null, band.Multiplier))],
-        };
-
-    private static FactorDefinition Range(
-        string code,
-        string label,
-        string source,
-        IReadOnlyList<string> appliesTo,
-        params (string Key, string Label, decimal? Min, decimal? Max, decimal Multiplier)[] bands) => new()
-        {
-            Code = code,
-            Label = label,
-            Kind = FactorKind.Range,
-            Source = source,
-            AppliesTo = appliesTo,
-            Bands = [.. bands.Select(band => new FactorBand(band.Key, band.Label, band.Min, band.Max, band.Multiplier))],
-        };
-
-    private static QuestionEffect FactorEffect(string factorCode) => new()
-    {
-        Kind = QuestionEffectKind.Factor,
-        Target = factorCode,
-    };
-
-    private static QuestionEffect Refer(string? answerKey, string reason) => new()
-    {
-        Kind = QuestionEffectKind.Refer,
-        AnswerKey = answerKey,
-        Reason = ErrorCode.Create(reason),
-    };
-
-    private static QuestionEffect Refuse(string? answerKey, string reason) => new()
-    {
-        Kind = QuestionEffectKind.Decline,
-        AnswerKey = answerKey,
-        Reason = ErrorCode.Create(reason),
-    };
-
-    private static QuestionEffect Require(string coverageCode, string? answerKey) => new()
-    {
-        Kind = QuestionEffectKind.RequireCoverage,
-        AnswerKey = answerKey,
-        Target = coverageCode,
     };
 }
