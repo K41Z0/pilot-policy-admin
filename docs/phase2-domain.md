@@ -411,7 +411,9 @@ as its last. No transaction follows a cancellation.
   modelled in phase 2 (open question, §13.2).
 - `CANCELLATION`: `transactionDate` is the day it is processed; `effectiveDate` is the later of that
   day and the policy's effective date. A cancellation processed before cover starts takes effect at
-  inception and refunds the whole premium — a **flat cancellation**.
+  inception and refunds the whole premium — a **flat cancellation**. The status becomes `CANCELLED` when
+  the cancellation is processed, in both cases: the effective date says when cover ends, not when the
+  record changes.
 
 Transaction dates never go backwards: the journal is in processing order and `sequence` is its truth.
 
