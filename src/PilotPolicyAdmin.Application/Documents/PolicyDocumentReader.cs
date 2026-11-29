@@ -194,7 +194,7 @@ internal static class PolicyDocumentReader
     }
 
     /// <summary>A party with the roles it holds.</summary>
-    private static Result<Party> Party(PolicyDocumentParty source)
+    internal static Result<Party> Party(PolicyDocumentParty source)
     {
         PartyType? type = PolicyDocumentCodes.ParsePartyType(source.PartyType);
         if (type is not { } partyType)
@@ -228,7 +228,7 @@ internal static class PolicyDocumentReader
     }
 
     /// <summary>The subject of insurance with the details of its kind.</summary>
-    private static Result<InsuredObject> InsuredObject(PolicyDocumentObject source)
+    internal static Result<InsuredObject> InsuredObject(PolicyDocumentObject source)
     {
         InsuredObjectType? type = PolicyDocumentCodes.ParseObjectType(source.ObjectType);
         if (type is not { } objectType)
@@ -318,7 +318,7 @@ internal static class PolicyDocumentReader
     }
 
     /// <summary>A selected coverage with its limits and its deductibles.</summary>
-    private static Result<Coverage> Coverage(PolicyDocumentCoverage source)
+    internal static Result<Coverage> Coverage(PolicyDocumentCoverage source)
     {
         CoverageCategory? category = PolicyDocumentCodes.ParseCategory(source.Category);
         if (category is not { } parsedCategory)
@@ -385,7 +385,7 @@ internal static class PolicyDocumentReader
     }
 
     /// <summary>An answer, in the type of the question it answered.</summary>
-    private static Result<UnderwritingAnswer> Answer(PolicyDocumentAnswer source, LineDefinition line)
+    internal static Result<UnderwritingAnswer> Answer(PolicyDocumentAnswer source, LineDefinition line)
     {
         QuestionDefinition? question = line.FindQuestion(source.QuestionCode);
         if (question is null)

@@ -1,5 +1,7 @@
 using System.Reflection;
 using NetArchTest.Rules;
+using PilotPolicyAdmin.Application.Abstractions;
+using PilotPolicyAdmin.Domain.Policies;
 using TestResult = NetArchTest.Rules.TestResult;
 
 namespace PilotPolicyAdmin.Architecture.Tests;
@@ -155,6 +157,42 @@ public sealed class LayerDependencyTests
             .GetResult();
 
         RuleAssertions.AssertHolds(result, "§4.7");
+    }
+
+    // §4.7 — the use cases of the registry are sealed too: a use case is one of them wherever it lives.
+    [TestMethod]
+    public void UseCasesOfTheRegistry_AreSealed()
+    {
+        TestResult result = Types.InAssembly(Layers.Application)
+            .That().ResideInNamespace("PilotPolicyAdmin.Application.Registry")
+            .And().AreClasses()
+            .Should().BeSealed()
+            .GetResult();
+
+        RuleAssertions.AssertHolds(result, "§4.7");
+    }
+
+    // §10 — the registry has no delete. No port of the application offers to remove a policy, a version,
+    // an endorsement or a transaction, because the record of a contract is never removed.
+    [TestMethod]
+    public void TheRegistryPorts_DeclareNoDelete()
+    {
+        Type[] ports =
+        [
+            typeof(IPolicyRepository),
+            typeof(ITransactionRepository),
+        ];
+
+        string[] removing = [.. ports
+            .SelectMany(port => port.GetMethods())
+            .Select(method => method.Name)
+            .Where(name => name.StartsWith("Delete", StringComparison.Ordinal)
+                || name.StartsWith("Remove", StringComparison.Ordinal)
+                || name.StartsWith("Drop", StringComparison.Ordinal)
+                || name.StartsWith("Replace", StringComparison.Ordinal))
+            .Distinct(StringComparer.Ordinal)];
+
+        Assert.IsEmpty(removing, "A registry port declares a method that removes or replaces history.");
     }
 
     // §4.8 — a use case never touches a browser capability.

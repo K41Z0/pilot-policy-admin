@@ -151,6 +151,11 @@ An imported file is untrusted input.
 `schemaVersion` sits in the body, not only in a file name, so a document copied into a chat or
 a database row still says what it is.
 
+`"2.0"` is the policy file of a registry policy: the status enum gains `CANCELLED` and the file
+carries the versions and the journal beside the record. `docs/phase2-domain.md` §11 is normative for
+it; a 1.x document is a quote or a policy of phase 1 and is never reinterpreted as a registry file,
+and a 2.x file is read only by the reader of the registry.
+
 ---
 
 ## §8 Checking the schema and the sample
