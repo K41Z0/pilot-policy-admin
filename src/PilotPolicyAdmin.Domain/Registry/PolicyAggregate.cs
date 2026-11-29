@@ -257,6 +257,12 @@ public sealed record PolicyAggregate
             return Result.Failure<PolicyAggregate>(changed.Error!);
         }
 
+        Result identity = CheckNamedInsuredUnchanged(CurrentVersion.Content, content);
+        if (identity.IsFailure)
+        {
+            return Result.Failure<PolicyAggregate>(identity.Error!);
+        }
+
         Result floor = CheckFloors(content);
         if (floor.IsFailure)
         {
@@ -428,6 +434,27 @@ public sealed record PolicyAggregate
             content.Parties.Any(party => party.PartyId == item.TargetId),
         _ => content.Objects.Any(insuredObject => insuredObject.ObjectId == item.TargetId),
     };
+
+    /// <summary>Whether the change keeps the named insured the contract was written for (docs/phase2-domain.md §7.3).</summary>
+    /// <remarks>
+    /// A version without exactly one named insured is the phase-1 rule's finding, with its own code, so this
+    /// check only speaks when both versions name exactly one: the question here is which party that is, which
+    /// no phase-1 rule asks. The identity is the field the contract fixes; the roles the party holds are what
+    /// a driver change edits, and they stay editable.
+    /// </remarks>
+    private static Result CheckNamedInsuredUnchanged(PolicyContent previous, PolicyContent resulting)
+    {
+        Party[] before = [.. previous.Parties.Where(party => party.Roles.HasFlag(PartyRoles.NamedInsured))];
+        Party[] after = [.. resulting.Parties.Where(party => party.Roles.HasFlag(PartyRoles.NamedInsured))];
+        if (before.Length != 1 || after.Length != 1 || before[0].PartyId == after[0].PartyId)
+        {
+            return Result.Success();
+        }
+
+        return Fail(
+            RegistryRuleCodes.EndorsementFieldForbidden,
+            "The named insured is fixed at issue; an endorsement does not change who the contract names.");
+    }
 
     /// <summary>Whether the resulting content keeps what every policy must keep (docs/phase2-domain.md §7.4).</summary>
     private Result CheckFloors(PolicyContent content)

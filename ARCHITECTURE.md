@@ -365,7 +365,7 @@ before the rules are written; a rule that cannot fail is not a rule.
 | §6.1 the formula | `Domain.Tests` rating suite, exact expected values of `docs/rating-model-v1.md` §9 |
 | §6.2–§6.4 the document | §8.3, plus `Application.Tests` round-trip and re-rate |
 | §6.5–§6.6 the phase-2 file | `Application.Tests`: a policy file round-trips through its JSON byte-identically, and a file of another major version or with an edited amount is refused; `UI.Tests`: a stored policy is written as one file and one index entry and read back |
-| the registry rules, `docs/phase2-domain.md` §10 | `Domain.Tests`: the aggregate writes one version and one transaction together, refuses an empty batch, an item that does not follow from the two versions, a second cancellation and an endorsement of a cancelled policy; `PolicyAggregate.Rehydrate` refuses a broken chain, an orphan version and a tampered amount |
+| the registry rules, `docs/phase2-domain.md` §10 | `Domain.Tests`: the aggregate writes one version and one transaction together, refuses an empty batch, an item that does not follow from the two versions, an action the change type does not allow, a named insured the contract did not name, a second cancellation and an endorsement of a cancelled policy; `PolicyAggregate.Rehydrate` refuses a broken chain, an orphan version and a tampered amount. `Application.Tests`: every change type of §7.1 re-rates the whole resulting version, writes the next version and its entry, and leaves the version it replaces untouched |
 
 8.3 The document is checked by two things, because no rule about a file can be a NetArchTest
 rule:

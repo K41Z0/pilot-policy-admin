@@ -263,6 +263,59 @@ public sealed class PolicyAggregateTests
     }
 
     [TestMethod]
+    [DataRow(EndorsementChangeType.Coverage)]
+    [DataRow(EndorsementChangeType.Driver)]
+    public void AnActionTheDocumentDoesNotAllowForItsChangeTypeIsRefused(EndorsementChangeType changeType)
+    {
+        EndorsementItem item = new()
+        {
+            ChangeType = changeType,
+            Action = EndorsementAction.Modify,
+            TargetId = TestDrafts.BodilyInjuryId,
+            Description = "Modified a thing the document only adds or removes",
+        };
+
+        Error error = Endorsement
+            .Create(
+                Guid.NewGuid(),
+                TestDrafts.PolicyId,
+                Guid.NewGuid(),
+                new DateOnly(2027, 4, 1),
+                PolicyChangeReason.InsuredRequest,
+                reasonText: null,
+                [item],
+                EndorsedAt)
+            .ShouldFail();
+
+        Assert.AreEqual(RegistryRuleCodes.EndorsementItemInvalid, error.Code.Value);
+    }
+
+    [TestMethod]
+    public void AnEndorsementThatChangesTheNamedInsuredIsRefused()
+    {
+        PolicyAggregate registered = Registered(600.00m);
+        Guid replacementId = Guid.NewGuid();
+        PolicyContent swapped = registered.CurrentVersion.Content with
+        {
+            Parties = [NamedInsured(replacementId, "Ilze Ozola")],
+        };
+
+        Error error = registered
+            .Endorse(
+                [DriverItem(TestDrafts.NamedInsuredId, EndorsementAction.Remove), DriverItem(replacementId, EndorsementAction.Add)],
+                PolicyChangeReason.InsuredRequest,
+                reasonText: null,
+                "Replaced the named insured",
+                swapped,
+                Snapshot(600.00m),
+                "operator",
+                EndorsedAt)
+            .ShouldFail();
+
+        Assert.AreEqual(RegistryRuleCodes.EndorsementFieldForbidden, error.Code.Value);
+    }
+
+    [TestMethod]
     public void Rehydrate_RebuildsAStoredPolicy()
     {
         PolicyAggregate registered = Registered(600.00m);
@@ -392,11 +445,27 @@ public sealed class PolicyAggregateTests
         Description = "Changed a coverage",
     };
 
-    private static EndorsementItem DriverItem(PolicyContent content) => new()
+    /// <summary>A complete named insured who is also the driver, for a content that swaps the party.</summary>
+    private static Party NamedInsured(Guid partyId, string fullName) => new()
+    {
+        PartyId = partyId,
+        Type = PartyType.Individual,
+        Roles = PartyRoles.NamedInsured | PartyRoles.Driver,
+        FullName = fullName,
+        Identifier = "220290-12345",
+        DateOfBirth = new DateOnly(1990, 2, 22),
+        LicenseSince = new DateOnly(2009, 3, 2),
+        Address = new Address("LV", "Riga", "Brīvības 1", "LV-1010"),
+    };
+
+    private static EndorsementItem DriverItem(PolicyContent content) =>
+        DriverItem(content.Parties[^1].PartyId, EndorsementAction.Add);
+
+    private static EndorsementItem DriverItem(Guid partyId, EndorsementAction action) => new()
     {
         ChangeType = EndorsementChangeType.Driver,
-        Action = EndorsementAction.Add,
-        TargetId = content.Parties[^1].PartyId,
-        Description = "Added a driver",
+        Action = action,
+        TargetId = partyId,
+        Description = "Changed a driver",
     };
 }
