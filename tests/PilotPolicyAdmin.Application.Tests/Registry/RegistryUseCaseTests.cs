@@ -212,6 +212,11 @@ public sealed class RegistryUseCaseTests
         Assert.AreEqual(1, overview.Page.Total);
         Assert.AreEqual(1, overview.Summary.Policies);
         Assert.AreEqual(600.00m, overview.Summary.InForcePremium);
+        Assert.AreEqual("EUR", overview.Summary.CurrencyCode);
+        Assert.HasCount(1, overview.Summary.Lines);
+        Assert.AreEqual("LOB_AUTO", overview.Summary.Lines[0].LobCode);
+        Assert.AreEqual(1, overview.Summary.Lines[0].Policies);
+        Assert.AreEqual(600.00m, overview.Summary.Lines[0].InForcePremium);
         Assert.HasCount(1, overview.RecentTransactions);
         Assert.AreEqual(new DateOnly(2027, 4, 1), overview.AsOf);
     }

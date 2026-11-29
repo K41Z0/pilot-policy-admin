@@ -26,6 +26,17 @@ public sealed record PolicyRegistrySummary
     /// <summary>How many policies the registry holds per status.</summary>
     public required IReadOnlyDictionary<PolicyStatus, int> StatusCounts { get; init; }
 
+    /// <summary>How the matching policies are spread over the lines, by line code, in the order of the code.</summary>
+    public required IReadOnlyList<PolicyRegistryLine> Lines { get; init; }
+
+    /// <summary>The currency every amount of the summary is in.</summary>
+    /// <remarks>
+    /// A policy is in the currency of its line and the catalog publishes one currency for its lines, so a
+    /// summary is read in one currency. A catalog of several currencies would make the sums below amounts of
+    /// different things; that is a decision which changes this type, not a number to pick here.
+    /// </remarks>
+    public required string CurrencyCode { get; init; }
+
     /// <summary>The premium the matching policies carry for their current versions, while in force.</summary>
     public required decimal InForcePremium { get; init; }
 
@@ -46,4 +57,24 @@ public sealed record PolicyRegistrySummary
 
     /// <summary>The day the readings were taken on.</summary>
     public required DateOnly AsOf { get; init; }
+}
+
+/// <summary>
+/// What the registry answers about one line: the policies of that line and the premium they carry while in
+/// force (docs/phase2-domain.md §5).
+/// </summary>
+/// <remarks>
+/// The line is the unit a reader works a book of several lines by, and it is the only unit of the summary
+/// whose currency is exact: every policy of a line is in the currency of that line.
+/// </remarks>
+public sealed record PolicyRegistryLine
+{
+    /// <summary>The line the policies belong to.</summary>
+    public required string LobCode { get; init; }
+
+    /// <summary>The number of policies of the line the query matches.</summary>
+    public required int Policies { get; init; }
+
+    /// <summary>The premium the policies of the line carry for their current versions, while in force.</summary>
+    public required decimal InForcePremium { get; init; }
 }

@@ -81,6 +81,9 @@ public sealed class LocalStoragePolicyRepository : IPolicyRepository, ITransacti
             PolicyRegistryOrder.LastTransaction => rows
                 .OrderByDescending(row => row.LastTransactionDate ?? DateOnly.MinValue)
                 .ThenBy(row => row.PolicyNumber, StringComparer.Ordinal),
+            PolicyRegistryOrder.IssuedAt => rows
+                .OrderByDescending(row => row.IssuedAt)
+                .ThenBy(row => row.PolicyNumber, StringComparer.Ordinal),
             _ => rows.OrderBy(row => row.PolicyNumber, StringComparer.Ordinal),
         };
 
@@ -122,10 +125,24 @@ public sealed class LocalStoragePolicyRepository : IPolicyRepository, ITransacti
             statusCounts[aggregate.Policy.Status] = statusCounts.GetValueOrDefault(aggregate.Policy.Status) + 1;
         }
 
+        // The line is the unit a reader works a book of several lines by, and the only unit whose currency
+        // is exact: every policy of a line is in the currency of that line (docs/phase2-domain.md §5).
+        PolicyRegistryLine[] lines = [.. matching
+            .GroupBy(aggregate => aggregate.Policy.LobCode, StringComparer.Ordinal)
+            .OrderBy(group => group.Key, StringComparer.Ordinal)
+            .Select(group => new PolicyRegistryLine
+            {
+                LobCode = group.Key,
+                Policies = group.Count(),
+                InForcePremium = group.Sum(aggregate => aggregate.InForcePremium(asOf)),
+            })];
+
         return Completed(Result.Success(new PolicyRegistrySummary
         {
             Policies = matching.Count,
             StatusCounts = statusCounts,
+            Lines = lines,
+            CurrencyCode = Currency(matching),
             InForcePremium = matching.Sum(aggregate => aggregate.InForcePremium(asOf)),
             WrittenPremium = inRange.Sum(transaction => transaction.PremiumChange),
             RefundedPremium = -inRange
@@ -324,6 +341,7 @@ public sealed class LocalStoragePolicyRepository : IPolicyRepository, ITransacti
         Status = aggregate.Policy.Status,
         Reading = aggregate.Read(asOf),
         EffectiveDate = aggregate.Policy.Term.EffectiveDate,
+        IssuedAt = aggregate.Policy.IssuedAt,
         ExpirationDate = aggregate.Policy.Term.ExpirationDate,
         CancellationEffectiveDate = aggregate.Policy.Cancellation?.EffectiveDate,
         CurrentVersionNumber = aggregate.Policy.CurrentVersionNumber,
@@ -345,6 +363,27 @@ public sealed class LocalStoragePolicyRepository : IPolicyRepository, ITransacti
     /// <summary>Whether a day falls inside a range where the range names it.</summary>
     private static bool InRange(DateOnly day, DateOnly? from, DateOnly? to) =>
         (from is not { } start || day >= start) && (to is not { } end || day <= end);
+
+    /// <summary>The currency every amount of an answer is in.</summary>
+    /// <param name="matching">The policies the answer is about.</param>
+    /// <remarks>
+    /// A summary is read in one currency, because a sum of two is not a sum: the amounts follow the policies
+    /// the query matches, and the catalog for an empty registry, since a policy is in the currency of its
+    /// line. A catalog of several currencies is a decision that changes the summary, not a number to pick
+    /// here, so the first answer that finds more than one says so instead of adding them up.
+    /// </remarks>
+    private string Currency(List<PolicyAggregate> matching)
+    {
+        string[] currencies = [.. (matching.Count > 0
+                ? matching.Select(aggregate => aggregate.Policy.CurrencyCode)
+                : _catalog.Lines.Select(line => line.Currency))
+            .Distinct(StringComparer.Ordinal)];
+
+        return currencies.Length == 1
+            ? currencies[0]
+            : throw new InvalidOperationException(
+                $"The registry is in {currencies.Length} currencies ({string.Join(", ", currencies)}); a summary is read in one.");
+    }
 
     /// <summary>Whether the given aggregate only adds to what the store holds.</summary>
     private static Result CheckKept(PolicyAggregate stored, PolicyAggregate given)

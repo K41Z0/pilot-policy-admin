@@ -51,6 +51,9 @@
   <data name="app.language" xml:space="preserve">
     <value>Язык</value>
   </data>
+  <data name="app.overview" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
   <data name="app.registry" xml:space="preserve">
     <value>Реестр</value>
   </data>
@@ -665,6 +668,60 @@
   </data>
   <data name="premium.total" xml:space="preserve">
     <value>Итого</value>
+  </data>
+  <data name="overview.asOf" xml:space="preserve">
+    <value>Показатели на {0}</value>
+  </data>
+  <data name="overview.body" xml:space="preserve">
+    <value>Портфель с одного взгляда: сколько полисов в реестре, какая премия в силе и как она распределена по линиям и статусам.</value>
+  </data>
+  <data name="overview.byLine" xml:space="preserve">
+    <value>По линиям</value>
+  </data>
+  <data name="overview.byStatus" xml:space="preserve">
+    <value>По статусам</value>
+  </data>
+  <data name="overview.empty" xml:space="preserve">
+    <value>В реестре пока нет полисов. Полис, выпущенный в мастере, появится здесь.</value>
+  </data>
+  <data name="overview.latest" xml:space="preserve">
+    <value>Последние выпущенные</value>
+  </data>
+  <data name="overview.latest.body" xml:space="preserve">
+    <value>Последние {0} полисов, принятых в реестр.</value>
+  </data>
+  <data name="overview.lines.column.line" xml:space="preserve">
+    <value>Линия</value>
+  </data>
+  <data name="overview.lines.column.policies" xml:space="preserve">
+    <value>Полисов</value>
+  </data>
+  <data name="overview.lines.column.premium" xml:space="preserve">
+    <value>Премия в силе</value>
+  </data>
+  <data name="overview.openRegistry" xml:space="preserve">
+    <value>Открыть реестр</value>
+  </data>
+  <data name="overview.policies" xml:space="preserve">
+    <value>Полисов в реестре</value>
+  </data>
+  <data name="overview.premium" xml:space="preserve">
+    <value>Премия в силе</value>
+  </data>
+  <data name="overview.refunded" xml:space="preserve">
+    <value>Возвращено {0}</value>
+  </data>
+  <data name="overview.statuses.column.policies" xml:space="preserve">
+    <value>Полисов</value>
+  </data>
+  <data name="overview.statuses.column.status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="overview.title" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="overview.written" xml:space="preserve">
+    <value>Начислено {0}</value>
   </data>
   <data name="question.countries" xml:space="preserve">
     <value>Страны</value>

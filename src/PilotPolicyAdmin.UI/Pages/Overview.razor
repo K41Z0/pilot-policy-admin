@@ -1,0 +1,165 @@
+@page "/overview"
+@inherits LocalizedComponent
+@inject ReadOverview Reader
+@inject NavigationManager Navigation
+
+<PageTitle>@Ui["overview.title"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="overview-title">@Ui["overview.title"]</MudText>
+<MudText Typo="Typo.body2" Class="mud-text-secondary overview-intro" data-testid="overview-body">@Ui["overview.body"]</MudText>
+
+@if (_failure is { } failure)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4" data-testid="overview-failure">@Ui.Error(failure)</MudAlert>
+}
+else if (_overview is null)
+{
+    <MudProgressCircular Color="Color.Primary" Indeterminate="true" data-testid="overview-loading" />
+}
+else
+{
+    <MudText Typo="Typo.caption" Class="mud-text-secondary overview-as-of" data-testid="overview-as-of">
+        @Ui.Format("overview.asOf", Ui.Date(_overview.AsOf))
+    </MudText>
+
+    <MudGrid Spacing="4" Class="overview-kpis">
+        <MudItem xs="12" sm="6">
+            <MudPaper Elevation="1" Class="overview-kpi" data-testid="overview-policies">
+                <MudText Typo="Typo.caption" Class="overview-kpi-label">@Ui["overview.policies"]</MudText>
+                <MudText Typo="Typo.h4" data-testid="overview-policies-value">
+                    @Ui.Count(_overview.Summary.Policies)
+                </MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudPaper Elevation="1" Class="overview-kpi" data-testid="overview-premium">
+                <MudText Typo="Typo.caption" Class="overview-kpi-label">@Ui["overview.premium"]</MudText>
+                <MudText Typo="Typo.h4" data-testid="overview-premium-value">
+                    @Ui.Money(_overview.Summary.InForcePremium, _overview.Summary.CurrencyCode)
+                </MudText>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary" data-testid="overview-written">
+                    @Ui.Format("overview.written", Ui.Money(_overview.Summary.WrittenPremium, _overview.Summary.CurrencyCode))
+                </MudText>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary" data-testid="overview-refunded">
+                    @Ui.Format("overview.refunded", Ui.Money(_overview.Summary.RefundedPremium, _overview.Summary.CurrencyCode))
+                </MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    @if (_overview.Summary.Policies == 0)
+    {
+        <MudAlert Severity="Severity.Info" data-testid="overview-empty">@Ui["overview.empty"]</MudAlert>
+    }
+    else
+    {
+        <MudGrid Spacing="4" Class="overview-breakdowns">
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.h6" Class="overview-heading" data-testid="overview-by-line">
+                    @Ui["overview.byLine"]
+                </MudText>
+                <MudSimpleTable Dense="true" Hover="true" Class="overview-table" data-testid="overview-lines">
+                    <thead>
+                        <tr>
+                            <th>@Ui["overview.lines.column.line"]</th>
+                            <th class="number">@Ui["overview.lines.column.policies"]</th>
+                            <th class="money">@Ui["overview.lines.column.premium"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (PolicyRegistryLine line in _overview.Summary.Lines)
+                        {
+                            <tr data-testid="@($"overview-line-{line.LobCode}")">
+                                <td>@Ui.Line(line.LobCode)</td>
+                                <td class="number" data-testid="@($"overview-line-policies-{line.LobCode}")">
+                                    @Ui.Count(line.Policies)
+                                </td>
+                                <td class="money" data-testid="@($"overview-line-premium-{line.LobCode}")">
+                                    @Ui.Money(line.InForcePremium, _overview.Summary.CurrencyCode)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudItem>
+
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.h6" Class="overview-heading" data-testid="overview-by-status">
+                    @Ui["overview.byStatus"]
+                </MudText>
+                <MudSimpleTable Dense="true" Hover="true" Class="overview-table" data-testid="overview-statuses">
+                    <thead>
+                        <tr>
+                            <th>@Ui["overview.statuses.column.status"]</th>
+                            <th class="number">@Ui["overview.statuses.column.policies"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (KeyValuePair<PolicyStatus, int> entry in Statuses(_overview.Summary))
+                        {
+                            <tr data-testid="@($"overview-status-{entry.Key}")">
+                                <td>@Ui.Status(entry.Key)</td>
+                                <td class="number" data-testid="@($"overview-status-count-{entry.Key}")">
+                                    @Ui.Count(entry.Value)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudItem>
+        </MudGrid>
+
+        <MudText Typo="Typo.h6" Class="overview-heading" data-testid="overview-latest">
+            @Ui["overview.latest"]
+        </MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary" data-testid="overview-latest-body">
+            @Ui.Format("overview.latest.body", RecentPolicies)
+        </MudText>
+
+        <RegistryTable Page="_overview.Page" OnOpen="Open" />
+
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.ListAlt"
+                   OnClick="OpenRegistry"
+                   Class="overview-open-registry"
+                   data-testid="overview-open-registry">@Ui["overview.openRegistry"]</MudButton>
+    }
+}
+
+@code {
+    /// <summary>The number of policies the overview lists as the last issued ones.</summary>
+    private const int RecentPolicies = 5;
+
+    private RegistryOverview? _overview;
+    private Error? _failure;
+
+    /// <summary>
+    /// The registry the page reads: the aggregates of the whole book and the policies it took in last, both
+    /// on the day of the clock, so the totals and the rows below them are one answer about one registry.
+    /// </summary>
+    private static PolicyRegistryQuery Query => new()
+    {
+        Order = PolicyRegistryOrder.IssuedAt,
+        PageSize = RecentPolicies,
+    };
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    /// <summary>The statuses of the summary, in the order of the status.</summary>
+    private static IReadOnlyList<KeyValuePair<PolicyStatus, int>> Statuses(PolicyRegistrySummary summary) =>
+        [.. summary.StatusCounts.OrderBy(entry => entry.Key)];
+
+    private async Task LoadAsync()
+    {
+        Result<RegistryOverview> overview = await Reader.ExecuteAsync(Query);
+
+        _overview = overview.IsSuccess ? overview.Value : null;
+        _failure = overview.Error;
+    }
+
+    private void Open(Guid policyId) =>
+        Navigation.NavigateTo($"{Navigation.BaseUri}registry/{policyId:D}");
+
+    private void OpenRegistry() => Navigation.NavigateTo($"{Navigation.BaseUri}registry");
+}

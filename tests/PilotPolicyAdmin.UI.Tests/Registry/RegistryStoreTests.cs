@@ -179,6 +179,80 @@ public sealed class RegistryStoreTests
         Assert.AreEqual(RegistryRuleCodes.NotFound, journal.Error!.Code.Value);
     }
 
+    [TestMethod]
+    public async Task List_ByIssue_AnswersThePoliciesTheRegistryTookInLast()
+    {
+        using ApplicationOverStorage application = ApplicationOverStorage.Start();
+        Assert.IsTrue((await application.SeedAsync()).IsSuccess);
+
+        PolicyRegistryPage byIssue = await Page(application, new PolicyRegistryQuery
+        {
+            Order = PolicyRegistryOrder.IssuedAt,
+            PageSize = PolicyRegistryQuery.MaximumPageSize,
+        });
+
+        List<DateTimeOffset> moments = [];
+        foreach (PolicyRegistryRow row in byIssue.Rows)
+        {
+            moments.Add((await application.Registry.OpenAsync(row.PolicyId)).Value.Policy.IssuedAt);
+        }
+
+        Assert.HasCount(byIssue.Total, byIssue.Rows);
+        Assert.IsTrue(
+            moments.Zip(moments.Skip(1)).All(pair => pair.First >= pair.Second),
+            "The registry is not read newest issued first.");
+        Assert.AreEqual(moments.Max(), moments[0]);
+    }
+
+    [TestMethod]
+    public async Task Summarize_AnswersThePoliciesOfEachLineAndTheCurrencyOfTheBook()
+    {
+        using ApplicationOverStorage application = ApplicationOverStorage.Start();
+        Assert.IsTrue((await application.SeedAsync()).IsSuccess);
+
+        PolicyRegistryPage all = await Page(application, new PolicyRegistryQuery
+        {
+            PageSize = PolicyRegistryQuery.MaximumPageSize,
+        });
+        Result<PolicyRegistrySummary> summary = await application.Registry.SummarizeAsync(
+            PolicyRegistryQuery.All,
+            application.Clock.Today);
+
+        Assert.IsTrue(summary.IsSuccess, summary.Error?.ToString());
+        Assert.AreEqual(all.Total, summary.Value.Policies);
+        Assert.AreEqual(all.Rows[0].CurrencyCode, summary.Value.CurrencyCode);
+        CollectionAssert.AreEquivalent(
+            all.Rows.Select(row => row.LobCode).Distinct(StringComparer.Ordinal).ToList(),
+            summary.Value.Lines.Select(line => line.LobCode).ToList());
+        Assert.AreEqual(all.Total, summary.Value.Lines.Sum(line => line.Policies));
+        Assert.AreEqual(all.Rows.Sum(row => row.InForcePremium), summary.Value.InForcePremium);
+
+        foreach (PolicyRegistryLine line in summary.Value.Lines)
+        {
+            PolicyRegistryRow[] ofLine = [.. all.Rows.Where(row =>
+                string.Equals(row.LobCode, line.LobCode, StringComparison.Ordinal))];
+
+            Assert.AreEqual(ofLine.Length, line.Policies);
+            Assert.AreEqual(ofLine.Sum(row => row.InForcePremium), line.InForcePremium);
+        }
+    }
+
+    [TestMethod]
+    public async Task Summarize_OfAnEmptyRegistry_AnswersNoLineAndTheCurrencyOfTheCatalog()
+    {
+        using ApplicationOverStorage application = ApplicationOverStorage.Start();
+
+        Result<PolicyRegistrySummary> summary = await application.Registry.SummarizeAsync(
+            PolicyRegistryQuery.All,
+            application.Clock.Today);
+
+        Assert.IsTrue(summary.IsSuccess, summary.Error?.ToString());
+        Assert.AreEqual(0, summary.Value.Policies);
+        Assert.HasCount(0, summary.Value.Lines);
+        Assert.AreEqual(0m, summary.Value.InForcePremium);
+        Assert.AreEqual("EUR", summary.Value.CurrencyCode);
+    }
+
     /// <summary>The seeded policy that has been amended, with more than one version.</summary>
     private static async Task<PolicyAggregate> Amended(ApplicationOverStorage application)
     {
