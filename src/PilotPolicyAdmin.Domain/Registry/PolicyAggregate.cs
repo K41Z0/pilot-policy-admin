@@ -347,6 +347,14 @@ public sealed record PolicyAggregate
             return Fail<PolicyAggregate>(RegistryRuleCodes.NotInForce, "An expired term is not cancelled.");
         }
 
+        // The journal is in processing order and its dates never go backwards (docs/phase2-domain.md §8.2):
+        // a cancellation dated before the entry it would follow is not a state the aggregate can write.
+        if (LastTransactionDate is { } lastEntry && processed < lastEntry)
+        {
+            return Fail<PolicyAggregate>(RegistryRuleCodes.TransactionDateInvalid,
+                $"A cancellation processed on {processed:yyyy-MM-dd} would follow the entry of {lastEntry:yyyy-MM-dd}.");
+        }
+
         // A cancellation processed before cover starts takes effect at inception and refunds the whole
         // premium: a flat cancellation (docs/phase2-domain.md §8.2).
         DateOnly effectiveDate = processed < Policy.Term.EffectiveDate ? Policy.Term.EffectiveDate : processed;
@@ -487,6 +495,7 @@ public sealed record PolicyAggregate
         }
 
         bool cancelled = false;
+        DateOnly? previousDate = null;
         for (int index = 0; index < Transactions.Count; index++)
         {
             PolicyTransaction transaction = Transactions[index];
@@ -495,6 +504,14 @@ public sealed record PolicyAggregate
                 return Fail(RegistryRuleCodes.TransactionSequenceInvalid,
                     "The journal is numbered contiguously from 1 and belongs to one policy.");
             }
+
+            if (previousDate is { } earlier && transaction.TransactionDate < earlier)
+            {
+                return Fail(RegistryRuleCodes.TransactionDateInvalid,
+                    "The journal is in processing order: a transaction date never goes backwards.");
+            }
+
+            previousDate = transaction.TransactionDate;
 
             if (cancelled)
             {

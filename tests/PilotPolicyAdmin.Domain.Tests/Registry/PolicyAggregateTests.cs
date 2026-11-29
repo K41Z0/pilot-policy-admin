@@ -208,6 +208,123 @@ public sealed class PolicyAggregateTests
     }
 
     [TestMethod]
+    public void ACancellationOfAThreeVersionChain_ReproducesTheExampleToTheCent_AndReplays()
+    {
+        // The journal of docs/phase2-domain.md §9.4, whose last entry the cancellation writes: version 3
+        // prices 750.00 for 184 days as 378.08, and cancelling at 1 October refunds the 92 days unearned.
+        PolicyAggregate registered = Registered(600.00m);
+        PolicyContent second = WithLimitChanged(registered.CurrentVersion.Content, TestDrafts.BodilyInjuryId, 300000m, 600000m);
+        PolicyAggregate endorsed = registered
+            .Endorse(
+                [LimitItem(TestDrafts.BodilyInjuryId, EndorsementAction.Modify)],
+                PolicyChangeReason.InsuredRequest,
+                reasonText: null,
+                "Raised the bodily injury limit",
+                second,
+                Snapshot(720.00m),
+                "operator",
+                EndorsedAt)
+            .ShouldSucceed();
+
+        DateTimeOffset raisedAgainAt = new(2027, 7, 1, 9, 0, 0, TimeSpan.Zero);
+        PolicyContent third = WithLimitChanged(second, TestDrafts.BodilyInjuryId, 500000m, 1000000m);
+        PolicyAggregate amended = endorsed
+            .Endorse(
+                [LimitItem(TestDrafts.BodilyInjuryId, EndorsementAction.Modify)],
+                PolicyChangeReason.InsuredRequest,
+                reasonText: null,
+                "Raised the bodily injury limit again",
+                third,
+                Snapshot(750.00m),
+                "operator",
+                raisedAgainAt)
+            .ShouldSucceed();
+
+        DateTimeOffset endedAt = new(2027, 10, 1, 9, 0, 0, TimeSpan.Zero);
+        DateOnly endedOn = new(2027, 10, 1);
+        PolicyAggregate cancelled = amended
+            .Cancel(PolicyChangeReason.InsuredRequest, reasonText: null, "Cancelled at the insured's request", "operator", endedAt)
+            .ShouldSucceed();
+
+        Assert.HasCount(3, cancelled.Versions);
+        Assert.AreEqual(600.00m, cancelled.Versions[0].VersionPremium);
+        Assert.AreEqual(542.47m, cancelled.Versions[1].VersionPremium);
+        Assert.AreEqual(378.08m, cancelled.Versions[2].VersionPremium);
+
+        Assert.HasCount(4, cancelled.Transactions);
+        Assert.AreEqual(600.00m, cancelled.Transactions[0].PremiumChange);
+        Assert.AreEqual(90.42m, cancelled.Transactions[1].PremiumChange);
+        Assert.AreEqual(15.12m, cancelled.Transactions[2].PremiumChange);
+        Assert.AreEqual(-189.04m, cancelled.Transactions[3].PremiumChange);
+
+        // At the cancellation the written premium is what the cover cost, and nothing is unearned.
+        Assert.AreEqual(516.50m, cancelled.WrittenPremium);
+        Assert.AreEqual(189.04m, cancelled.RefundedPremium);
+        Assert.AreEqual(0.00m, cancelled.UnearnedPremium(endedOn));
+        Assert.AreEqual(516.50m, cancelled.EarnedPremium(endedOn));
+
+        // The cancelled policy is still a policy: it replays from its versions and its journal.
+        PolicyAggregate restored = PolicyAggregate
+            .Rehydrate(cancelled.Policy, cancelled.Versions, cancelled.Transactions)
+            .ShouldSucceed();
+        Assert.AreEqual(PolicyStatus.Cancelled, restored.Policy.Status);
+        Assert.AreEqual(516.50m, restored.WrittenPremium);
+        Assert.AreEqual(cancelled.Policy.Cancellation!.EffectiveDate, restored.Policy.Cancellation!.EffectiveDate);
+    }
+
+    [TestMethod]
+    public void ACancellationDatedBeforeTheLastEntryOfTheJournal_IsRefused()
+    {
+        PolicyAggregate registered = Registered(600.00m);
+        PolicyContent second = WithLimitChanged(registered.CurrentVersion.Content, TestDrafts.BodilyInjuryId, 300000m, 600000m);
+        PolicyAggregate endorsed = registered
+            .Endorse(
+                [LimitItem(TestDrafts.BodilyInjuryId, EndorsementAction.Modify)],
+                PolicyChangeReason.InsuredRequest,
+                reasonText: null,
+                "Raised the bodily injury limit",
+                second,
+                Snapshot(720.00m),
+                "operator",
+                EndorsedAt)
+            .ShouldSucceed();
+
+        // The endorsement was processed on 1 April; a cancellation processed on 1 March would be an entry
+        // dated before the one it follows, and the journal's dates never go backwards (§8.2).
+        Error error = endorsed
+            .Cancel(
+                PolicyChangeReason.InsuredRequest,
+                reasonText: null,
+                "Cancelled before the entry it follows",
+                "operator",
+                EndorsedAt.AddDays(-31))
+            .ShouldFail();
+
+        Assert.AreEqual(RegistryRuleCodes.TransactionDateInvalid, error.Code.Value);
+        Assert.AreEqual(PolicyStatus.Issued, endorsed.Policy.Status);
+        Assert.HasCount(2, endorsed.Transactions);
+    }
+
+    [TestMethod]
+    public void Rehydrate_RefusesAJournalWhoseDatesGoBackwards()
+    {
+        PolicyAggregate cancelled = Registered(600.00m)
+            .Cancel(PolicyChangeReason.InsuredRequest, reasonText: null, "Cancelled", "operator", CancelledAt)
+            .ShouldSucceed();
+
+        PolicyTransaction tampered = cancelled.Transactions[1] with
+        {
+            TransactionDate = cancelled.Transactions[0].TransactionDate.AddDays(-1),
+        };
+
+        Error error = PolicyAggregate
+            .Rehydrate(cancelled.Policy, cancelled.Versions, [cancelled.Transactions[0], tampered])
+            .ShouldFail();
+
+        Assert.AreEqual(RegistryRuleCodes.TransactionDateInvalid, error.Code.Value);
+    }
+
+    [TestMethod]
     public void ACancellationBeforeTheTermStarts_RefundsTheWholePremium()
     {
         PolicyAggregate registered = Registered(600.00m);
