@@ -55,6 +55,25 @@ public sealed class ReviewTests : UiTestContext
     }
 
     [TestMethod]
+    public void TheIssueAction_WritesThePolicyToTheRegistry()
+    {
+        WizardSession session = Resolve<WizardSession>();
+        Complete(session, "LOB_AUTO");
+
+        IRenderedComponent<TestHost> cut = RenderInHost<ReviewStep>();
+        cut.Find("[data-testid=bind-policy]").Click();
+        cut.Find("[data-testid=issue-policy]").Click();
+
+        string registryKey = $"pilot-policy-admin.policy.{session.Draft!.PolicyId:D}";
+        IReadOnlyList<JSRuntimeInvocation> writes = JSInterop.Invocations["localStorage.setItem"];
+
+        JSRuntimeInvocation file = writes.Last(invocation => (string)invocation.Arguments[0]! == registryKey);
+        Assert.AreEqual(session.Draft.PolicyId.ToString("D"), writes.Last(invocation => (string)invocation.Arguments[0]! == "pilot-policy-admin.registry").Arguments[1]);
+        StringAssert.Contains((string)file.Arguments[1]!, "\"schemaVersion\": \"2.0\"");
+        StringAssert.Contains((string)file.Arguments[1]!, session.Draft.PolicyNumber!);
+    }
+
+    [TestMethod]
     public void TheReview_OfAnIncompleteQuote_CannotBindIt()
     {
         WizardSession session = Resolve<WizardSession>();

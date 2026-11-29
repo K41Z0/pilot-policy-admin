@@ -24,7 +24,7 @@ public sealed class DocumentImportTests : UiTestContext
         WizardSession session = Resolve<WizardSession>();
         Complete(session, lobCode);
         Assert.IsTrue(session.Bind().IsSuccess, session.Failure?.ToString());
-        Assert.IsTrue(session.Issue().IsSuccess, session.Failure?.ToString());
+        Assert.IsTrue(Issue(session).IsSuccess, session.Failure?.ToString());
         string json = session.DocumentJson() ?? throw new AssertFailedException("The issued policy has no document.");
 
         WizardSession restored = NewSession();
@@ -141,7 +141,7 @@ public sealed class DocumentImportTests : UiTestContext
         WizardSession session = Resolve<WizardSession>();
         Complete(session, "LOB_AUTO");
         Assert.IsTrue(session.Bind().IsSuccess);
-        Assert.IsTrue(session.Issue().IsSuccess);
+        Assert.IsTrue(Issue(session).IsSuccess);
 
         return session.DocumentJson() ?? throw new AssertFailedException("The issued policy has no document.");
     }
