@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Redirecting…</title>
+  <script>
+    (function () {
+      var base = '/pilot-policy-admin/';
+      var path = location.pathname;
+      var target = base;
+      if (path.indexOf(base) === 0) {
+        var rest = path.slice(base.length);
+        if (rest) { target = base + '?redirect=' + encodeURIComponent(rest); }
+      }
+      location.replace(target);
+    })();
+  </script>
+</head>
+<body>Redirecting…</body>
+</html>
