@@ -446,7 +446,9 @@ consistency, and it is what crosses the port:
 `PolicyAggregate` is a `sealed record`. `Register` builds version 1 and the new-business entry; `Endorse`
 and `Cancel` return the next state or the first finding; `Rehydrate` rebuilds a stored policy and refuses
 one that does not replay. There is no way to append a version without its entry, because there is no method
-that does.
+that does. The journal is in processing order: `Cancel` refuses an entry dated before the one it would
+follow, and `Rehydrate` refuses a stored journal whose dates go backwards (`transaction.date_invalid`,
+`docs/phase2-domain.md` §8.2).
 
 ### 10.2 The ports
 
@@ -490,6 +492,17 @@ endorsement to come back to.
 draft is issued by `IssuePolicy`, the content is priced one last time so the stored premium is the engine's
 output of the moment, and the number is checked against the registry, because uniqueness is a fact of the
 registry and not of one policy.
+
+`CancelPolicy` ends the cover and changes nothing else: the aggregate sets the status to `CANCELLED`, records
+the cancellation block, and appends one `CANCELLATION` entry that carries the refund and is the last entry of
+the journal. The record stays in the registry with its versions and its journal, and reads as cancelled from
+the day it was processed — the effective date says when cover ends, not when the record changed. It refuses a
+second cancellation (`cancellation.already_cancelled`), a term that has ended (`policy.not_in_force`) and an
+`OTHER` reason without its text (`cancellation.reason_invalid`); a refusal writes nothing. A cancellation
+processed before the cover starts takes effect at inception and refunds the whole premium — a flat
+cancellation, and the same formula as any other refund. A `CANCELLED` policy is terminal: an endorsement of it
+is refused (`policy.not_issued`), and the status filter of the list, the aggregates and the journal all keep
+answering for it, because nothing is deleted.
 
 ### 10.4 The domain types
 
