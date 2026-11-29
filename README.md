@@ -2,7 +2,9 @@
 
 A policy administration application for one insurance line at a time: quote a risk, describe it,
 choose coverages, limits and deductibles, answer the underwriting questions, rate the premium, bind
-and issue the policy — ending in a canonical JSON document of the policy.
+and issue the policy — ending in a canonical JSON document of the policy. From the issue onward the
+policy is administered: a registry of issued policies, immutable versions written by endorsements,
+cancellation that keeps the record, and a journal of every transaction.
 
 The application is client-only: a Blazor WebAssembly app published as static files to GitHub Pages.
 There is no server and no database.
@@ -10,7 +12,8 @@ There is no server and no database.
 `ARCHITECTURE.md` is the constitution of this repository: the layers, the dependency rules, the
 catalog of lines and how each rule is enforced. The rating formula is `docs/rating-model-v1.md`, the
 policy document is `docs/policy-document.md` with `docs/policy-schema-v1.json` and a validated
-example in `docs/policy.sample.json`, and the rules a draft must satisfy are `docs/policy-rules.md`.
+example in `docs/policy.sample.json`, the rules a draft must satisfy are `docs/policy-rules.md`, and
+the registry, its versions, endorsements, cancellation and the journal are `docs/phase2-domain.md`.
 
 ## Build and test
 

@@ -22,12 +22,20 @@ namespace PilotPolicyAdmin.Application.Documents;
 /// </remarks>
 internal static class PolicyDocumentCodes
 {
-    /// <summary>The key of a lifecycle status.</summary>
+    /// <summary>The key of a lifecycle status of a phase-1 document.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The status is <see cref="PolicyStatus.Cancelled"/>, which no phase-1 document records: a cancelled
+    /// policy is a registry policy and is written as a phase-2 file (docs/phase2-domain.md §11).
+    /// </exception>
     internal static string Key(PolicyStatus status) => status switch
     {
         PolicyStatus.Quote => "QUOTE",
         PolicyStatus.Bound => "BOUND",
-        _ => "ISSUED",
+        PolicyStatus.Issued => "ISSUED",
+        _ => throw new ArgumentOutOfRangeException(
+            nameof(status),
+            status,
+            "A phase-1 document describes a quote, a bound policy or an issued policy."),
     };
 
     /// <summary>The status a key names, or <see langword="null"/>.</summary>
@@ -413,6 +421,23 @@ internal static class PolicyDocumentCodes
         "SPORT_NO" => SportLevel.None,
         "SPORT_YES" => SportLevel.Active,
         "SPORT_EXTREME" => SportLevel.Extreme,
+        _ => null,
+    };
+
+    /// <summary>The rate of a premium row, as the document writes it.</summary>
+    internal static string Key(RateType rateType) => rateType switch
+    {
+        RateType.PerMille => "PER_MILLE",
+        RateType.PercentOfExposure => "PERCENT_OF_EXPOSURE",
+        _ => "FLAT",
+    };
+
+    /// <summary>The rate a key names, or <see langword="null"/>.</summary>
+    internal static RateType? ParseRateType(string? value) => value switch
+    {
+        "FLAT" => RateType.Flat,
+        "PER_MILLE" => RateType.PerMille,
+        "PERCENT_OF_EXPOSURE" => RateType.PercentOfExposure,
         _ => null,
     };
 

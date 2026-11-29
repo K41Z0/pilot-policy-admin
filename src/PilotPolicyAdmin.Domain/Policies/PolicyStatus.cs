@@ -18,4 +18,10 @@ public enum PolicyStatus
 
     /// <summary>The policy document has been issued.</summary>
     Issued = 2,
+
+    /// <summary>
+    /// The cover was ended by a cancellation (docs/phase2-domain.md §4.1). The policy stays in the
+    /// registry, read-only, with its versions and its journal; the value is terminal.
+    /// </summary>
+    Cancelled = 3,
 }

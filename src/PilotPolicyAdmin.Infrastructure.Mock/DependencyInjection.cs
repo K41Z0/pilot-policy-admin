@@ -3,6 +3,7 @@ using PilotPolicyAdmin.Application.Abstractions;
 using PilotPolicyAdmin.Infrastructure.Mock.DraftStore;
 using PilotPolicyAdmin.Infrastructure.Mock.LineCatalog;
 using PilotPolicyAdmin.Infrastructure.Mock.Rating;
+using PilotPolicyAdmin.Infrastructure.Mock.Registry;
 using PilotPolicyAdmin.Infrastructure.Mock.Runtime;
 
 namespace PilotPolicyAdmin.Infrastructure.Mock;
@@ -24,6 +25,12 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPolicyNumberGenerator, PolicyNumberGenerator>();
         services.AddSingleton<IPolicyDraftStore, LocalStoragePolicyDraftStore>();
+
+        // The registry and the journal are two views of one store, so one adapter answers both ports: a
+        // second instance over the same keys would be a second way to write a policy twice.
+        services.AddSingleton<LocalStoragePolicyRepository>();
+        services.AddSingleton<IPolicyRepository>(provider => provider.GetRequiredService<LocalStoragePolicyRepository>());
+        services.AddSingleton<ITransactionRepository>(provider => provider.GetRequiredService<LocalStoragePolicyRepository>());
 
         return services;
     }

@@ -51,7 +51,7 @@ public static class PolicyDocumentBuilder
             Policy = Header(draft, report),
             Parties = [.. draft.Parties.Select(Party)],
             Objects = [.. draft.Objects.Select(InsuredObject)],
-            Coverages = [.. draft.Coverages.Select(coverage => Coverage(coverage, draft, line))],
+            Coverages = [.. draft.Coverages.Select(coverage => Coverage(coverage, draft.Form, line))],
             Underwriting = new PolicyDocumentUnderwriting
             {
                 Answers = [.. draft.Answers.Select(Answer)],
@@ -87,7 +87,7 @@ public static class PolicyDocumentBuilder
     };
 
     /// <summary>The party in the roles it holds.</summary>
-    private static PolicyDocumentParty Party(Domain.Policies.Party party) => new()
+    internal static PolicyDocumentParty Party(Domain.Policies.Party party) => new()
     {
         PartyId = party.PartyId,
         PartyType = PolicyDocumentCodes.Key(party.Type),
@@ -115,7 +115,7 @@ public static class PolicyDocumentBuilder
     };
 
     /// <summary>The subject of insurance, with the details of its kind.</summary>
-    private static PolicyDocumentObject InsuredObject(InsuredObject insuredObject) => new()
+    internal static PolicyDocumentObject InsuredObject(InsuredObject insuredObject) => new()
     {
         ObjectId = insuredObject.ObjectId,
         ObjectType = PolicyDocumentCodes.Key(insuredObject.ObjectType),
@@ -198,7 +198,7 @@ public static class PolicyDocumentBuilder
     }
 
     /// <summary>A coverage with its limits, its deductibles and the cause of loss of a property form.</summary>
-    private static PolicyDocumentCoverage Coverage(Coverage coverage, Policy draft, LineDefinition line) => new()
+    internal static PolicyDocumentCoverage Coverage(Coverage coverage, PolicyForm? form, LineDefinition line) => new()
     {
         CoverageId = coverage.CoverageId,
         CoverageCode = coverage.Code,
@@ -208,7 +208,7 @@ public static class PolicyDocumentBuilder
         ObjectId = coverage.ObjectId,
         Status = PolicyDocumentCodes.Key(coverage.Status),
         SelectedAt = coverage.SelectedAt,
-        PerilBasis = PerilBasis(coverage, draft, line),
+        PerilBasis = PerilBasis(coverage, form, line),
         Limits = [.. coverage.Limits.Select(limit => new PolicyDocumentLimit
         {
             Scope = PolicyDocumentCodes.Key(limit.Scope),
@@ -231,7 +231,7 @@ public static class PolicyDocumentBuilder
     };
 
     /// <summary>The cause of loss of a property coverage: named perils under HO-2, all risk under HO-3 and HO-5.</summary>
-    private static string? PerilBasis(Coverage coverage, Policy draft, LineDefinition line)
+    private static string? PerilBasis(Coverage coverage, PolicyForm? form, LineDefinition line)
     {
         if (line.SubjectType != InsuredObjectType.PropertyLocation
             || coverage.Category is not (CoverageCategory.Property or CoverageCategory.Liability))
@@ -239,11 +239,11 @@ public static class PolicyDocumentBuilder
             return null;
         }
 
-        return draft.Form == PolicyForm.Ho2 ? "NAMED_PERILS" : "ALL_RISK";
+        return form == PolicyForm.Ho2 ? "NAMED_PERILS" : "ALL_RISK";
     }
 
     /// <summary>An answer, in the JSON type its question requires.</summary>
-    private static PolicyDocumentAnswer Answer(UnderwritingAnswer answer) => new()
+    internal static PolicyDocumentAnswer Answer(UnderwritingAnswer answer) => new()
     {
         QuestionCode = answer.QuestionCode,
         QuestionVersion = answer.QuestionVersion,
@@ -275,7 +275,7 @@ public static class PolicyDocumentBuilder
     };
 
     /// <summary>The premium snapshot as the document records it.</summary>
-    private static PolicyDocumentPremium Premium(PremiumSnapshot snapshot) => new()
+    internal static PolicyDocumentPremium Premium(PremiumSnapshot snapshot) => new()
     {
         SnapshotId = snapshot.SnapshotId,
         EngineVersion = snapshot.EngineVersion,
@@ -399,10 +399,6 @@ public static class PolicyDocumentBuilder
         ["postalCode"] = address.PostalCode,
     };
 
-    private static string RateTypeKey(RateType rateType) => rateType switch
-    {
-        RateType.PerMille => "PER_MILLE",
-        RateType.PercentOfExposure => "PERCENT_OF_EXPOSURE",
-        _ => "FLAT",
-    };
+    /// <summary>The rate of a premium row, as the document writes it.</summary>
+    private static string RateTypeKey(RateType rateType) => PolicyDocumentCodes.Key(rateType);
 }
