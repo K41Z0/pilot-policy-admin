@@ -1,8 +1,6 @@
 using PilotPolicyAdmin.Application.Abstractions;
-using PilotPolicyAdmin.Application.Policies;
 using PilotPolicyAdmin.Domain.Common;
 using PilotPolicyAdmin.Domain.Lines;
-using PilotPolicyAdmin.Domain.Policies;
 using PilotPolicyAdmin.Domain.Rating;
 using PilotPolicyAdmin.Domain.Registry;
 
@@ -68,75 +66,20 @@ public sealed class ApplyEndorsement
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        Result<PolicyAggregate> opened = await _repository.OpenAsync(policyId, cancellationToken);
-        if (opened.IsFailure)
+        // The change is evaluated here and written after: the same evaluation a preview reads, so an amount a
+        // reader was shown before confirming is the amount the journal records (ARCHITECTURE.md §10.3).
+        Result<EndorsementEvaluation> evaluation = await EndorsementEvaluator
+            .EvaluateAsync(_repository, _catalog, _rating, policyId, request, _clock.Now, cancellationToken)
+            .ConfigureAwait(false);
+        if (evaluation.IsFailure)
         {
-            return Result.Failure<OpenedPolicy>(opened.Error!);
+            return Result.Failure<OpenedPolicy>(evaluation.Error!);
         }
 
-        PolicyAggregate aggregate = opened.Value;
-        if (aggregate.Policy.Status != PolicyStatus.Issued)
-        {
-            return Result.Failure<OpenedPolicy>(Error.Of(
-                RegistryRuleCodes.NotIssued,
-                $"The policy {aggregate.Policy.PolicyNumber} is {aggregate.Policy.Status}; it cannot be endorsed."));
-        }
-
-        LineDefinition? line = _catalog.Lines.FirstOrDefault(candidate =>
-            string.Equals(candidate.Code, aggregate.Policy.LobCode, StringComparison.Ordinal)
-            && candidate.CatalogVersion == aggregate.Policy.CatalogVersion);
-        if (line is null)
-        {
-            return Result.Failure<OpenedPolicy>(Error.Of(
-                RegistryRuleCodes.CatalogUnknown,
-                $"No catalog version {aggregate.Policy.CatalogVersion} of {aggregate.Policy.LobCode} is registered."));
-        }
-
-        // The resulting content is replayed as the issued policy it describes: the phase-1 rules apply to a
-        // version exactly as they apply to a draft, and a content that cannot be replayed is refused with the
-        // code of the rule it breaks (docs/phase2-domain.md §7.4).
-        Result<Policy> replayed = request.Content.ToDraft(aggregate.Policy, line);
-        if (replayed.IsFailure)
-        {
-            return Result.Failure<OpenedPolicy>(replayed.Error!);
-        }
-
-        PolicyValidationReport report = PolicyValidator.Validate(replayed.Value, line, PolicyStatus.Issued);
-        if (!report.IsValid)
-        {
-            return Result.Failure<OpenedPolicy>(
-                RegisterIssuedPolicy.FirstStop(report, RegistryRuleCodes.EndorsementVersionInvalid));
-        }
-
-        Result<RatingRequest> ratingRequest = DraftRatingRequest.Create(replayed.Value, line);
-        if (ratingRequest.IsFailure)
-        {
-            return Result.Failure<OpenedPolicy>(ratingRequest.Error!);
-        }
-
-        Result<PremiumSnapshot> snapshot = _rating.Rate(line, ratingRequest.Value);
-        if (snapshot.IsFailure)
-        {
-            return Result.Failure<OpenedPolicy>(snapshot.Error!);
-        }
-
-        Result<PolicyAggregate> endorsed = aggregate.Endorse(
-            request.Items,
-            request.Reason,
-            request.ReasonText,
-            request.Description,
-            request.Content,
-            snapshot.Value,
-            request.CreatedBy,
-            _clock.Now);
-        if (endorsed.IsFailure)
-        {
-            return Result.Failure<OpenedPolicy>(endorsed.Error!);
-        }
-
-        Result written = await _repository.SaveAsync(endorsed.Value, cancellationToken);
+        PolicyAggregate endorsed = evaluation.Value.After;
+        Result written = await _repository.SaveAsync(endorsed, cancellationToken).ConfigureAwait(false);
         return written.IsFailure
             ? Result.Failure<OpenedPolicy>(written.Error!)
-            : Result.Success(OpenedPolicy.From(endorsed.Value, _clock.Today));
+            : Result.Success(OpenedPolicy.From(endorsed, _clock.Today));
     }
 }

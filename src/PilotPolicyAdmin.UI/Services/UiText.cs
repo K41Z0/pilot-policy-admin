@@ -110,6 +110,27 @@ public sealed class UiText
         _ => "transaction.CANCELLATION",
     });
 
+    /// <summary>The name of a kind of change an endorsement makes.</summary>
+    /// <param name="changeType">The kind of change.</param>
+    public string ChangeType(EndorsementChangeType changeType) => Read(Chrome, changeType switch
+    {
+        EndorsementChangeType.Coverage => "endorsement.type.COVERAGE",
+        EndorsementChangeType.Limit => "endorsement.type.LIMIT",
+        EndorsementChangeType.Deductible => "endorsement.type.DEDUCTIBLE",
+        EndorsementChangeType.Driver => "endorsement.type.DRIVER",
+        _ => "endorsement.type.INSURED_OBJECT",
+    });
+
+    /// <summary>The name of the reason an endorsement or a cancellation records.</summary>
+    /// <param name="reason">The reason.</param>
+    public string ChangeReason(PolicyChangeReason reason) => Read(Chrome, reason switch
+    {
+        PolicyChangeReason.InsuredRequest => "reason.INSURED_REQUEST",
+        PolicyChangeReason.DataCorrection => "reason.DATA_CORRECTION",
+        PolicyChangeReason.Underwriter => "reason.UNDERWRITER",
+        _ => "reason.OTHER",
+    });
+
     /// <summary>The text of an option or a band of the catalog.</summary>
     /// <param name="key">The key the catalog publishes, for example <c>RIGA_CENTER</c>.</param>
     public string Key(string key) => Read(Labels, $"key.{key}");

@@ -1,0 +1,257 @@
+@page "/endorse"
+@page "/registry/{PolicyId:guid}/endorse"
+@inherits LocalizedComponent
+@inject EndorsementSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>@Ui["endorsement.title"]</PageTitle>
+
+<div class="details-actions">
+    <MudButton Variant="Variant.Text"
+               Color="Color.Default"
+               StartIcon="@Icons.Material.Filled.ArrowBack"
+               OnClick="BackToPolicy"
+               data-testid="endorsement-back">@Ui["endorsement.back"]</MudButton>
+</div>
+
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="endorsement-title">@Ui["endorsement.title"]</MudText>
+
+@if (Session.Policy is null)
+{
+    <MudText Typo="Typo.body2" Class="mud-text-secondary registry-intro">@Ui["endorsement.body"]</MudText>
+    <PolicyPicker />
+}
+else
+{
+    <div class="wizard">
+        <section class="wizard-main">
+            <MudText Typo="Typo.h6" data-testid="endorsement-policy">
+                @Session.Policy.Aggregate.Policy.PolicyNumber
+            </MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">
+                @Ui.Line(Session.Policy.Aggregate.Policy.LobCode) · @Ui.Status(Session.Policy.Aggregate.Policy.Status)
+                · @Ui.Format("endorsement.version", Session.Policy.CurrentVersion.VersionNumber)
+            </MudText>
+
+            @if (!Session.CanEndorse)
+            {
+                <MudAlert Severity="Severity.Warning" data-testid="endorsement-not-issued">@Ui["endorsement.notIssued"]</MudAlert>
+            }
+            else
+            {
+                <MudProgressLinear Color="Color.Primary" Value="@Progress" Class="wizard-progress" />
+                <MudText Typo="Typo.caption" Class="mud-text-secondary mb-4" data-testid="endorsement-progress">
+                    @Ui.Format("endorsement.progress", _step + 1, StepCount) · @StepTitle
+                </MudText>
+
+                @if (_step == 0)
+                {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary" data-testid="endorsement-policy-held">
+                        @Ui["endorsement.policy.held"]
+                    </MudText>
+                }
+                else if (_step == 1)
+                {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["endorsement.changeType.hint"]</MudText>
+                    <MudGrid Spacing="2">
+                        @foreach (EndorsementChangeType changeType in Enum.GetValues<EndorsementChangeType>())
+                        {
+                            <MudItem xs="12" md="6" xl="4">
+                                <MudButton Variant="@(Session.ChangeType == changeType ? Variant.Filled : Variant.Outlined)"
+                                           Color="@(Session.ChangeType == changeType ? Color.Primary : Color.Default)"
+                                           FullWidth="true"
+                                           OnClick="@(() => ChooseChangeType(changeType))"
+                                           data-testid="@($"change-type-{KeyOf(changeType)}")">@Ui.ChangeType(changeType)</MudButton>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+                else if (_step == 2)
+                {
+                    <EndorsementChange />
+                }
+                else
+                {
+                    @if (Session.Items.Count == 0)
+                    {
+                        <MudAlert Severity="Severity.Info" data-testid="endorsement-nochange">@Ui["endorsement.confirm.empty"]</MudAlert>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.subtitle2">@Ui["endorsement.confirm.changes"]</MudText>
+                        <ul class="endorsement-items" data-testid="endorsement-items">
+                            @foreach (EndorsementItem item in Session.Items)
+                            {
+                                <li data-testid="@($"endorsement-item-{KeyOf(item.ChangeType)}")">@item.Description</li>
+                            }
+                        </ul>
+
+                        <MudText Typo="Typo.caption" Class="filter-label mt-4">@Ui["endorsement.reason"]</MudText>
+                        <MudStack Row="true" Spacing="1" Class="option-row">
+                            @foreach (PolicyChangeReason reason in Enum.GetValues<PolicyChangeReason>())
+                            {
+                                PolicyChangeReason chosen = reason;
+                                <MudButton Variant="@(_reason == reason ? Variant.Filled : Variant.Outlined)"
+                                           Color="@(_reason == reason ? Color.Primary : Color.Default)"
+                                           Size="Size.Small"
+                                           OnClick="@(() => _reason = chosen)"
+                                           data-testid="@($"endorsement-reason-{KeyOf(reason)}")">@Ui.ChangeReason(reason)</MudButton>
+                            }
+                        </MudStack>
+
+                        @if (_reason == PolicyChangeReason.Other)
+                        {
+                            <MudTextField T="string"
+                                          Label="@Ui["endorsement.reasonText"]"
+                                          @bind-Value="_reasonText"
+                                          Class="mt-4"
+                                          Variant="Variant.Outlined"
+                                          data-testid="endorsement-reason-text" />
+                        }
+
+                        @if (Session.Failure is { } failure)
+                        {
+                            <MudAlert Severity="Severity.Warning" Class="mt-4" data-testid="endorsement-failure">@Ui.Error(failure)</MudAlert>
+                        }
+
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   Class="mt-4"
+                                   StartIcon="@Icons.Material.Filled.Check"
+                                   Disabled="@(!Session.CanApply)"
+                                   OnClick="ApplyAsync"
+                                   data-testid="endorsement-apply">@Ui["endorsement.apply"]</MudButton>
+                    }
+                }
+
+                <MudStack Row="true" Spacing="2" Class="mt-6 endorsement-actions">
+                    <MudButton Variant="Variant.Text"
+                               Disabled="@(_step == 0)"
+                               OnClick="Previous"
+                               data-testid="endorsement-previous">@Ui["action.back"]</MudButton>
+                    @if (_step < StepCount - 1)
+                    {
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   Disabled="@(!CanAdvance)"
+                                   OnClick="Next"
+                                   data-testid="endorsement-next">@Ui["action.next"]</MudButton>
+                    }
+                </MudStack>
+            }
+        </section>
+
+        <aside class="wizard-side">
+            <EndorsementPremiumPanel />
+        </aside>
+    </div>
+}
+
+@code {
+    private const int StepCount = 4;
+
+    private int _step;
+    private PolicyChangeReason _reason = PolicyChangeReason.InsuredRequest;
+    private string? _reasonText;
+
+    /// <summary>The identity of the policy of the route, or <see langword="null"/> before one is chosen.</summary>
+    [Parameter]
+    public Guid? PolicyId { get; set; }
+
+    private double Progress => (_step + 1) * 100d / StepCount;
+
+    protected override void OnInitialized()
+    {
+        // The premium of the change is priced by the use case, so the page renders again when the session has
+        // the new reading: a preview that arrives after the click would otherwise never reach the screen.
+        Session.Changed += OnSessionChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Session.Changed -= OnSessionChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    /// <summary>The name of the step the reader is on.</summary>
+    private string StepTitle => _step switch
+    {
+        0 => Ui["endorsement.step.policy"],
+        1 => Ui["endorsement.step.changeType"],
+        2 => Ui["endorsement.step.change"],
+        _ => Ui["endorsement.step.confirm"],
+    };
+
+    /// <summary>Whether the step the reader is on is finished enough to move on.</summary>
+    private bool CanAdvance => _step switch
+    {
+        1 => Session.ChangeType is not null,
+        2 => Session.Items.Count > 0 && Session.CanApply,
+        _ => true,
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (PolicyId is { } policyId)
+        {
+            await Session.LoadAsync(policyId);
+
+            // A policy chosen in the route needs no first step: the reader is taken to the kind of change.
+            if (Session.ChangeType is null && _step == 0)
+            {
+                _step = 1;
+            }
+        }
+
+        await base.OnParametersSetAsync();
+    }
+
+    private async Task ChooseChangeType(EndorsementChangeType changeType)
+    {
+        await Session.SelectChangeTypeAsync(changeType);
+        _step = 2;
+    }
+
+    private void Previous() => _step = Math.Max(0, _step - 1);
+
+    private void Next() => _step = Math.Min(StepCount - 1, _step + 1);
+
+    private async Task ApplyAsync()
+    {
+        Result<OpenedPolicy> applied = await Session.ApplyAsync(_reason, _reasonText);
+        if (applied.IsSuccess)
+        {
+            BackToPolicy();
+        }
+    }
+
+    private void BackToPolicy()
+    {
+        if (Session.Policy is { } policy)
+        {
+            Navigation.NavigateTo($"{Navigation.BaseUri}registry/{policy.Aggregate.Policy.PolicyId:D}");
+        }
+        else
+        {
+            Navigation.NavigateTo($"{Navigation.BaseUri}registry");
+        }
+    }
+
+    /// <summary>The key of a kind of change in a test identity: the enum name in the shape of the document.</summary>
+    private static string KeyOf(EndorsementChangeType changeType) => changeType.ToString().ToUpperInvariant();
+
+    /// <summary>The key of a reason in a test identity: the enum name in the shape of the document.</summary>
+    private static string KeyOf(PolicyChangeReason reason) => reason switch
+    {
+        PolicyChangeReason.InsuredRequest => "INSURED_REQUEST",
+        PolicyChangeReason.DataCorrection => "DATA_CORRECTION",
+        _ => reason.ToString().ToUpperInvariant(),
+    };
+}

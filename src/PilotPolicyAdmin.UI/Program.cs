@@ -40,6 +40,7 @@ public static class Program
         builder.Services.AddScoped<UiText>();
         builder.Services.AddScoped<PolicyText>();
         builder.Services.AddScoped<WizardSession>();
+        builder.Services.AddScoped<EndorsementSession>();
 
         // The words MudBlazor owns — the buttons of the stepper — read from the resources of the application
         // like every other string, so switching the language reaches them too.

@@ -1,0 +1,93 @@
+@inherits LocalizedComponent
+@inject CancelPolicy Cancel
+@inject NavigationManager Navigation
+
+<MudDialog data-testid="cancel-dialog">
+    <TitleContent>
+        <MudText Typo="Typo.h6">@Ui["cancellation.dialog.title"]</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">@Ui["cancellation.dialog.body"]</MudText>
+
+        <MudText Typo="Typo.caption" Class="filter-label">@Ui["cancellation.reason"]</MudText>
+        <MudStack Row="true" Spacing="1" Class="option-row">
+            @foreach (PolicyChangeReason reason in Enum.GetValues<PolicyChangeReason>())
+            {
+                PolicyChangeReason chosen = reason;
+                <MudButton Variant="@(_reason == reason ? Variant.Filled : Variant.Outlined)"
+                           Color="@(_reason == reason ? Color.Primary : Color.Default)"
+                           Size="Size.Small"
+                           OnClick="@(() => _reason = chosen)"
+                           data-testid="@($"cancel-reason-{KeyOf(reason)}")">@Ui.ChangeReason(reason)</MudButton>
+            }
+        </MudStack>
+
+        @if (_reason == PolicyChangeReason.Other)
+        {
+            <MudTextField T="string"
+                          Label="@Ui["cancellation.reasonText"]"
+                          @bind-Value="_reasonText"
+                          Class="mt-4"
+                          Variant="Variant.Outlined"
+                          data-testid="cancel-reason-text" />
+        }
+
+        @if (_failure is { } failure)
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-4" data-testid="cancel-failure">@Ui.Error(failure)</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Dismiss" data-testid="cancel-dismiss">@Ui["cancellation.dialog.dismiss"]</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Error"
+                   Disabled="@(_reason == PolicyChangeReason.Other && string.IsNullOrWhiteSpace(_reasonText))"
+                   OnClick="ConfirmAsync"
+                   data-testid="cancel-confirm">@Ui["cancellation.dialog.confirm"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <summary>The policy whose cover the reader ends.</summary>
+    [Parameter]
+    [EditorRequired]
+    public Guid PolicyId { get; set; }
+
+    /// <summary>The instance of the dialog the reader closes.</summary>
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private PolicyChangeReason _reason = PolicyChangeReason.InsuredRequest;
+    private string? _reasonText;
+    private Error? _failure;
+
+    private void Dismiss() => MudDialog.Cancel();
+
+    /// <summary>The key of a reason in a test identity: the enum name in the shape of the document.</summary>
+    private static string KeyOf(PolicyChangeReason reason) => reason switch
+    {
+        PolicyChangeReason.InsuredRequest => "INSURED_REQUEST",
+        PolicyChangeReason.DataCorrection => "DATA_CORRECTION",
+        _ => reason.ToString().ToUpperInvariant(),
+    };
+
+    private async Task ConfirmAsync()
+    {
+        // The sentence the journal keeps is composed where the words of the journal live, from the reason the
+        // reader chose: a cancellation with no text of its own still reads as a sentence to the next reader.
+        Result<OpenedPolicy> cancelled = await Cancel.ExecuteAsync(
+            PolicyId,
+            _reason,
+            _reasonText,
+            RegistryJournalText.Cancellation(_reason, _reasonText),
+            RegistryJournalText.Operator);
+
+        if (cancelled.IsFailure)
+        {
+            _failure = cancelled.Error;
+            return;
+        }
+
+        MudDialog.Close(DialogResult.Ok(cancelled.Value));
+    }
+}

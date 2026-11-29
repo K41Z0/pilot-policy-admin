@@ -1,6 +1,7 @@
 using PilotPolicyAdmin.Application.Documents;
 using PilotPolicyAdmin.Domain.Common;
 using PilotPolicyAdmin.Domain.Lines;
+using PilotPolicyAdmin.Domain.Policies;
 using PilotPolicyAdmin.Domain.Registry;
 
 namespace PilotPolicyAdmin.Application.Tests.Registry;
@@ -118,5 +119,50 @@ public sealed class PolicyFileDocumentTests
         Error error = PolicyFileDocumentJson.Deserialize("not a policy").ShouldFail();
 
         Assert.AreEqual(DocumentErrors.InvalidJson, error.Code.Value);
+    }
+
+    [TestMethod]
+    public void AFileWhoseAnswerRecordsNoMoment_ReadsBackAsNoMoment()
+    {
+        // The file declares a moment for every answer, so a content whose answer carries none writes the
+        // default one. Read back as a moment, it dates the answer to year 1 and every age counted from it
+        // — the driver's, which the catalog prices in bands — falls outside its bands.
+        LineDefinition line = RegistryFixture.Line() with
+        {
+            Questions =
+            [
+                new QuestionDefinition
+                {
+                    Code = "Q_AUTO_MILEAGE_BAND",
+                    Label = "How far do you drive in a year?",
+                    Version = 1,
+                    AnswerType = AnswerType.Text,
+                    RequiredFrom = PolicyStatus.Quote,
+                },
+            ],
+        };
+        PolicyContent content = RegistryFixture.Content() with
+        {
+            Answers =
+            [
+                new UnderwritingAnswer
+                {
+                    QuestionCode = "Q_AUTO_MILEAGE_BAND",
+                    QuestionVersion = 1,
+                    Value = new TextValue("UP_TO_15000"),
+                    AnsweredAt = null,
+                },
+            ],
+        };
+
+        string json = PolicyFileDocumentJson.Serialize(
+            PolicyFileDocumentBuilder.Build(RegistryFixture.Aggregate(line, content, 600.00m), line));
+        PolicyAggregate restored = PolicyFileDocumentReader
+            .Read(PolicyFileDocumentJson.Deserialize(json).ShouldSucceed(), line)
+            .ShouldSucceed();
+
+        UnderwritingAnswer answer = restored.CurrentVersion.Content.Answers.Single();
+        Assert.IsNull(answer.AnsweredAt, "An answer the file records without a moment carries none after the round trip.");
+        Assert.AreEqual("UP_TO_15000", ((TextValue)answer.Value).Value);
     }
 }

@@ -1,0 +1,65 @@
+@inherits LocalizedComponent
+@inject EndorsementSession Session
+
+<MudPaper Elevation="1" Class="premium-panel" data-testid="premium-panel">
+    <MudText Typo="Typo.subtitle2" GutterBottom="true">@Ui["endorsement.premium.title"]</MudText>
+
+    @if (Session.Policy is { } policy)
+    {
+        <div class="premium-row">
+            <span>@Ui.Format("endorsement.premium.current", Session.Preview?.CurrentVersionNumber ?? policy.CurrentVersion.VersionNumber)</span>
+            <span data-testid="premium-current">@Ui.Money(policy.CurrentVersion.VersionPremium, Session.Currency)</span>
+        </div>
+    }
+
+    @if (Session.Preview is { } preview)
+    {
+        <div class="premium-row">
+            <span>@Ui.Format("endorsement.premium.next", preview.NextVersionNumber)</span>
+            <span data-testid="premium-next">@Ui.Money(preview.NextVersionPremium, Session.Currency)</span>
+        </div>
+        <div class="premium-row premium-change">
+            <span>@Ui["endorsement.premium.change"]</span>
+            <span data-testid="premium-change">@Signed(preview.PremiumChange)</span>
+        </div>
+        <div class="premium-row">
+            <span>@Ui["endorsement.premium.written"]</span>
+            <span data-testid="premium-written">@Ui.Money(preview.WrittenPremiumAfter, Session.Currency)</span>
+        </div>
+        <MudText Typo="Typo.caption" Class="mud-text-secondary" data-testid="premium-effective">
+            @Ui.Format("endorsement.premium.effective", Ui.Date(preview.EffectiveDate))
+        </MudText>
+    }
+    else if (Session.Failure is { } failure)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2" data-testid="premium-failure">@Ui.Error(failure)</MudAlert>
+    }
+    else
+    {
+        <MudText Typo="Typo.caption" Class="mud-text-secondary" data-testid="premium-empty">@Ui["endorsement.premium.empty"]</MudText>
+    }
+</MudPaper>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.Changed += OnSessionChanged;
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Session.Changed -= OnSessionChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    /// <summary>An amount of the change with the sign a reader reads it with.</summary>
+    private string Signed(decimal amount) =>
+        string.Concat(amount > 0m ? "+" : string.Empty, Ui.Money(amount, Session.Currency));
+}

@@ -66,6 +66,27 @@
   <data name="app.title" xml:space="preserve">
     <value>Пилотный Policy Admin</value>
   </data>
+  <data name="cancellation.action" xml:space="preserve">
+    <value>Расторгнуть полис</value>
+  </data>
+  <data name="cancellation.dialog.body" xml:space="preserve">
+    <value>Покрытие заканчивается в день расторжения, а если оно обрабатывается раньше начала срока — в первый день срока. Полис остаётся в реестре со своими версиями и журналом.</value>
+  </data>
+  <data name="cancellation.dialog.confirm" xml:space="preserve">
+    <value>Расторгнуть полис</value>
+  </data>
+  <data name="cancellation.dialog.dismiss" xml:space="preserve">
+    <value>Оставить полис</value>
+  </data>
+  <data name="cancellation.dialog.title" xml:space="preserve">
+    <value>Прекратить покрытие</value>
+  </data>
+  <data name="cancellation.reason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="cancellation.reasonText" xml:space="preserve">
+    <value>Причина словами</value>
+  </data>
   <data name="coverage.deductible" xml:space="preserve">
     <value>Франшиза</value>
   </data>
@@ -89,6 +110,120 @@
   </data>
   <data name="coverage.selected" xml:space="preserve">
     <value>Выбрано</value>
+  </data>
+  <data name="endorsement.apply" xml:space="preserve">
+    <value>Применить изменение</value>
+  </data>
+  <data name="endorsement.back" xml:space="preserve">
+    <value>Назад к полису</value>
+  </data>
+  <data name="endorsement.body" xml:space="preserve">
+    <value>Выберите полис из реестра, тип изменения и само изменение. Следующая версия пересчитывается по ходу правки; ничего не записывается до подтверждения.</value>
+  </data>
+  <data name="endorsement.change.empty" xml:space="preserve">
+    <value>Сначала выберите тип изменения.</value>
+  </data>
+  <data name="endorsement.changeType.hint" xml:space="preserve">
+    <value>Одно изменение полиса — один тип изменения.</value>
+  </data>
+  <data name="endorsement.confirm.changes" xml:space="preserve">
+    <value>Изменение, которое будет записано</value>
+  </data>
+  <data name="endorsement.confirm.empty" xml:space="preserve">
+    <value>Изменений пока нет: вернитесь к шагу изменения и отредактируйте полис.</value>
+  </data>
+  <data name="endorsement.coverage.hint" xml:space="preserve">
+    <value>Добавьте покрытие, которого нет в полисе, или уберите существующее.</value>
+  </data>
+  <data name="endorsement.deductible.hint" xml:space="preserve">
+    <value>Франшиза покрытия. Франшиза группы выбирается сразу для всех покрытий группы.</value>
+  </data>
+  <data name="endorsement.driver.add" xml:space="preserve">
+    <value>Добавить водителя</value>
+  </data>
+  <data name="endorsement.driver.hint" xml:space="preserve">
+    <value>Добавленный водитель — новое лицо в полисе: имя, адрес и права. Лицо с другой ролью остаётся: набор изменений убирает лицо, а не одну из его ролей.</value>
+  </data>
+  <data name="endorsement.limit.hint" xml:space="preserve">
+    <value>Набор лимитов покрытия, как его публикует каталог.</value>
+  </data>
+  <data name="endorsement.notIssued" xml:space="preserve">
+    <value>Изменяется только выпущенный полис. Этот отменён и остаётся в реестре как есть.</value>
+  </data>
+  <data name="endorsement.object.hint" xml:space="preserve">
+    <value>Данные объекта страхования, по которым считает линия.</value>
+  </data>
+  <data name="endorsement.picker.choose" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="endorsement.picker.empty" xml:space="preserve">
+    <value>В реестре нет выпущенных полисов для изменения.</value>
+  </data>
+  <data name="endorsement.policy.held" xml:space="preserve">
+    <value>Изменение относится к этому полису и создаёт его следующую версию.</value>
+  </data>
+  <data name="endorsement.progress" xml:space="preserve">
+    <value>Шаг {0} из {1}</value>
+  </data>
+  <data name="endorsement.premium.change" xml:space="preserve">
+    <value>Изменение премии</value>
+  </data>
+  <data name="endorsement.premium.current" xml:space="preserve">
+    <value>Версия {0} сейчас</value>
+  </data>
+  <data name="endorsement.premium.effective" xml:space="preserve">
+    <value>Действует с {0}</value>
+  </data>
+  <data name="endorsement.premium.empty" xml:space="preserve">
+    <value>Премия изменения появится, как только в полисе что-то изменится.</value>
+  </data>
+  <data name="endorsement.premium.next" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="endorsement.premium.title" xml:space="preserve">
+    <value>Премия изменения</value>
+  </data>
+  <data name="endorsement.premium.written" xml:space="preserve">
+    <value>Написанная премия после</value>
+  </data>
+  <data name="endorsement.reason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="endorsement.reasonText" xml:space="preserve">
+    <value>Причина словами</value>
+  </data>
+  <data name="endorsement.step.change" xml:space="preserve">
+    <value>Изменение</value>
+  </data>
+  <data name="endorsement.step.changeType" xml:space="preserve">
+    <value>Тип изменения</value>
+  </data>
+  <data name="endorsement.step.confirm" xml:space="preserve">
+    <value>Подтверждение</value>
+  </data>
+  <data name="endorsement.step.policy" xml:space="preserve">
+    <value>Полис</value>
+  </data>
+  <data name="endorsement.title" xml:space="preserve">
+    <value>Изменить полис</value>
+  </data>
+  <data name="endorsement.type.COVERAGE" xml:space="preserve">
+    <value>Покрытие</value>
+  </data>
+  <data name="endorsement.type.DEDUCTIBLE" xml:space="preserve">
+    <value>Франшиза</value>
+  </data>
+  <data name="endorsement.type.DRIVER" xml:space="preserve">
+    <value>Водитель</value>
+  </data>
+  <data name="endorsement.type.INSURED_OBJECT" xml:space="preserve">
+    <value>Объект страхования</value>
+  </data>
+  <data name="endorsement.type.LIMIT" xml:space="preserve">
+    <value>Лимит</value>
+  </data>
+  <data name="endorsement.version" xml:space="preserve">
+    <value>версия {0}</value>
   </data>
   <data name="error.answer.coverage_missing" xml:space="preserve">
     <value>Ответ требует покрытие, которое не выбрано.</value>
@@ -116,6 +251,12 @@
   </data>
   <data name="error.answer.value_invalid" xml:space="preserve">
     <value>Ответ непригоден для своего типа.</value>
+  </data>
+  <data name="error.cancellation.already_cancelled" xml:space="preserve">
+    <value>Полис уже отменён.</value>
+  </data>
+  <data name="error.cancellation.reason_invalid" xml:space="preserve">
+    <value>Причина отмены требует пояснения, которого нет.</value>
   </data>
   <data name="error.coverage.attribute_mismatch" xml:space="preserve">
     <value>Покрытие повторяет категорию или уровень, которых нет в каталоге.</value>
@@ -189,6 +330,27 @@
   <data name="error.draft.source_unresolved" xml:space="preserve">
     <value>Не хватает ответа, который нужен для расчёта премии.</value>
   </data>
+  <data name="error.driver.last_removed" xml:space="preserve">
+    <value>В авто-полисе остаётся хотя бы один водитель.</value>
+  </data>
+  <data name="error.endorsement.effective_date_invalid" xml:space="preserve">
+    <value>Изменение вступило бы в силу раньше версии, за которой идёт, или вне срока.</value>
+  </data>
+  <data name="error.endorsement.empty" xml:space="preserve">
+    <value>Изменение ничего не называет: изменение полиса меняет хотя бы одно.</value>
+  </data>
+  <data name="error.endorsement.field_forbidden" xml:space="preserve">
+    <value>Изменение называет страхователем другое лицо. Эта роль закреплена при выпуске.</value>
+  </data>
+  <data name="error.endorsement.item_invalid" xml:space="preserve">
+    <value>Изменение заявляет то, чего не видно по двум версиям, или то, что документ не разрешает для этого предмета.</value>
+  </data>
+  <data name="error.endorsement.reason_invalid" xml:space="preserve">
+    <value>Для причины «другая» нужен текст, который её объясняет.</value>
+  </data>
+  <data name="error.endorsement.version_invalid" xml:space="preserve">
+    <value>Полученная версия нарушает правило выпущенного полиса.</value>
+  </data>
   <data name="error.fallback" xml:space="preserve">
     <value>Приложение отказало в запросе ({0}).</value>
   </data>
@@ -209,6 +371,9 @@
   </data>
   <data name="error.object.duplicate_vin" xml:space="preserve">
     <value>У двух объектов полиса один и тот же VIN.</value>
+  </data>
+  <data name="error.object.last_removed" xml:space="preserve">
+    <value>Полис страхует хотя бы один объект.</value>
   </data>
   <data name="error.object.missing" xml:space="preserve">
     <value>В полисе нет объекта страхования.</value>
@@ -288,8 +453,14 @@
   <data name="error.policy.not_editable" xml:space="preserve">
     <value>Полис уже не расчёт: изменить его нельзя.</value>
   </data>
+  <data name="error.policy.not_in_force" xml:space="preserve">
+    <value>День вне дней, которые покрывает полис.</value>
+  </data>
   <data name="error.policy.not_found" xml:space="preserve">
     <value>Сущности нет в полисе.</value>
+  </data>
+  <data name="error.policy.not_issued" xml:space="preserve">
+    <value>Изменяется только выпущенный полис.</value>
   </data>
   <data name="error.policy.policy_number_invalid" xml:space="preserve">
     <value>Номер полиса не соответствует форме для этой линии и года.</value>
@@ -336,8 +507,20 @@
   <data name="error.rating.limit_unknown" xml:space="preserve">
     <value>Набор лимитов не предлагается покрытием.</value>
   </data>
+  <data name="error.registry.catalog_unknown" xml:space="preserve">
+    <value>Линия или версия каталога полиса не зарегистрированы в этом приложении.</value>
+  </data>
   <data name="error.storage.unavailable" xml:space="preserve">
     <value>Браузер отказался сохранять черновик: хранилище заблокировано, переполнено или недоступно.</value>
+  </data>
+  <data name="error.transaction.date_invalid" xml:space="preserve">
+    <value>Изменение датировано раньше записи, за которой оно следует.</value>
+  </data>
+  <data name="error.version.content_incomplete" xml:space="preserve">
+    <value>В версии нет лица, объекта, покрытия или автора изменения.</value>
+  </data>
+  <data name="error.version.effective_date_invalid" xml:space="preserve">
+    <value>Версия вступила бы в силу вне срока полиса.</value>
   </data>
   <data name="error.underwriting.declined" xml:space="preserve">
     <value>Ответ отклоняет риск: связать полис нельзя.</value>
@@ -609,6 +792,9 @@
   <data name="policyDetails.effective" xml:space="preserve">
     <value>Покрытие с</value>
   </data>
+  <data name="policyDetails.endorse" xml:space="preserve">
+    <value>Изменить полис</value>
+  </data>
   <data name="policyDetails.expiration" xml:space="preserve">
     <value>Покрытие по</value>
   </data>
@@ -710,6 +896,18 @@
   </data>
   <data name="reading.TERM_ENDED" xml:space="preserve">
     <value>Срок истёк</value>
+  </data>
+  <data name="reason.DATA_CORRECTION" xml:space="preserve">
+    <value>Исправление записи</value>
+  </data>
+  <data name="reason.INSURED_REQUEST" xml:space="preserve">
+    <value>По заявлению страхователя</value>
+  </data>
+  <data name="reason.OTHER" xml:space="preserve">
+    <value>Другая причина</value>
+  </data>
+  <data name="reason.UNDERWRITER" xml:space="preserve">
+    <value>По решению андеррайтера</value>
   </data>
   <data name="registry.body" xml:space="preserve">
     <value>Выпущенные полисы всех линий. Откройте полис, чтобы увидеть его данные и журнал транзакций.</value>

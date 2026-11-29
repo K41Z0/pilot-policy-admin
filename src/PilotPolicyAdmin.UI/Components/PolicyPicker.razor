@@ -1,0 +1,41 @@
+@inherits LocalizedComponent
+@inject ReadOverview Overview
+@inject NavigationManager Navigation
+
+@if (_failure is { } failure)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4" data-testid="picker-failure">@Ui.Error(failure)</MudAlert>
+}
+else if (_overview is null)
+{
+    <MudProgressCircular Color="Color.Primary" Indeterminate="true" data-testid="picker-loading" />
+}
+else if (_overview.Page.Rows.Count == 0)
+{
+    <MudAlert Severity="Severity.Info" data-testid="picker-empty">@Ui["endorsement.picker.empty"]</MudAlert>
+}
+else
+{
+    <RegistryTable Page="_overview.Page" OnOpen="Choose" />
+}
+
+@code {
+    private RegistryOverview? _overview;
+    private Error? _failure;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Only an issued policy is amended, so the picker asks the registry for the ones that can be: a
+        // cancelled policy is in the list of the registry and not in this one.
+        Result<RegistryOverview> overview = await Overview.ExecuteAsync(new PolicyRegistryQuery
+        {
+            Status = PolicyStatus.Issued,
+        });
+
+        _overview = overview.IsSuccess ? overview.Value : null;
+        _failure = overview.Error;
+    }
+
+    private void Choose(Guid policyId) =>
+        Navigation.NavigateTo($"{Navigation.BaseUri}registry/{policyId:D}/endorse");
+}
