@@ -57,30 +57,88 @@
 
 @foreach (Guid travellerId in _travellerIds)
 {
-    <MudStack Row="true" AlignItems="AlignItems.Center" Class="traveller-row">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Class="traveller-row" data-testid="traveller-row">
         <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" />
         <MudText Typo="Typo.body2">@TravellerName(travellerId)</MudText>
         <MudSpacer />
+        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                       Size="Size.Small"
+                       OnClick="@(() => EditTraveller(travellerId))"
+                       aria-label="@Ui["action.edit"]"
+                       data-testid="traveller-edit" />
         <MudIconButton Icon="@Icons.Material.Filled.Delete"
                        Size="Size.Small"
                        OnClick="@(() => RemoveTraveller(travellerId))"
-                       aria-label="@Ui["action.remove"]" />
+                       aria-label="@Ui["action.remove"]"
+                       data-testid="traveller-remove" />
     </MudStack>
 }
 
+@if (UnlinkedTravellers().Count > 0)
+{
+    <MudText Typo="Typo.caption" Class="mt-2">@Ui["field.travellersUnlinked"]</MudText>
+
+    @foreach (Party traveller in UnlinkedTravellers())
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Class="traveller-row" data-testid="traveller-row-unlinked">
+            <MudIcon Icon="@Icons.Material.Filled.PersonOff" Size="Size.Small" />
+            <MudText Typo="Typo.body2">@(traveller.FullName ?? Ui["value.notSet"])</MudText>
+            <MudSpacer />
+            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                           Size="Size.Small"
+                           OnClick="@(() => EditTraveller(traveller.PartyId))"
+                           aria-label="@Ui["action.edit"]"
+                           data-testid="traveller-edit" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                           Size="Size.Small"
+                           OnClick="@(() => RemoveTraveller(traveller.PartyId))"
+                           aria-label="@Ui["action.remove"]"
+                           data-testid="traveller-remove" />
+        </MudStack>
+    }
+}
+
 <MudGrid Spacing="3" Class="mt-1">
-    <MudItem xs="12" md="5">
+    <MudItem xs="12" md="4">
         <MudTextField Label="@Ui["field.travellerName"]" @bind-Value="_travellerName" data-testid="traveller-name" />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudTextField Label="@Ui["field.identifier"]" @bind-Value="_travellerIdentifier" data-testid="traveller-identifier" />
     </MudItem>
     <MudItem xs="12" md="4">
         <DateField Label="@Ui["field.travellerBirth"]" Value="_travellerBirth" ValueChanged="OnTravellerBirth" TestId="traveller-birth" />
     </MudItem>
-    <MudItem xs="12" md="3">
-        <MudButton Variant="Variant.Outlined"
-                   Color="Color.Primary"
-                   OnClick="AddTraveller"
-                   Disabled="@(string.IsNullOrWhiteSpace(_travellerName))"
-                   data-testid="traveller-add">@Ui["action.addTraveller"]</MudButton>
+    <MudItem xs="6" md="3">
+        <MudSelect T="string" Label="@Ui["field.country"]" Value="_travellerCountry" ValueChanged="OnTravellerCountry" Dense="true" data-testid="traveller-country">
+            @foreach (string countryCode in Countries.Codes)
+            {
+                <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="6" md="3">
+        <MudTextField Label="@Ui["field.city"]" @bind-Value="_travellerCity" data-testid="traveller-city" />
+    </MudItem>
+    <MudItem xs="6" md="4">
+        <MudTextField Label="@Ui["field.street"]" @bind-Value="_travellerStreet" data-testid="traveller-street" />
+    </MudItem>
+    <MudItem xs="6" md="2">
+        <MudTextField Label="@Ui["field.postalCode"]" @bind-Value="_travellerPostalCode" data-testid="traveller-postal-code" />
+    </MudItem>
+    <MudItem xs="12" md="12">
+        <MudStack Row="true" Spacing="2">
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       OnClick="SaveTraveller"
+                       Disabled="@(string.IsNullOrWhiteSpace(_travellerName))"
+                       data-testid="traveller-add">@Ui[_editingTravellerId is null ? "action.addTraveller" : "action.save"]</MudButton>
+            @if (_editingTravellerId is not null)
+            {
+                <MudButton Variant="Variant.Text"
+                           OnClick="CancelTravellerEdit"
+                           data-testid="traveller-cancel">@Ui["action.cancel"]</MudButton>
+            }
+        </MudStack>
     </MudItem>
 </MudGrid>
 
@@ -95,8 +153,14 @@
     private SportLevel? _activities;
     private bool _hasCruise;
     private List<Guid> _travellerIds = [];
+    private Guid? _editingTravellerId;
     private string? _travellerName;
+    private string? _travellerIdentifier;
     private DateOnly? _travellerBirth;
+    private string _travellerCountry = "LV";
+    private string? _travellerCity;
+    private string? _travellerStreet;
+    private string? _travellerPostalCode;
 
     protected override void OnInitialized()
     {
@@ -169,34 +233,105 @@
 
     private void OnTravellerBirth(DateOnly? value) => _travellerBirth = value;
 
-    private void AddTraveller()
+    private void OnTravellerCountry(string value) => _travellerCountry = value;
+
+    /// <summary>
+    /// Writes the traveller of the form into the draft: a new party with the identity the policy needs for it,
+    /// or the party the reader is editing, with the same identity (docs/policy-rules.md §3, parties).
+    /// </summary>
+    private void SaveTraveller()
     {
         if (string.IsNullOrWhiteSpace(_travellerName))
         {
             return;
         }
 
+        bool isNew = _editingTravellerId is null;
         Party traveller = new()
         {
-            PartyId = Guid.NewGuid(),
+            PartyId = _editingTravellerId ?? Guid.NewGuid(),
             Type = PartyType.Individual,
             Roles = PartyRoles.AdditionalInsured,
             FullName = _travellerName.Trim(),
+            Identifier = Blank(_travellerIdentifier),
             DateOfBirth = _travellerBirth,
+            Address = new Address(_travellerCountry, _travellerCity ?? string.Empty, _travellerStreet ?? string.Empty, _travellerPostalCode ?? string.Empty),
         };
 
         Session.SaveParty(traveller);
-        _travellerIds.Add(traveller.PartyId);
-        _travellerName = null;
-        _travellerBirth = null;
+
+        if (isNew)
+        {
+            _travellerIds.Add(traveller.PartyId);
+        }
+
+        ResetTraveller();
         Save();
     }
 
+    /// <summary>
+    /// Takes the traveller off the trip, and takes the party out of the draft with it: a party left behind is
+    /// one no step shows and the rules still check. A party that holds another role — the named insured, who is
+    /// a traveller of the trip — stays.
+    /// </summary>
     private void RemoveTraveller(Guid travellerId)
     {
         _travellerIds.Remove(travellerId);
+
+        if (_editingTravellerId == travellerId)
+        {
+            ResetTraveller();
+        }
+
         Save();
+
+        if (Session.Draft?.FindParty(travellerId) is { Roles: PartyRoles.AdditionalInsured })
+        {
+            Session.RemoveParty(travellerId);
+        }
     }
+
+    private void EditTraveller(Guid travellerId)
+    {
+        if (Session.Draft?.FindParty(travellerId) is not { } party)
+        {
+            return;
+        }
+
+        _editingTravellerId = travellerId;
+        _travellerName = party.FullName;
+        _travellerIdentifier = party.Identifier;
+        _travellerBirth = party.DateOfBirth;
+        _travellerCountry = party.Address?.Country ?? _travellerCountry;
+        _travellerCity = party.Address?.City;
+        _travellerStreet = party.Address?.Street;
+        _travellerPostalCode = party.Address?.PostalCode;
+    }
+
+    private void CancelTravellerEdit() => ResetTraveller();
+
+    private void ResetTraveller()
+    {
+        _editingTravellerId = null;
+        _travellerName = null;
+        _travellerIdentifier = null;
+        _travellerBirth = null;
+        _travellerCity = null;
+        _travellerStreet = null;
+        _travellerPostalCode = null;
+    }
+
+    /// <summary>
+    /// The additional insureds of the draft that the trip does not name: a party a reader cannot see is a party
+    /// a reader cannot correct, so the form lists them and offers the same edit and remove as the trip's own.
+    /// </summary>
+    private List<Party> UnlinkedTravellers() =>
+        Session.Draft is { } draft
+            ? [.. draft.Parties.Where(party =>
+                party.Roles.HasFlag(PartyRoles.AdditionalInsured) && !_travellerIds.Contains(party.PartyId))]
+            : [];
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private string TravellerName(Guid travellerId)
     {

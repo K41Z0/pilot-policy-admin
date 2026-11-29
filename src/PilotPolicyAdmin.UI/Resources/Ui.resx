@@ -24,8 +24,14 @@
   <data name="action.bind" xml:space="preserve">
     <value>Bind the policy</value>
   </data>
+  <data name="action.cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
   <data name="action.download" xml:space="preserve">
     <value>Download JSON</value>
+  </data>
+  <data name="action.edit" xml:space="preserve">
+    <value>Edit</value>
   </data>
   <data name="action.issue" xml:space="preserve">
     <value>Issue the policy</value>
@@ -41,6 +47,9 @@
   </data>
   <data name="action.remove" xml:space="preserve">
     <value>Remove</value>
+  </data>
+  <data name="action.save" xml:space="preserve">
+    <value>Save</value>
   </data>
   <data name="action.viewJson" xml:space="preserve">
     <value>View policy JSON</value>
@@ -686,6 +695,9 @@
   </data>
   <data name="field.travellers" xml:space="preserve">
     <value>Travellers</value>
+  </data>
+  <data name="field.travellersUnlinked" xml:space="preserve">
+    <value>On the policy, not on this trip</value>
   </data>
   <data name="field.trip" xml:space="preserve">
     <value>Trip</value>

@@ -33,6 +33,7 @@ public sealed class WizardSession
     private readonly IClock _clock;
     private readonly StartPolicyDraft _start;
     private readonly SaveParty _saveParty;
+    private readonly RemoveParty _removeParty;
     private readonly SaveInsuredObject _saveObject;
     private readonly SetPolicyForm _setForm;
     private readonly SelectCoverage _selectCoverage;
@@ -52,6 +53,7 @@ public sealed class WizardSession
         IClock clock,
         StartPolicyDraft start,
         SaveParty saveParty,
+        RemoveParty removeParty,
         SaveInsuredObject saveObject,
         SetPolicyForm setForm,
         SelectCoverage selectCoverage,
@@ -69,6 +71,7 @@ public sealed class WizardSession
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(saveParty);
+        ArgumentNullException.ThrowIfNull(removeParty);
         ArgumentNullException.ThrowIfNull(saveObject);
         ArgumentNullException.ThrowIfNull(setForm);
         ArgumentNullException.ThrowIfNull(selectCoverage);
@@ -86,6 +89,7 @@ public sealed class WizardSession
         _clock = clock;
         _start = start;
         _saveParty = saveParty;
+        _removeParty = removeParty;
         _saveObject = saveObject;
         _setForm = setForm;
         _selectCoverage = selectCoverage;
@@ -228,6 +232,15 @@ public sealed class WizardSession
     /// <summary>Saves the party of the draft.</summary>
     /// <param name="party">The party and the roles it holds.</param>
     public Result SaveParty(Party party) => Apply(() => _saveParty.Execute(Draft!, party));
+
+    /// <summary>Takes the party out of the draft.</summary>
+    /// <param name="partyId">The identity of the party.</param>
+    /// <remarks>
+    /// A party the wizard created is a record of the draft, not an entry of the object that names it: removing
+    /// the traveller from the trip while the party stays behind leaves a party no step shows and the rules still
+    /// check, so the two changes belong together (docs/policy-rules.md §3, parties).
+    /// </remarks>
+    public Result RemoveParty(Guid partyId) => Apply(() => _removeParty.Execute(Draft!, partyId));
 
     /// <summary>Saves the insured object of the draft.</summary>
     /// <param name="insuredObject">The object with the details of its kind.</param>

@@ -72,6 +72,12 @@ it is about.
 | `party.driver_incomplete` | Block | Bound | a driver carries a date of birth and a licence since-date |
 | `party.loss_payee_missing` | Block | Quote | a leased or financed object has a mortgagee or loss payee on the policy |
 
+**Who owns a traveller's identity.** A traveller of a trip is a party of the policy, and the party record
+owns its identity: the step that adds a traveller collects the name, the personal code, the date of birth
+and the address that `party.identity_missing` asks of every party, and it writes the same party when the
+reader corrects one. A traveller taken off the trip is removed from the draft with it: a party no step shows
+is a party the rules still check and the reader cannot correct, so the two changes are one.
+
 ### Insured objects
 
 | Code | Level | From | Rule |
