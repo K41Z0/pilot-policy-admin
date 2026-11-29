@@ -13,6 +13,9 @@ public enum PolicyRegistryOrder
 
     /// <summary>By the last transaction, newest first: what was touched most recently.</summary>
     LastTransaction = 2,
+
+    /// <summary>By the moment of issue, newest first: the policies the registry took in last.</summary>
+    IssuedAt = 3,
 }
 
 /// <summary>

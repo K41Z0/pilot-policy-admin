@@ -223,6 +223,44 @@ h1:focus {
     min-width: 18rem;
 }
 
+/* The overview: the totals of the book, the breakdowns and the policies it took in last. */
+.overview-intro {
+    max-width: 60rem;
+}
+
+.overview-as-of {
+    display: block;
+    margin-block: 0.5rem;
+}
+
+.overview-kpi {
+    padding: 1rem 1.25rem;
+    height: 100%;
+}
+
+.overview-kpi-label {
+    display: block;
+    margin-block-end: 0.25rem;
+}
+
+.overview-breakdowns {
+    margin-block: 1rem 1.5rem;
+}
+
+.overview-heading {
+    margin-block: 1rem 0.5rem;
+}
+
+.overview-table .number,
+.overview-table .money {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.overview-open-registry {
+    margin-block-start: 1rem;
+}
+
 #blazor-error-ui {
     color-scheme: light only;
     background: lightyellow;

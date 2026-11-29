@@ -13,6 +13,11 @@
         <MudSpacer />
         <MudButton Variant="Variant.Text"
                    Color="Color.Inherit"
+                   StartIcon="@Icons.Material.Filled.Dashboard"
+                   OnClick="GoOverview"
+                   data-testid="nav-overview">@Ui["app.overview"]</MudButton>
+        <MudButton Variant="Variant.Text"
+                   Color="Color.Inherit"
                    StartIcon="@Icons.Material.Filled.ListAlt"
                    OnClick="GoRegistry"
                    data-testid="nav-registry">@Ui["app.registry"]</MudButton>
@@ -30,6 +35,8 @@
     private readonly MudTheme _theme = new();
 
     private void GoHome() => Navigation.NavigateTo(Navigation.BaseUri);
+
+    private void GoOverview() => Navigation.NavigateTo($"{Navigation.BaseUri}overview");
 
     private void GoRegistry() => Navigation.NavigateTo($"{Navigation.BaseUri}registry");
 

@@ -51,6 +51,9 @@
   <data name="app.language" xml:space="preserve">
     <value>Language</value>
   </data>
+  <data name="app.overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
   <data name="app.registry" xml:space="preserve">
     <value>Registry</value>
   </data>
@@ -665,6 +668,60 @@
   </data>
   <data name="premium.total" xml:space="preserve">
     <value>Total</value>
+  </data>
+  <data name="overview.asOf" xml:space="preserve">
+    <value>Readings as of {0}</value>
+  </data>
+  <data name="overview.body" xml:space="preserve">
+    <value>The book at a glance: how many policies the registry holds, the premium they carry, and how it sits across the lines and the statuses.</value>
+  </data>
+  <data name="overview.byLine" xml:space="preserve">
+    <value>By line of business</value>
+  </data>
+  <data name="overview.byStatus" xml:space="preserve">
+    <value>By status</value>
+  </data>
+  <data name="overview.empty" xml:space="preserve">
+    <value>The registry holds no policy yet. A policy issued in the wizard appears here.</value>
+  </data>
+  <data name="overview.latest" xml:space="preserve">
+    <value>Latest issued</value>
+  </data>
+  <data name="overview.latest.body" xml:space="preserve">
+    <value>The last {0} policies the registry took in.</value>
+  </data>
+  <data name="overview.lines.column.line" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="overview.lines.column.policies" xml:space="preserve">
+    <value>Policies</value>
+  </data>
+  <data name="overview.lines.column.premium" xml:space="preserve">
+    <value>Premium in force</value>
+  </data>
+  <data name="overview.openRegistry" xml:space="preserve">
+    <value>Open the registry</value>
+  </data>
+  <data name="overview.policies" xml:space="preserve">
+    <value>Policies in the registry</value>
+  </data>
+  <data name="overview.premium" xml:space="preserve">
+    <value>Premium in force</value>
+  </data>
+  <data name="overview.refunded" xml:space="preserve">
+    <value>Refunded {0}</value>
+  </data>
+  <data name="overview.statuses.column.policies" xml:space="preserve">
+    <value>Policies</value>
+  </data>
+  <data name="overview.statuses.column.status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="overview.title" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="overview.written" xml:space="preserve">
+    <value>Written {0}</value>
   </data>
   <data name="question.countries" xml:space="preserve">
     <value>Countries</value>

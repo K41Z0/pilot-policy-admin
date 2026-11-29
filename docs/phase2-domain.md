@@ -240,6 +240,7 @@ A row is what the list shows; the policy is what opening it shows.
 | Row field | Source |
 |---|---|
 | `policyNumber`, `insuredName`, `lobCode`, `status` | the policy and its current version |
+| `issuedAt` | the policy: the moment it entered the registry |
 | `effectiveDate`, `expirationDate`, `cancellationEffectiveDate` | the policy |
 | `currentVersionNumber` | the policy |
 | `versionPremium` | the current version's premium for its period |
@@ -250,11 +251,14 @@ A row is what the list shows; the policy is what opening it shows.
 
 **Filters and sorting.** Status, line of business, free text over the policy number and the insured
 name, and an effective/expiration range; the default order is the policy number, and paging is stable.
+The rows can also be read by the first day of cover, by the last transaction and by the moment of
+issue — the last one newest first, which is the book as it grew.
 
-**Aggregates.** The registry answers: policies by status; the premium in force (the sum of
-`inForcePremium`); written premium and refunded premium over a transaction-date range; the number of
-cancellations in that range. Every aggregate is computed from the policies, never stored as a mutable
-total.
+**Aggregates.** The registry answers: policies by status; policies by line of business, with the
+premium in force of each line; the premium in force (the sum of `inForcePremium`); written premium and
+refunded premium over a transaction-date range; the number of cancellations in that range. Every
+aggregate is computed from the policies, never stored as a mutable total. The amounts are read in the
+currency of the registry — the currency of its lines, of which the catalog publishes one.
 
 **The registry is not a to-do list.** A `CANCELLED` policy remains, with its term, its versions and its
 journal; it is read-only. No operation removes a policy, a version, an endorsement or a transaction.

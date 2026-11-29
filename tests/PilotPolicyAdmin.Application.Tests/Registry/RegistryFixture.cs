@@ -233,6 +233,7 @@ internal sealed class InMemoryPolicyRepository : IPolicyRepository, ITransaction
                 Status = policy.Policy.Status,
                 Reading = policy.Read(asOf),
                 EffectiveDate = policy.Policy.Term.EffectiveDate,
+                IssuedAt = policy.Policy.IssuedAt,
                 ExpirationDate = policy.Policy.Term.ExpirationDate,
                 CancellationEffectiveDate = policy.Policy.Cancellation?.EffectiveDate,
                 CurrentVersionNumber = policy.Policy.CurrentVersionNumber,
@@ -266,10 +267,22 @@ internal sealed class InMemoryPolicyRepository : IPolicyRepository, ITransaction
 
         List<PolicyTransaction> entries = [.. _policies.Values.SelectMany(policy => policy.Transactions)];
 
+        PolicyRegistryLine[] lines = [.. _policies.Values
+            .GroupBy(policy => policy.Policy.LobCode, StringComparer.Ordinal)
+            .OrderBy(group => group.Key, StringComparer.Ordinal)
+            .Select(group => new PolicyRegistryLine
+            {
+                LobCode = group.Key,
+                Policies = group.Count(),
+                InForcePremium = group.Sum(policy => policy.InForcePremium(asOf)),
+            })];
+
         return ValueTask.FromResult(Result.Success(new PolicyRegistrySummary
         {
             Policies = _policies.Count,
             StatusCounts = counts,
+            Lines = lines,
+            CurrencyCode = _policies.Count > 0 ? _policies.Values.First().Policy.CurrencyCode : "EUR",
             InForcePremium = _policies.Values.Sum(policy => policy.InForcePremium(asOf)),
             WrittenPremium = entries.Sum(entry => entry.PremiumChange),
             RefundedPremium = -entries

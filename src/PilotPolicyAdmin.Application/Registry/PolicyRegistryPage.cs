@@ -39,6 +39,9 @@ public sealed record PolicyRegistryRow
     /// <summary>The first day of cover.</summary>
     public required DateOnly EffectiveDate { get; init; }
 
+    /// <summary>The moment the policy was issued: when it entered the registry.</summary>
+    public required DateTimeOffset IssuedAt { get; init; }
+
     /// <summary>The day after the last day of cover.</summary>
     public required DateOnly ExpirationDate { get; init; }
 
