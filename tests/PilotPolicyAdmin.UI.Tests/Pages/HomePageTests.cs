@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using PilotPolicyAdmin.Application.Abstractions;
 using PilotPolicyAdmin.UI.Pages;
 using PilotPolicyAdmin.UI.Services;
@@ -24,11 +25,13 @@ public sealed class HomePageTests : UiTestContext
     public void Home_OffersAQuoteOfEveryLineOfTheCatalog()
     {
         IRenderedComponent<TestHost> cut = RenderInHost<Home>();
+        NavigationManager navigation = Resolve<NavigationManager>();
 
         foreach (string code in Resolve<ILineCatalog>().Lines.Select(line => line.Code))
         {
             Assert.IsNotEmpty(cut.FindAll($"[data-testid=line-{code}]"), $"{code} has a card.");
-            Assert.AreEqual($"/wizard/{code}", cut.Find($"[data-testid=start-{code}]").GetAttribute("href"));
+            cut.Find($"[data-testid=start-{code}]").Click();
+            Assert.IsTrue(navigation.Uri.EndsWith($"/wizard/{code}", StringComparison.Ordinal), navigation.Uri);
         }
     }
 }

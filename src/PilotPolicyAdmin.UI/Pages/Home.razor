@@ -1,5 +1,6 @@
 @page "/"
 @inject ILineCatalog Catalog
+@inject NavigationManager Navigation
 @inherits LocalizedComponent
 
 <PageTitle>@Ui["app.title"]</PageTitle>
@@ -21,10 +22,14 @@
                 <MudCardActions>
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Primary"
-                               Href="@($"/wizard/{line.Code}")"
+                               OnClick="@(() => Start(line.Code))"
                                data-testid="@($"start-{line.Code}")">@Ui["home.start"]</MudButton>
                 </MudCardActions>
             </MudCard>
         </MudItem>
     }
 </MudGrid>
+
+@code {
+    private void Start(string code) => Navigation.NavigateTo($"{Navigation.BaseUri}wizard/{code}");
+}

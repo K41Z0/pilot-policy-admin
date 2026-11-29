@@ -125,7 +125,7 @@
 
     private void Issue() => Session.Issue();
 
-    private void ViewJson() => Navigation.NavigateTo("/policy");
+    private void ViewJson() => Navigation.NavigateTo($"{Navigation.BaseUri}policy");
 
     private string InsuredName(Policy draft) =>
         draft.Parties.FirstOrDefault(party => party.Roles.HasFlag(PartyRoles.NamedInsured))?.FullName
