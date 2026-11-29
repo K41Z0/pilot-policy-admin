@@ -1,0 +1,144 @@
+@page "/registry"
+@inherits LocalizedComponent
+@inject ReadOverview Overview
+@inject ILineCatalog Catalog
+@inject NavigationManager Navigation
+
+<PageTitle>@Ui["registry.title"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="registry-title">@Ui["registry.title"]</MudText>
+<MudText Typo="Typo.body2" Class="mud-text-secondary registry-intro" data-testid="registry-body">@Ui["registry.body"]</MudText>
+
+<MudPaper Elevation="1" Class="registry-filters" data-testid="registry-filters">
+    <div class="filter-group">
+        <MudText Typo="Typo.caption" Class="filter-label">@Ui["registry.filter.line"]</MudText>
+        <MudButton Variant="@(LineActive(null) ? Variant.Filled : Variant.Outlined)"
+                   Color="@(LineActive(null) ? Color.Primary : Color.Default)"
+                   Size="Size.Small"
+                   OnClick="@(() => FilterLine(null))"
+                   data-testid="filter-line-all">@Ui["registry.filter.all"]</MudButton>
+        @foreach (LineDefinition line in Catalog.Lines)
+        {
+            <MudButton Variant="@(LineActive(line.Code) ? Variant.Filled : Variant.Outlined)"
+                       Color="@(LineActive(line.Code) ? Color.Primary : Color.Default)"
+                       Size="Size.Small"
+                       OnClick="@(() => FilterLine(line.Code))"
+                       data-testid="@($"filter-line-{line.Code}")">@Ui.Line(line.Code)</MudButton>
+        }
+    </div>
+
+    <div class="filter-group">
+        <MudText Typo="Typo.caption" Class="filter-label">@Ui["registry.filter.status"]</MudText>
+        <MudButton Variant="@(StatusActive(null) ? Variant.Filled : Variant.Outlined)"
+                   Color="@(StatusActive(null) ? Color.Primary : Color.Default)"
+                   Size="Size.Small"
+                   OnClick="@(() => FilterStatus(null))"
+                   data-testid="filter-status-all">@Ui["registry.filter.all"]</MudButton>
+        <MudButton Variant="@(StatusActive(PolicyStatus.Issued) ? Variant.Filled : Variant.Outlined)"
+                   Color="@(StatusActive(PolicyStatus.Issued) ? Color.Primary : Color.Default)"
+                   Size="Size.Small"
+                   OnClick="@(() => FilterStatus(PolicyStatus.Issued))"
+                   data-testid="filter-status-issued">@Ui.Status(PolicyStatus.Issued)</MudButton>
+        <MudButton Variant="@(StatusActive(PolicyStatus.Cancelled) ? Variant.Filled : Variant.Outlined)"
+                   Color="@(StatusActive(PolicyStatus.Cancelled) ? Color.Primary : Color.Default)"
+                   Size="Size.Small"
+                   OnClick="@(() => FilterStatus(PolicyStatus.Cancelled))"
+                   data-testid="filter-status-cancelled">@Ui.Status(PolicyStatus.Cancelled)</MudButton>
+    </div>
+
+    <MudTextField T="string"
+                  Value="_search"
+                  ValueChanged="OnSearchChanged"
+                  Immediate="true"
+                  Label="@Ui["registry.search"]"
+                  Placeholder="@Ui["registry.searchHint"]"
+                  Variant="Variant.Outlined"
+                  Margin="Margin.Dense"
+                  Clearable="true"
+                  Adornment="Adornment.Start"
+                  AdornmentIcon="@Icons.Material.Filled.Search"
+                  Class="registry-search"
+                  data-testid="registry-search" />
+</MudPaper>
+
+@if (_failure is { } failure)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4" data-testid="registry-failure">@Ui.Error(failure)</MudAlert>
+}
+else if (_overview is null)
+{
+    <MudProgressCircular Color="Color.Primary" Indeterminate="true" data-testid="registry-loading" />
+}
+else if (_overview.Page.Rows.Count == 0)
+{
+    <MudAlert Severity="Severity.Info" data-testid="registry-empty">@Ui["registry.empty"]</MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.caption" Class="mud-text-secondary registry-total" data-testid="registry-total">
+        @Ui.Format("registry.total", _overview.Page.Total)
+    </MudText>
+
+    <RegistryTable Page="_overview.Page" OnOpen="Open" />
+}
+
+@code {
+    private string? _lobCode;
+    private PolicyStatus? _status;
+    private string _search = string.Empty;
+    private RegistryOverview? _overview;
+    private Error? _failure;
+
+    // The number of the last read: a search that answers after a later one has started must not replace
+    // the rows of the later query.
+    private int _reads;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private Task FilterLine(string? lobCode)
+    {
+        _lobCode = lobCode;
+        return LoadAsync();
+    }
+
+    private Task FilterStatus(PolicyStatus? status)
+    {
+        _status = status;
+        return LoadAsync();
+    }
+
+    private Task OnSearchChanged(string? search)
+    {
+        _search = search ?? string.Empty;
+        return LoadAsync();
+    }
+
+    private void Open(Guid policyId) =>
+        Navigation.NavigateTo($"{Navigation.BaseUri}registry/{policyId:D}");
+
+    private async Task LoadAsync()
+    {
+        int read = ++_reads;
+
+        PolicyRegistryQuery query = new()
+        {
+            LobCode = _lobCode,
+            Status = _status,
+            Text = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim(),
+        };
+
+        Result<RegistryOverview> overview = await Overview.ExecuteAsync(query);
+
+        if (read != _reads)
+        {
+            return;
+        }
+
+        _overview = overview.IsSuccess ? overview.Value : null;
+        _failure = overview.Error;
+    }
+
+    private bool LineActive(string? lobCode) => string.Equals(_lobCode, lobCode, StringComparison.Ordinal);
+
+    private bool StatusActive(PolicyStatus? status) => _status == status;
+}

@@ -1,0 +1,138 @@
+@page "/registry/{PolicyId:guid}"
+@inherits LocalizedComponent
+@inject OpenPolicy Open
+@inject NavigationManager Navigation
+
+<PageTitle>@Ui["policyDetails.title"]</PageTitle>
+
+<div class="details-actions">
+    <MudButton Variant="Variant.Text"
+               Color="Color.Default"
+               StartIcon="@Icons.Material.Filled.ArrowBack"
+               OnClick="BackToRegistry"
+               data-testid="details-back">@Ui["registry.title"]</MudButton>
+</div>
+
+@if (_failure is { } failure)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4" data-testid="details-failure">@Ui.Error(failure)</MudAlert>
+}
+else if (_policy is null)
+{
+    <MudProgressCircular Color="Color.Primary" Indeterminate="true" data-testid="details-loading" />
+}
+else
+{
+    <MudText Typo="Typo.h4" GutterBottom="true" data-testid="details-number">@_policy.Aggregate.Policy.PolicyNumber</MudText>
+    <MudText Typo="Typo.body2" Class="mud-text-secondary" data-testid="details-subtitle">
+        @Ui.Line(_policy.Aggregate.Policy.LobCode) · @Ui.Status(_policy.Aggregate.Policy.Status)
+    </MudText>
+
+    <MudSimpleTable Dense="true" Class="policy-details" data-testid="details-table">
+        <tbody>
+            <tr>
+                <td>@Ui["policyDetails.insured"]</td>
+                <td data-testid="details-insured">@InsuredName</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.status"]</td>
+                <td data-testid="details-status">@Ui.Status(_policy.Aggregate.Policy.Status)</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.reading"]</td>
+                <td data-testid="details-reading">@Ui.Reading(_policy.Reading)</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.effective"]</td>
+                <td data-testid="details-effective">@Ui.Date(_policy.Aggregate.Policy.Term.EffectiveDate)</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.expiration"]</td>
+                <td data-testid="details-expiration">@Ui.Date(_policy.Aggregate.Policy.Term.ExpirationDate)</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.currency"]</td>
+                <td data-testid="details-currency">@_policy.Aggregate.Policy.CurrencyCode</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.version"]</td>
+                <td data-testid="details-version">@_policy.CurrentVersion.VersionNumber</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.versionPremium"]</td>
+                <td data-testid="details-version-premium">@Money(_policy.CurrentVersion.VersionPremium)</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.written"]</td>
+                <td data-testid="details-written">@Money(_policy.WrittenPremium)</td>
+            </tr>
+            <tr>
+                <td>@Ui["policyDetails.refunded"]</td>
+                <td data-testid="details-refunded">@Money(_policy.Aggregate.RefundedPremium)</td>
+            </tr>
+        </tbody>
+    </MudSimpleTable>
+
+    <MudText Typo="Typo.h6" Class="journal-title">@Ui["journal.title"]</MudText>
+
+    @if (_policy.Aggregate.Transactions.Count == 0)
+    {
+        <MudAlert Severity="Severity.Info" data-testid="journal-empty">@Ui["journal.empty"]</MudAlert>
+    }
+    else
+    {
+        <MudSimpleTable Dense="true" Class="journal-table" data-testid="journal-table">
+            <thead>
+                <tr>
+                    <th>@Ui["journal.date"]</th>
+                    <th>@Ui["journal.type"]</th>
+                    <th>@Ui["journal.description"]</th>
+                    <th class="number">@Ui["journal.version"]</th>
+                    <th class="money">@Ui["journal.premium"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (PolicyTransaction entry in _policy.Aggregate.Transactions)
+                {
+                    <tr data-testid="@($"journal-row-{entry.Sequence}")">
+                        <td data-testid="@($"journal-date-{entry.Sequence}")">@Ui.Date(entry.TransactionDate)</td>
+                        <td data-testid="@($"journal-type-{entry.Sequence}")">@Ui.TransactionType(entry.Type)</td>
+                        <td data-testid="@($"journal-description-{entry.Sequence}")">@entry.Description</td>
+                        <td class="number" data-testid="@($"journal-version-{entry.Sequence}")">
+                            @(entry.VersionNumber?.ToString(Localization.Culture) ?? Ui["value.none"])
+                        </td>
+                        <td class="money" data-testid="@($"journal-premium-{entry.Sequence}")">@Money(entry.PremiumChange)</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    }
+}
+
+@code {
+    /// <summary>The identity of the policy the route names.</summary>
+    [Parameter]
+    public Guid PolicyId { get; set; }
+
+    private OpenedPolicy? _policy;
+    private Error? _failure;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Result<OpenedPolicy> opened = await Open.ExecuteAsync(PolicyId);
+
+        _policy = opened.IsSuccess ? opened.Value : null;
+        _failure = opened.Error;
+    }
+
+    private void BackToRegistry() => Navigation.NavigateTo($"{Navigation.BaseUri}registry");
+
+    private string InsuredName => _policy?.CurrentVersion.Content.Parties
+        .FirstOrDefault(party => party.Roles.HasFlag(PartyRoles.NamedInsured)) is { } insured
+        ? insured.LegalName ?? insured.FullName ?? Ui["value.notSet"]
+        : Ui["value.notSet"];
+
+    /// <summary>An amount of the policy in the currency it records.</summary>
+    private string Money(decimal amount) =>
+        _policy is { } policy ? Ui.Money(amount, policy.Aggregate.Policy.CurrencyCode) : Ui["value.notSet"];
+}

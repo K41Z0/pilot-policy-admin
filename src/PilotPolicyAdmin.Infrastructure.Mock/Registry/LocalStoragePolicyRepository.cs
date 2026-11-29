@@ -320,6 +320,7 @@ public sealed class LocalStoragePolicyRepository : IPolicyRepository, ITransacti
         PolicyNumber = aggregate.Policy.PolicyNumber,
         InsuredName = NamedInsured(aggregate),
         LobCode = aggregate.Policy.LobCode,
+        CurrencyCode = aggregate.Policy.CurrencyCode,
         Status = aggregate.Policy.Status,
         Reading = aggregate.Read(asOf),
         EffectiveDate = aggregate.Policy.Term.EffectiveDate,
