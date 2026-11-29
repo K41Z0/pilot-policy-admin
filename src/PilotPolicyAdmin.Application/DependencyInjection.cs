@@ -20,6 +20,7 @@ public static class DependencyInjection
 
         services.AddScoped<StartPolicyDraft>();
         services.AddScoped<SaveParty>();
+        services.AddScoped<RemoveParty>();
         services.AddScoped<SaveInsuredObject>();
         services.AddScoped<SetPolicyForm>();
         services.AddScoped<SelectCoverage>();

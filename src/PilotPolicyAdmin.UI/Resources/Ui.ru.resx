@@ -24,8 +24,14 @@
   <data name="action.bind" xml:space="preserve">
     <value>Связать полис</value>
   </data>
+  <data name="action.cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
   <data name="action.download" xml:space="preserve">
     <value>Скачать JSON</value>
+  </data>
+  <data name="action.edit" xml:space="preserve">
+    <value>Изменить</value>
   </data>
   <data name="action.issue" xml:space="preserve">
     <value>Выпустить полис</value>
@@ -41,6 +47,9 @@
   </data>
   <data name="action.remove" xml:space="preserve">
     <value>Удалить</value>
+  </data>
+  <data name="action.save" xml:space="preserve">
+    <value>Сохранить</value>
   </data>
   <data name="action.viewJson" xml:space="preserve">
     <value>Смотреть JSON полиса</value>
@@ -686,6 +695,9 @@
   </data>
   <data name="field.travellers" xml:space="preserve">
     <value>Путешественники</value>
+  </data>
+  <data name="field.travellersUnlinked" xml:space="preserve">
+    <value>В полисе, но не в поездке</value>
   </data>
   <data name="field.trip" xml:space="preserve">
     <value>Поездка</value>
