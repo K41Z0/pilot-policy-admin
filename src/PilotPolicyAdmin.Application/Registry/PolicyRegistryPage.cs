@@ -27,6 +27,9 @@ public sealed record PolicyRegistryRow
     /// <summary>The line of the policy.</summary>
     public required string LobCode { get; init; }
 
+    /// <summary>The currency the amounts of the row are in: the policy's, as issued.</summary>
+    public required string CurrencyCode { get; init; }
+
     /// <summary>The lifecycle position: issued or cancelled.</summary>
     public required PolicyStatus Status { get; init; }
 

@@ -229,6 +229,7 @@ internal sealed class InMemoryPolicyRepository : IPolicyRepository, ITransaction
                 PolicyNumber = policy.Policy.PolicyNumber,
                 InsuredName = "Anna Ozola",
                 LobCode = policy.Policy.LobCode,
+                CurrencyCode = policy.Policy.CurrencyCode,
                 Status = policy.Policy.Status,
                 Reading = policy.Read(asOf),
                 EffectiveDate = policy.Policy.Term.EffectiveDate,

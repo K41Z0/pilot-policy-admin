@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Resources;
 using PilotPolicyAdmin.Domain.Common;
+using PilotPolicyAdmin.Domain.Policies;
+using PilotPolicyAdmin.Domain.Registry;
 
 namespace PilotPolicyAdmin.UI.Services;
 
@@ -78,6 +80,35 @@ public sealed class UiText
     /// <summary>The name of a rating factor.</summary>
     /// <param name="code">The factor code, for example <c>AUTO_TERRITORY</c>.</param>
     public string Factor(string code) => Read(Labels, $"factor.{code}");
+
+    /// <summary>The name of a lifecycle status of a policy.</summary>
+    /// <param name="status">The status.</param>
+    public string Status(PolicyStatus status) => Read(Chrome, status switch
+    {
+        PolicyStatus.Quote => "status.QUOTE",
+        PolicyStatus.Bound => "status.BOUND",
+        PolicyStatus.Issued => "status.ISSUED",
+        _ => "status.CANCELLED",
+    });
+
+    /// <summary>How a policy reads on the day it is shown: in force, not yet effective, ended, cancelled.</summary>
+    /// <param name="reading">The reading of the day.</param>
+    public string Reading(PolicyReading reading) => Read(Chrome, reading switch
+    {
+        PolicyReading.NotYetEffective => "reading.NOT_YET_EFFECTIVE",
+        PolicyReading.InForce => "reading.IN_FORCE",
+        PolicyReading.TermEnded => "reading.TERM_ENDED",
+        _ => "reading.CANCELLED",
+    });
+
+    /// <summary>The name of a kind of journal entry.</summary>
+    /// <param name="type">The kind of entry.</param>
+    public string TransactionType(PolicyTransactionType type) => Read(Chrome, type switch
+    {
+        PolicyTransactionType.NewBusiness => "transaction.NEW_BUSINESS",
+        PolicyTransactionType.Endorsement => "transaction.ENDORSEMENT",
+        _ => "transaction.CANCELLATION",
+    });
 
     /// <summary>The text of an option or a band of the catalog.</summary>
     /// <param name="key">The key the catalog publishes, for example <c>RIGA_CENTER</c>.</param>

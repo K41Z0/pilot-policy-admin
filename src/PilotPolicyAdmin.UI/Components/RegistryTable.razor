@@ -1,0 +1,54 @@
+@inherits LocalizedComponent
+
+<MudSimpleTable Dense="true" Hover="true" Class="registry-table" data-testid="registry-table">
+    <thead>
+        <tr>
+            <th>@Ui["registry.column.number"]</th>
+            <th>@Ui["registry.column.insured"]</th>
+            <th>@Ui["registry.column.line"]</th>
+            <th>@Ui["registry.column.status"]</th>
+            <th>@Ui["registry.column.reading"]</th>
+            <th>@Ui["registry.column.effectiveDate"]</th>
+            <th>@Ui["registry.column.expirationDate"]</th>
+            <th class="number">@Ui["registry.column.version"]</th>
+            <th class="money">@Ui["registry.column.premium"]</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (PolicyRegistryRow row in Page.Rows)
+        {
+            <tr data-testid="@($"registry-row-{row.PolicyNumber}")">
+                <td data-testid="@($"registry-number-{row.PolicyNumber}")">@row.PolicyNumber</td>
+                <td>@(row.InsuredName ?? Ui["value.notSet"])</td>
+                <td>@Ui.Line(row.LobCode)</td>
+                <td>@Ui.Status(row.Status)</td>
+                <td>@Ui.Reading(row.Reading)</td>
+                <td>@Ui.Date(row.EffectiveDate)</td>
+                <td>@Ui.Date(row.ExpirationDate)</td>
+                <td class="number">@row.CurrentVersionNumber</td>
+                <td class="money">@Ui.Money(row.VersionPremium, row.CurrencyCode)</td>
+                <td>
+                    <MudIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                                   Size="Size.Small"
+                                   Color="Color.Primary"
+                                   OnClick="@(() => OnOpen.InvokeAsync(row.PolicyId))"
+                                   data-testid="@($"open-{row.PolicyNumber}")"
+                                   title="@Ui["registry.open"]" />
+                </td>
+            </tr>
+        }
+    </tbody>
+</MudSimpleTable>
+
+@code {
+    /// <summary>The page of rows the registry answered.</summary>
+    [Parameter]
+    [EditorRequired]
+    public PolicyRegistryPage Page { get; set; } = default!;
+
+    /// <summary>The policy a reader opened: the page navigates to it.</summary>
+    [Parameter]
+    [EditorRequired]
+    public EventCallback<Guid> OnOpen { get; set; }
+}

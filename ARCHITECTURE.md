@@ -114,7 +114,7 @@ src/PilotPolicyAdmin.Infrastructure.Mock/
     Runtime/      SystemClock, PolicyNumberGenerator
     DependencyInjection.cs
 src/PilotPolicyAdmin.UI/
-    Pages/        Home, Wizard, Policy (JSON view), Registry, Overview
+    Pages/        Home, Wizard, Policy (JSON view), Registry, PolicyDetails, Overview
     Components/   step components, coverage cards, premium panel, language switch, registry table
     Services/     WizardSession (current draft id), Localizer helpers
     Resources/    Ui.en.resx, Ui.ru.resx, LineLabels.en.resx, LineLabels.ru.resx

@@ -51,6 +51,9 @@
   <data name="app.language" xml:space="preserve">
     <value>Язык</value>
   </data>
+  <data name="app.registry" xml:space="preserve">
+    <value>Реестр</value>
+  </data>
   <data name="app.tagline" xml:space="preserve">
     <value>Расчёт, премия, связывание и выпуск полиса одной линии</value>
   </data>
@@ -540,6 +543,27 @@
   <data name="home.title" xml:space="preserve">
     <value>Выберите линию страхования</value>
   </data>
+  <data name="journal.date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="journal.description" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="journal.empty" xml:space="preserve">
+    <value>Журнал пуст.</value>
+  </data>
+  <data name="journal.premium" xml:space="preserve">
+    <value>Премия</value>
+  </data>
+  <data name="journal.title" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="journal.type" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="journal.version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
   <data name="mud.stepper.complete" xml:space="preserve">
     <value>Готово</value>
   </data>
@@ -578,6 +602,39 @@
   </data>
   <data name="policy.title" xml:space="preserve">
     <value>JSON полиса</value>
+  </data>
+  <data name="policyDetails.currency" xml:space="preserve">
+    <value>Валюта</value>
+  </data>
+  <data name="policyDetails.effective" xml:space="preserve">
+    <value>Покрытие с</value>
+  </data>
+  <data name="policyDetails.expiration" xml:space="preserve">
+    <value>Покрытие по</value>
+  </data>
+  <data name="policyDetails.insured" xml:space="preserve">
+    <value>Страхователь</value>
+  </data>
+  <data name="policyDetails.reading" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="policyDetails.refunded" xml:space="preserve">
+    <value>Возвращённая премия</value>
+  </data>
+  <data name="policyDetails.status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="policyDetails.title" xml:space="preserve">
+    <value>Полис</value>
+  </data>
+  <data name="policyDetails.version" xml:space="preserve">
+    <value>Текущая версия</value>
+  </data>
+  <data name="policyDetails.versionPremium" xml:space="preserve">
+    <value>Премия версии</value>
+  </data>
+  <data name="policyDetails.written" xml:space="preserve">
+    <value>Написанная премия</value>
   </data>
   <data name="premium.adjustments" xml:space="preserve">
     <value>Надбавки</value>
@@ -642,6 +699,75 @@
   <data name="question.yes" xml:space="preserve">
     <value>Да</value>
   </data>
+  <data name="reading.CANCELLED" xml:space="preserve">
+    <value>Отменён</value>
+  </data>
+  <data name="reading.IN_FORCE" xml:space="preserve">
+    <value>Действует</value>
+  </data>
+  <data name="reading.NOT_YET_EFFECTIVE" xml:space="preserve">
+    <value>Ещё не действует</value>
+  </data>
+  <data name="reading.TERM_ENDED" xml:space="preserve">
+    <value>Срок истёк</value>
+  </data>
+  <data name="registry.body" xml:space="preserve">
+    <value>Выпущенные полисы всех линий. Откройте полис, чтобы увидеть его данные и журнал транзакций.</value>
+  </data>
+  <data name="registry.column.effectiveDate" xml:space="preserve">
+    <value>С даты</value>
+  </data>
+  <data name="registry.column.expirationDate" xml:space="preserve">
+    <value>По дату</value>
+  </data>
+  <data name="registry.column.insured" xml:space="preserve">
+    <value>Страхователь</value>
+  </data>
+  <data name="registry.column.line" xml:space="preserve">
+    <value>Линия</value>
+  </data>
+  <data name="registry.column.number" xml:space="preserve">
+    <value>Номер полиса</value>
+  </data>
+  <data name="registry.column.premium" xml:space="preserve">
+    <value>Премия</value>
+  </data>
+  <data name="registry.column.reading" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="registry.column.status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="registry.column.version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="registry.empty" xml:space="preserve">
+    <value>Ни один полис не подходит под фильтр.</value>
+  </data>
+  <data name="registry.filter.all" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="registry.filter.line" xml:space="preserve">
+    <value>Линия</value>
+  </data>
+  <data name="registry.filter.status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="registry.open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="registry.search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="registry.searchHint" xml:space="preserve">
+    <value>Номер полиса или страхователь</value>
+  </data>
+  <data name="registry.title" xml:space="preserve">
+    <value>Реестр полисов</value>
+  </data>
+  <data name="registry.total" xml:space="preserve">
+    <value>Полисов: {0}</value>
+  </data>
   <data name="review.body" xml:space="preserve">
     <value>Расчёт связывается с номером полиса своей линии и года, затем выпускается. Документ строится из черновика и посчитанной премии.</value>
   </data>
@@ -675,6 +801,9 @@
   <data name="status.BOUND" xml:space="preserve">
     <value>Связан</value>
   </data>
+  <data name="status.CANCELLED" xml:space="preserve">
+    <value>Отменён</value>
+  </data>
   <data name="status.ISSUED" xml:space="preserve">
     <value>Выпущен</value>
   </data>
@@ -695,6 +824,15 @@
   </data>
   <data name="step.review" xml:space="preserve">
     <value>Проверка</value>
+  </data>
+  <data name="transaction.CANCELLATION" xml:space="preserve">
+    <value>Расторжение</value>
+  </data>
+  <data name="transaction.ENDORSEMENT" xml:space="preserve">
+    <value>Изменение</value>
+  </data>
+  <data name="transaction.NEW_BUSINESS" xml:space="preserve">
+    <value>Новый бизнес</value>
   </data>
   <data name="validation.block" xml:space="preserve">
     <value>Блокирует</value>
