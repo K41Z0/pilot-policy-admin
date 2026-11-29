@@ -131,6 +131,18 @@ h1:focus {
     flex-wrap: wrap;
 }
 
+.policy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: 1rem;
+}
+
+.policy-load {
+    font-size: 0.875rem;
+}
+
 .policy-json {
     padding: 1rem;
     overflow: auto;

@@ -61,6 +61,20 @@ public sealed class UiText
     /// <param name="code">The question code, for example <c>Q_AUTO_USAGE</c>.</param>
     public string Question(string code) => Read(Labels, $"question.{code}");
 
+    /// <summary>
+    /// The wording of the part of the policy a finding is about: a question, a coverage, or the code itself
+    /// when the finding names something the vocabulary of the lines does not translate — a count, a field.
+    /// </summary>
+    /// <param name="subject">The subject of a finding.</param>
+    public string Subject(string subject)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(subject);
+
+        return Labels.GetString($"question.{subject}", _localization.Culture)
+            ?? Labels.GetString($"coverage.{subject}", _localization.Culture)
+            ?? subject;
+    }
+
     /// <summary>The name of a rating factor.</summary>
     /// <param name="code">The factor code, for example <c>AUTO_TERRITORY</c>.</param>
     public string Factor(string code) => Read(Labels, $"factor.{code}");

@@ -119,18 +119,21 @@ appear.
 An imported file is untrusted input.
 
 1. Parse as JSON. Unparseable → refuse, `document.invalid_json`.
-2. Deserialise with unknown members rejected and required members enforced (the strict options
-   of `System.Text.Json`). A member the application does not know → refuse,
-   `document.unknown_member`; the same for a missing required member.
+2. Deserialise with unknown members rejected and required members enforced (the strict options of
+   `System.Text.Json`). A member the application does not know, a required member that is missing or null, or
+   a value of another type than the schema declares → refuse, `document.unknown_member`: the text is not the
+   shape of a policy, and the three cases are the same refusal.
 3. Check `schemaVersion`: the same major version is accepted; a newer major → refuse,
    `document.schema_version_unsupported`. A minor version with unknown members is refused by
    step 2, which is deliberate: the application does not silently drop data it cannot use.
 4. Check `policy.lobCode` and `policy.catalogVersion` against the catalog. Unknown → refuse,
    `document.catalog_unknown`. A policy is never re-rated with a different catalog version.
 5. Only then run the §4 invariants. A document that passes the shape and fails an invariant is
-   a bug of the writer, not of the reader: refuse it.
-6. Check the premium: re-rate the selections and compare every row and the total within 0.01.
-   A mismatch → refuse, `document.premium_mismatch`. This is what makes the file a policy
+   a bug of the writer, not of the reader: refuse it. The draft is rebuilt through the aggregate, so a
+   document whose parts cannot be replayed — a party that breaks a rule of bind, a limit above its base —
+   is refused with the code of the rule it breaks, or `document.invalid` where no single rule names it.
+6. Check the premium: re-rate the selections and compare every row, every adjustment and the totals
+   within 0.01. A mismatch → refuse, `document.premium_mismatch`. This is what makes the file a policy
    rather than a picture of one.
 7. An imported draft replaces the stored draft of the same `policyId`; a different id is a new
    draft. The store keeps one draft per `policyId` plus the current draft.

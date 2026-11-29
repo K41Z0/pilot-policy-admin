@@ -19,13 +19,14 @@ namespace PilotPolicyAdmin.UI.Services;
 /// between steps must not lose it.
 /// </para>
 /// <para>
-/// The draft lives in memory for the length of the run. Persisting it — the draft store the architecture
-/// names, keyed by the document — is the slice that owns the JSON document and its storage, and it replaces
-/// this field with an identity and a store call.
+/// The draft lives in memory for the length of the run and is written to the draft store as a document
+/// every time it has one (docs/policy-document.md §5, §6.7): a reload of the page brings back the last
+/// complete step, and a file a reader loads replaces the draft it names.
 /// </para>
 /// </remarks>
 public sealed class WizardSession
 {
+    private bool _restored;
     private readonly ILineCatalog _catalog;
     private readonly IClock _clock;
     private readonly StartPolicyDraft _start;
@@ -38,6 +39,9 @@ public sealed class WizardSession
     private readonly ValidateDraft _validateDraft;
     private readonly BindPolicy _bindPolicy;
     private readonly IssuePolicy _issuePolicy;
+    private readonly SavePolicyDraft _saveDraft;
+    private readonly ImportPolicyDocument _importDocument;
+    private readonly RestorePolicyDraft _restoreDraft;
 
     /// <summary>Creates the session over the use cases of the draft lifecycle.</summary>
     public WizardSession(
@@ -52,7 +56,10 @@ public sealed class WizardSession
         RateDraft rateDraft,
         ValidateDraft validateDraft,
         BindPolicy bindPolicy,
-        IssuePolicy issuePolicy)
+        IssuePolicy issuePolicy,
+        SavePolicyDraft saveDraft,
+        ImportPolicyDocument importDocument,
+        RestorePolicyDraft restoreDraft)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(clock);
@@ -66,6 +73,9 @@ public sealed class WizardSession
         ArgumentNullException.ThrowIfNull(validateDraft);
         ArgumentNullException.ThrowIfNull(bindPolicy);
         ArgumentNullException.ThrowIfNull(issuePolicy);
+        ArgumentNullException.ThrowIfNull(saveDraft);
+        ArgumentNullException.ThrowIfNull(importDocument);
+        ArgumentNullException.ThrowIfNull(restoreDraft);
 
         _catalog = catalog;
         _clock = clock;
@@ -79,6 +89,9 @@ public sealed class WizardSession
         _validateDraft = validateDraft;
         _bindPolicy = bindPolicy;
         _issuePolicy = issuePolicy;
+        _saveDraft = saveDraft;
+        _importDocument = importDocument;
+        _restoreDraft = restoreDraft;
     }
 
     /// <summary>Raised after every change of the draft, the premium or the findings.</summary>
@@ -150,6 +163,62 @@ public sealed class WizardSession
         return Result.Success();
     }
 
+    /// <summary>
+    /// Brings back the draft the store holds, once per session (docs/policy-document.md §6.7). A session
+    /// that is opened after a reload restores the last document that was written; a session where the store
+    /// holds nothing stays empty.
+    /// </summary>
+    /// <returns>Success, or the reason the stored document cannot be read.</returns>
+    public Result Restore()
+    {
+        if (_restored)
+        {
+            return Result.Success();
+        }
+
+        _restored = true;
+
+        Result<Policy?> stored = _restoreDraft.Execute();
+        if (stored.IsFailure)
+        {
+            Failure = stored.Error;
+            Changed?.Invoke();
+            return Result.Failure(stored.Error!);
+        }
+
+        return stored.Value is { } draft ? Adopt(draft, persist: false) : Result.Success();
+    }
+
+    /// <summary>
+    /// Replaces the draft with the policy of a document a reader loaded (docs/policy-document.md §6). The
+    /// document is imported before the session changes, so a file that is not a policy leaves the draft as
+    /// it was and reports why.
+    /// </summary>
+    /// <param name="documentJson">The text of the file.</param>
+    /// <returns>Success, or the reason the document is not a policy of this application.</returns>
+    public Result Import(string documentJson)
+    {
+        ArgumentNullException.ThrowIfNull(documentJson);
+
+        Result<Policy> imported = _importDocument.Execute(documentJson);
+        if (imported.IsFailure)
+        {
+            Failure = imported.Error;
+            Changed?.Invoke();
+            return Result.Failure(imported.Error!);
+        }
+
+        return Adopt(imported.Value, persist: true);
+    }
+
+    /// <summary>The name of the file a reader downloads the document under (docs/policy-document.md §5).</summary>
+    public string? DocumentFileName() => Draft switch
+    {
+        null => null,
+        { PolicyNumber: { } policyNumber } => $"{policyNumber}.json",
+        { } quote => $"{quote.PolicyId:D}.json",
+    };
+
     /// <summary>Saves the party of the draft.</summary>
     /// <param name="party">The party and the roles it holds.</param>
     public Result SaveParty(Party party) => Apply(() => _saveParty.Execute(Draft!, party));
@@ -219,8 +288,33 @@ public sealed class WizardSession
         return result;
     }
 
-    /// <summary>Recomputes the premium and the findings, and tells the components.</summary>
-    private void Refresh()
+    /// <summary>Makes a draft read from a document the draft of the session.</summary>
+    private Result Adopt(Policy draft, bool persist)
+    {
+        LineDefinition? line = _catalog.Lines.FirstOrDefault(candidate =>
+            string.Equals(candidate.Code, draft.LobCode, StringComparison.Ordinal)
+            && candidate.CatalogVersion == draft.CatalogVersion);
+        if (line is null)
+        {
+            Failure = Error.Of(
+                RatingErrors.CatalogUnknown,
+                $"No catalog version {draft.CatalogVersion} of {draft.LobCode} is registered.");
+            Changed?.Invoke();
+            return Result.Failure(Failure);
+        }
+
+        Draft = draft;
+        Line = line;
+        Premium = null;
+        Report = null;
+        Failure = null;
+        Refresh(persist);
+        return Result.Success();
+    }
+
+    /// <summary>Recomputes the premium and the findings, stores the document and tells the components.</summary>
+    /// <param name="persist">Whether the document of this state is written to the draft store.</param>
+    private void Refresh(bool persist = true)
     {
         if (Draft is null)
         {
@@ -236,6 +330,17 @@ public sealed class WizardSession
 
             Result<PolicyValidationReport> report = _validateDraft.Execute(Draft, PolicyStatus.Bound);
             Report = report.IsSuccess ? report.Value : null;
+
+            if (persist)
+            {
+                // The store keeps documents, so a draft that does not have one yet is not written; the last
+                // document that was written stays the current one (docs/policy-document.md §6.7).
+                Result saved = _saveDraft.Execute(Draft);
+                if (saved.IsFailure && Failure is null)
+                {
+                    Failure = saved.Error;
+                }
+            }
         }
 
         Changed?.Invoke();

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using MudBlazor;
 using MudBlazor.Services;
 using PilotPolicyAdmin.Application;
 using PilotPolicyAdmin.Infrastructure.Mock;
@@ -30,6 +31,10 @@ public static class Program
         builder.Services.AddScoped<UiText>();
         builder.Services.AddScoped<PolicyText>();
         builder.Services.AddScoped<WizardSession>();
+
+        // The words MudBlazor owns — the buttons of the stepper — read from the resources of the application
+        // like every other string, so switching the language reaches them too.
+        builder.Services.AddTransient<MudLocalizer, MudUiLocalizer>();
 
         await builder.Build().RunAsync();
     }

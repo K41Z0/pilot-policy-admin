@@ -24,8 +24,14 @@
   <data name="action.bind" xml:space="preserve">
     <value>Bind the policy</value>
   </data>
+  <data name="action.download" xml:space="preserve">
+    <value>Download JSON</value>
+  </data>
   <data name="action.issue" xml:space="preserve">
     <value>Issue the policy</value>
+  </data>
+  <data name="action.load" xml:space="preserve">
+    <value>Load JSON</value>
   </data>
   <data name="action.next" xml:space="preserve">
     <value>Next</value>
@@ -158,6 +164,24 @@
   </data>
   <data name="error.deductible.unknown" xml:space="preserve">
     <value>The chosen deductible is not one the coverage offers.</value>
+  </data>
+  <data name="error.document.catalog_unknown" xml:space="preserve">
+    <value>The document names a line of business or a catalog version this application does not have.</value>
+  </data>
+  <data name="error.document.invalid" xml:space="preserve">
+    <value>The document breaks a rule of the policy it describes.</value>
+  </data>
+  <data name="error.document.invalid_json" xml:space="preserve">
+    <value>The file is not JSON.</value>
+  </data>
+  <data name="error.document.premium_mismatch" xml:space="preserve">
+    <value>The premium of the document is not the premium of its selections.</value>
+  </data>
+  <data name="error.document.schema_version_unsupported" xml:space="preserve">
+    <value>The document is written in a version of the format this application does not read.</value>
+  </data>
+  <data name="error.document.unknown_member" xml:space="preserve">
+    <value>The document carries a field, a missing field or a value this application does not read.</value>
   </data>
   <data name="error.draft.source_unresolved" xml:space="preserve">
     <value>An answer the premium needs is still missing.</value>
@@ -308,6 +332,9 @@
   </data>
   <data name="error.rating.limit_unknown" xml:space="preserve">
     <value>The limit set is not offered by the coverage.</value>
+  </data>
+  <data name="error.storage.unavailable" xml:space="preserve">
+    <value>The browser refused to store the draft: its storage is blocked, full or unavailable.</value>
   </data>
   <data name="error.underwriting.declined" xml:space="preserve">
     <value>An answer declines the risk; the policy cannot be bound.</value>
@@ -462,6 +489,9 @@
   <data name="field.street" xml:space="preserve">
     <value>Street and building</value>
   </data>
+  <data name="field.travellerBirth" xml:space="preserve">
+    <value>Traveller's date of birth</value>
+  </data>
   <data name="field.travellerName" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -510,6 +540,21 @@
   <data name="home.title" xml:space="preserve">
     <value>Choose a line of business</value>
   </data>
+  <data name="mud.stepper.complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="mud.stepper.next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="mud.stepper.previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="mud.stepper.reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="mud.stepper.skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
   <data name="notFound.body" xml:space="preserve">
     <value>The page you asked for does not exist in this application.</value>
   </data>
@@ -518,6 +563,12 @@
   </data>
   <data name="policy.body" xml:space="preserve">
     <value>The canonical document of the policy: one policy of one line, with its parties, its subject, its coverages, its answers, the premium and the audit moments.</value>
+  </data>
+  <data name="policy.loadFailure" xml:space="preserve">
+    <value>The file could not be read.</value>
+  </data>
+  <data name="policy.loadHint" xml:space="preserve">
+    <value>Load a policy document: it replaces the draft it names.</value>
   </data>
   <data name="policy.noDraft" xml:space="preserve">
     <value>There is no policy in this session. Start a quote from the home page.</value>
@@ -572,6 +623,9 @@
   </data>
   <data name="question.no" xml:space="preserve">
     <value>No</value>
+  </data>
+  <data name="question.noOne" xml:space="preserve">
+    <value>No one</value>
   </data>
   <data name="question.notAnswered" xml:space="preserve">
     <value>Not answered</value>

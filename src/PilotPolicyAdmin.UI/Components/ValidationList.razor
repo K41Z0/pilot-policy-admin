@@ -12,9 +12,17 @@ else
         @foreach (PolicyIssue issue in Report.Issues)
         {
             <MudListItem T="string" data-testid="@($"issue-{issue.Code.Value}")">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                    <MudChip T="string" Size="Size.Small" Color="@ColorOf(issue.Level)">@LevelOf(issue.Level)</MudChip>
-                    <MudText Typo="Typo.body2">@Ui.Error(issue.Code)</MudText>
+                <MudStack Spacing="0">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudChip T="string" Size="Size.Small" Color="@ColorOf(issue.Level)">@LevelOf(issue.Level)</MudChip>
+                        <MudText Typo="Typo.body2">@Ui.Error(issue.Code)</MudText>
+                    </MudStack>
+                    @if (issue.Subject is { Length: > 0 } subject)
+                    {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary" data-testid="@($"issue-subject-{issue.Code.Value}")">
+                            @Ui.Subject(subject)
+                        </MudText>
+                    }
                 </MudStack>
             </MudListItem>
         }

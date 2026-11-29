@@ -23,7 +23,7 @@
                         case AnswerType.YesNo:
                             <MudSelect T="string"
                                        Value="@YesNo(draft, question)"
-                                       ValueChanged="@(value => AnswerText(question, value))"
+                                       ValueChanged="@(value => AnswerYesNo(question, value))"
                                        ToStringFunc="@(value => value is null
                                            ? Ui["question.notAnswered"]
                                            : value == "true" ? Ui["question.yes"] : Ui["question.no"])"
@@ -124,12 +124,13 @@
 
                         case AnswerType.PartyList:
                             <MudSelect T="Guid"
-                                       SelectedValues="@PartiesOf(draft, question)"
+                                       SelectedValues="@PartySelection(draft, question)"
                                        SelectedValuesChanged="@(values => AnswerParties(question, values))"
                                        MultiSelection="true"
-                                       ToStringFunc="@((Guid id) => PartyName(id))"
+                                       ToStringFunc="@((Guid id) => id == Guid.Empty ? Ui["question.noOne"] : PartyName(id))"
                                        Dense="true"
                                        data-testid="@($"answer-{question.Code}")">
+                                <MudSelectItem T="Guid" Value="@Guid.Empty">@Ui["question.noOne"]</MudSelectItem>
                                 @foreach (Party party in draft.Parties)
                                 {
                                     <MudSelectItem T="Guid" Value="@party.PartyId">@PartyName(party.PartyId)</MudSelectItem>
@@ -245,8 +246,14 @@
     private Guid? Reference(Policy draft, QuestionDefinition question) =>
         AnswerOf(draft, question)?.Value is PartyReferenceValue reference ? reference.PartyId : null;
 
-    private IReadOnlyList<Guid> PartiesOf(Policy draft, QuestionDefinition question) =>
-        AnswerOf(draft, question)?.Value is PartyListValue list ? list.PartyIds : [];
+    /// <summary>
+    /// The parties the multi-select shows: the parties of the answer, or the "no one" item when the answer is
+    /// an empty list — an empty list is a recorded answer, not an empty field.
+    /// </summary>
+    private IReadOnlyList<Guid> PartySelection(Policy draft, QuestionDefinition question) =>
+        AnswerOf(draft, question)?.Value is PartyListValue list
+            ? list.PartyIds.Count == 0 ? [Guid.Empty] : list.PartyIds
+            : [];
 
     private string? Text(Policy draft, QuestionDefinition question) =>
         AnswerOf(draft, question)?.Value is TextValue text ? text.Value : null;
@@ -259,6 +266,15 @@
         if (!string.IsNullOrEmpty(value))
         {
             Session.Answer(question.Code, new TextValue(value));
+        }
+    }
+
+    private void AnswerYesNo(QuestionDefinition question, string? value)
+    {
+        // A yes/no answer is a boolean to the domain, not the word a control happens to hold.
+        if (!string.IsNullOrEmpty(value))
+        {
+            Session.Answer(question.Code, new BooleanValue(value == "true"));
         }
     }
 
@@ -304,11 +320,11 @@
 
     private void AnswerParties(QuestionDefinition question, IEnumerable<Guid> partyIds)
     {
-        List<Guid> chosen = [.. partyIds.Where(id => id != Guid.Empty)];
-        if (chosen.Count > 0)
-        {
-            Session.Answer(question.Code, new PartyListValue(chosen));
-        }
+        // An empty list is an answer — "no other household member drives the vehicle" is a fact about the
+        // risk — so the "no one" item and a cleared selection both record one. Choosing "no one" after a
+        // party replaces the selection, as a single-valued answer would.
+        List<Guid> chosen = [.. partyIds];
+        Session.Answer(question.Code, new PartyListValue(chosen.Contains(Guid.Empty) ? [] : chosen));
     }
 
     private static string StatusKey(PolicyStatus status) => status switch

@@ -2,8 +2,10 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using MudBlazor;
 using MudBlazor.Services;
 using PilotPolicyAdmin.Application;
+using PilotPolicyAdmin.Application.Abstractions;
 using PilotPolicyAdmin.Infrastructure.Mock;
 using PilotPolicyAdmin.UI.Services;
 
@@ -26,14 +28,30 @@ public abstract class UiTestContext : BunitContext
         Services.AddMockInfrastructure();
         Services.AddMudServices();
 
+        // The wizard writes the draft to the store of its port. A test keeps the documents in memory instead
+        // of the browser's localStorage, so a test can look at what was stored and start a second session as
+        // a reload of the page would; the adapter itself is tested against bUnit's JavaScript interop.
+        InMemoryPolicyDraftStore store = new();
+        Services.AddSingleton(store);
+        Services.AddSingleton<IPolicyDraftStore>(store);
+
         Services.AddScoped<LocalizationService>();
         Services.AddScoped<ThemeService>();
         Services.AddScoped<UiText>();
         Services.AddScoped<PolicyText>();
         Services.AddScoped<WizardSession>();
 
+        // As Program composes it: the words of MudBlazor come from the resources of the application.
+        Services.AddTransient<MudLocalizer, MudUiLocalizer>();
+
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
+
+    /// <summary>The store of the documents the wizard writes to.</summary>
+    internal InMemoryPolicyDraftStore Store => Resolve<InMemoryPolicyDraftStore>();
+
+    /// <summary>A second session over the same container, as a reload of the page creates it.</summary>
+    protected WizardSession NewSession() => ActivatorUtilities.CreateInstance<WizardSession>(Services);
 
     /// <summary>A service of the container.</summary>
     protected T Resolve<T>()

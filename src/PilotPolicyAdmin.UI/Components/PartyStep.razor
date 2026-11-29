@@ -68,41 +68,44 @@
     </MudItem>
 </MudGrid>
 
-<MudDivider Class="my-4" />
-
-<MudStack Row="true" AlignItems="AlignItems.Center">
-    <MudCheckBox T="bool" Value="_isDriver" ValueChanged="OnDriver" Color="Color.Primary" />
-    <MudText Typo="Typo.body2">@Ui["field.driver"]</MudText>
-</MudStack>
-
-@if (_isDriver)
+@if (IsDriverSubject)
 {
-    <MudGrid Spacing="3" Class="mt-1">
-        <MudItem xs="12" md="4">
-            <MudTextField Label="@Ui["field.licenceNumber"]"
-                          @bind-Value="_licenceNumber"
-                          @bind-Value:after="Save"
-                          data-testid="party-licence-number" />
-        </MudItem>
-        <MudItem xs="12" md="4">
-            <DateField Label="@Ui["field.licenceSince"]"
-                       Value="_licenceSince"
-                       ValueChanged="OnLicenceSince"
-                       TestId="party-licence-since" />
-        </MudItem>
-        <MudItem xs="12" md="4">
-            <MudSelect T="string"
-                       Label="@Ui["field.licenceCountry"]"
-                       Value="_licenceCountry"
-                       ValueChanged="OnLicenceCountry"
-                       Dense="true">
-                @foreach (string countryCode in Countries.Codes)
-                {
-                    <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
-                }
-            </MudSelect>
-        </MudItem>
-    </MudGrid>
+    <MudDivider Class="my-4" />
+
+    <MudStack Row="true" AlignItems="AlignItems.Center">
+        <MudCheckBox T="bool" Value="_isDriver" ValueChanged="OnDriver" Color="Color.Primary" data-testid="party-driver" />
+        <MudText Typo="Typo.body2">@Ui["field.driver"]</MudText>
+    </MudStack>
+
+    @if (_isDriver)
+    {
+        <MudGrid Spacing="3" Class="mt-1">
+            <MudItem xs="12" md="4">
+                <MudTextField Label="@Ui["field.licenceNumber"]"
+                              @bind-Value="_licenceNumber"
+                              @bind-Value:after="Save"
+                              data-testid="party-licence-number" />
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <DateField Label="@Ui["field.licenceSince"]"
+                           Value="_licenceSince"
+                           ValueChanged="OnLicenceSince"
+                           TestId="party-licence-since" />
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudSelect T="string"
+                           Label="@Ui["field.licenceCountry"]"
+                           Value="_licenceCountry"
+                           ValueChanged="OnLicenceCountry"
+                           Dense="true">
+                    @foreach (string countryCode in Countries.Codes)
+                    {
+                        <MudSelectItem T="string" Value="@countryCode">@countryCode</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    }
 }
 
 @code {
@@ -121,8 +124,16 @@
     private DateOnly? _licenceSince;
     private string _licenceCountry = "LV";
 
+    /// <summary>
+    /// Whether the line insures a vehicle, and therefore whether this party can hold the driver role: the
+    /// role and the licence fields mean nothing to a property or a trip.
+    /// </summary>
+    private bool IsDriverSubject => Session.Line?.SubjectType == InsuredObjectType.Vehicle;
+
     protected override void OnInitialized()
     {
+        base.OnInitialized();
+
         Party? insured = Session.Draft?.Parties.FirstOrDefault(party =>
             party.Roles.HasFlag(PartyRoles.NamedInsured));
 
@@ -141,7 +152,7 @@
         _city = insured.Address?.City;
         _street = insured.Address?.Street;
         _postalCode = insured.Address?.PostalCode;
-        _isDriver = insured.Roles.HasFlag(PartyRoles.Driver);
+        _isDriver = IsDriverSubject && insured.Roles.HasFlag(PartyRoles.Driver);
         _licenceNumber = insured.LicenseNumber;
         _licenceSince = insured.LicenseSince;
         _licenceCountry = insured.LicenseCountry ?? _licenceCountry;
@@ -179,7 +190,7 @@
 
     private void Save()
     {
-        PartyRoles roles = PartyRoles.NamedInsured | (_isDriver ? PartyRoles.Driver : PartyRoles.None);
+        PartyRoles roles = PartyRoles.NamedInsured | (_isDriver && IsDriverSubject ? PartyRoles.Driver : PartyRoles.None);
 
         Party party = new()
         {

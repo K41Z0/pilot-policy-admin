@@ -26,6 +26,9 @@ public static class DependencyInjection
         services.AddScoped<ValidateDraft>();
         services.AddScoped<BindPolicy>();
         services.AddScoped<IssuePolicy>();
+        services.AddScoped<SavePolicyDraft>();
+        services.AddScoped<ImportPolicyDocument>();
+        services.AddScoped<RestorePolicyDraft>();
 
         return services;
     }

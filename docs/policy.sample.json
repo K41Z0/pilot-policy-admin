@@ -206,6 +206,12 @@
   "underwriting": {
     "answers": [
       {
+        "questionCode": "Q_AUTO_PRIOR_INSURANCE",
+        "questionVersion": 1,
+        "value": "PRIOR_YES",
+        "answeredAt": "2026-12-01T09:25:00Z"
+      },
+      {
         "questionCode": "Q_AUTO_USAGE",
         "questionVersion": 1,
         "value": "COMMUTE",
