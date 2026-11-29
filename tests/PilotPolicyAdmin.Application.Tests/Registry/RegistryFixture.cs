@@ -22,6 +22,8 @@ internal static class RegistryFixture
 {
     internal const string CoverageCode = "AUTO_LIAB_PD";
 
+    internal const string TowingCode = "AUTO_TOWING";
+
     internal const string PolicyNumber = "AUTO-2026-000417";
 
     internal const string QuoteNumber = "Q-AUTO-2026-000417";
@@ -33,6 +35,10 @@ internal static class RegistryFixture
     internal static readonly Guid VehicleId = Guid.Parse("b6e9d2c4-7f13-4a58-9b07-2c4e8d1f6a35");
 
     internal static readonly Guid CoverageId = Guid.Parse("c7f0e3d5-8a24-4b69-ac18-3d5f9e2b7c46");
+
+    internal static readonly Guid TowingCoverageId = Guid.Parse("d8a1f4e6-9b35-4c7a-bd29-4e6a0f3c8d57");
+
+    internal static readonly Guid SecondDriverId = Guid.Parse("e9b2a5f7-0c46-4d8b-9e3a-5f7b1a4d9e68");
 
     internal static readonly DateOnly EffectiveDate = new(2027, 1, 1);
 
@@ -70,6 +76,24 @@ internal static class RegistryFixture
                 [
                     new LimitSet("PD_100", "100 000", [new LimitEntry(LimitScope.PerAccident, 100000m)], 1.0000m),
                     new LimitSet("PD_200", "200 000", [new LimitEntry(LimitScope.PerAccident, 200000m)], 1.5000m),
+                ],
+                Deductibles =
+                [
+                    new DeductibleOption(null, DeductibleType.Fixed, 250m, DeductibleBasis.PerClaim, 1.0000m),
+                    new DeductibleOption(null, DeductibleType.Fixed, 500m, DeductibleBasis.PerClaim, 0.9500m),
+                ],
+            },
+            new CoverageDefinition
+            {
+                Code = TowingCode,
+                Label = "Towing and assistance",
+                Category = CoverageCategory.Assistance,
+                Scope = CoverageScope.PerObject,
+                Basis = ExposureBasis.PerVehicleYear,
+                Rate = new Rate(RateType.Flat, 50m),
+                LimitSets =
+                [
+                    new LimitSet("TOW_100", "100", [new LimitEntry(LimitScope.PerAccident, 100m)], 1.0000m),
                 ],
             },
         ],
@@ -121,12 +145,15 @@ internal static class RegistryFixture
     };
 
     /// <summary>The draft of the test policy, moved to the issued status through the aggregate's own rules.</summary>
-    internal static Policy Draft(LineDefinition line) => Build(line, issue: true);
+    internal static Policy Draft(LineDefinition line) => Build(line, Content(), issue: true);
+
+    /// <summary>The draft of a policy of the test line with the given content, at the issued status.</summary>
+    internal static Policy Draft(LineDefinition line, PolicyContent content) => Build(line, content, issue: true);
 
     /// <summary>The draft of the test policy, bound and not issued.</summary>
-    internal static Policy DraftButBound(LineDefinition line) => Build(line, issue: false);
+    internal static Policy DraftButBound(LineDefinition line) => Build(line, Content(), issue: false);
 
-    private static Policy Build(LineDefinition line, bool issue)
+    private static Policy Build(LineDefinition line, PolicyContent content, bool issue)
     {
         Policy draft = Policy.Create(
             PolicyId,
@@ -140,10 +167,31 @@ internal static class RegistryFixture
             line.Currency,
             QuotedAt).ShouldSucceed();
 
-        PolicyContent content = Content();
-        draft.SetParty(content.Parties[0], BoundAt).ShouldSucceed();
-        draft.SetObject(content.Objects[0], BoundAt).ShouldSucceed();
-        draft.SetCoverage(content.Coverages[0], BoundAt).ShouldSucceed();
+        if (content.PlanCode is { } plan)
+        {
+            draft.SetPlan(plan, BoundAt).ShouldSucceed();
+        }
+
+        foreach (Party party in content.Parties)
+        {
+            draft.SetParty(party, BoundAt).ShouldSucceed();
+        }
+
+        foreach (InsuredObject insuredObject in content.Objects)
+        {
+            draft.SetObject(insuredObject, BoundAt).ShouldSucceed();
+        }
+
+        foreach (Coverage coverage in content.Coverages)
+        {
+            draft.SetCoverage(coverage, BoundAt).ShouldSucceed();
+        }
+
+        foreach (UnderwritingAnswer answer in content.Answers)
+        {
+            draft.SetAnswer(answer, BoundAt).ShouldSucceed();
+        }
+
         draft.Bind(line, PolicyNumber, BoundAt).ShouldSucceed();
 
         if (issue)
@@ -170,6 +218,11 @@ internal static class RegistryFixture
     /// <summary>The aggregate of the test policy, as the store would hold it.</summary>
     internal static PolicyAggregate Aggregate(decimal total) => PolicyAggregate
         .Register(Draft(Line()), Content(), Snapshot(total), "New business", "operator", IssuedAt)
+        .ShouldSucceed();
+
+    /// <summary>The aggregate of a policy of the given content, as the store would hold it after issue.</summary>
+    internal static PolicyAggregate Aggregate(LineDefinition line, PolicyContent content, decimal total) => PolicyAggregate
+        .Register(Draft(line, content), content, Snapshot(total), "New business", "operator", IssuedAt)
         .ShouldSucceed();
 
     /// <summary>The value of a successful result; the test fails with the error otherwise.</summary>

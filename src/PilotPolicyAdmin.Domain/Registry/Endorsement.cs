@@ -48,7 +48,10 @@ public sealed record EndorsementItem
     /// <summary>The kind of thing the item changes.</summary>
     public required EndorsementChangeType ChangeType { get; init; }
 
-    /// <summary>What happened to it.</summary>
+    /// <summary>
+    /// What happened to it. A coverage and a driver are added or removed; a limit, a deductible and an
+    /// insured object can also be modified (docs/phase2-domain.md §7.1).
+    /// </summary>
     public required EndorsementAction Action { get; init; }
 
     /// <summary>The identity of the coverage, limit, party or object the item names.</summary>
@@ -147,6 +150,15 @@ public sealed record Endorsement
 
         foreach (EndorsementItem item in items)
         {
+            if (!Enum.IsDefined(item.ChangeType)
+                || !Enum.IsDefined(item.Action)
+                || !IsAllowed(item.ChangeType, item.Action))
+            {
+                return Result.Failure<Endorsement>(Error.Of(
+                    RegistryRuleCodes.EndorsementItemInvalid,
+                    "An endorsement item names a change the document does not allow for what it changes."));
+            }
+
             if (item.TargetId == Guid.Empty || string.IsNullOrWhiteSpace(item.Description))
             {
                 return Result.Failure<Endorsement>(Error.Of(
@@ -177,4 +189,12 @@ public sealed record Endorsement
             AppliedAt = appliedAt,
         });
     }
+
+    /// <summary>Whether the document allows the action for the kind of thing the item changes.</summary>
+    private static bool IsAllowed(EndorsementChangeType changeType, EndorsementAction action) => changeType switch
+    {
+        EndorsementChangeType.Coverage or EndorsementChangeType.Driver =>
+            action is EndorsementAction.Add or EndorsementAction.Remove,
+        _ => action is EndorsementAction.Add or EndorsementAction.Remove or EndorsementAction.Modify,
+    };
 }
