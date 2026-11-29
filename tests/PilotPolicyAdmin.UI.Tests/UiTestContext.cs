@@ -41,6 +41,7 @@ public abstract class UiTestContext : BunitContext
         Services.AddScoped<UiText>();
         Services.AddScoped<PolicyText>();
         Services.AddScoped<WizardSession>();
+        Services.AddScoped<EndorsementSession>();
 
         // As Program composes it: the words of MudBlazor come from the resources of the application.
         Services.AddTransient<MudLocalizer, MudUiLocalizer>();

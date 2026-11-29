@@ -34,6 +34,7 @@ public static class DependencyInjection
 
         services.AddScoped<RegisterIssuedPolicy>();
         services.AddScoped<OpenPolicy>();
+        services.AddScoped<PreviewEndorsement>();
         services.AddScoped<ApplyEndorsement>();
         services.AddScoped<CancelPolicy>();
         services.AddScoped<ReadOverview>();

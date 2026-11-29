@@ -69,6 +69,27 @@
   <data name="app.title" xml:space="preserve">
     <value>Pilot Policy Admin</value>
   </data>
+  <data name="cancellation.action" xml:space="preserve">
+    <value>Cancel the policy</value>
+  </data>
+  <data name="cancellation.dialog.body" xml:space="preserve">
+    <value>The cover ends on the day the cancellation is processed, or on the first day of the term when it is processed earlier. The record stays in the registry with its versions and its journal.</value>
+  </data>
+  <data name="cancellation.dialog.confirm" xml:space="preserve">
+    <value>Cancel the policy</value>
+  </data>
+  <data name="cancellation.dialog.dismiss" xml:space="preserve">
+    <value>Keep the policy</value>
+  </data>
+  <data name="cancellation.dialog.title" xml:space="preserve">
+    <value>End the cover</value>
+  </data>
+  <data name="cancellation.reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="cancellation.reasonText" xml:space="preserve">
+    <value>The reason, in words</value>
+  </data>
   <data name="coverage.deductible" xml:space="preserve">
     <value>Deductible</value>
   </data>
@@ -92,6 +113,120 @@
   </data>
   <data name="coverage.selected" xml:space="preserve">
     <value>Selected</value>
+  </data>
+  <data name="endorsement.apply" xml:space="preserve">
+    <value>Apply the change</value>
+  </data>
+  <data name="endorsement.back" xml:space="preserve">
+    <value>Back to the policy</value>
+  </data>
+  <data name="endorsement.body" xml:space="preserve">
+    <value>Choose a policy of the registry, the kind of change and the change itself. The next version is priced as it is edited; nothing is written until the change is confirmed.</value>
+  </data>
+  <data name="endorsement.change.empty" xml:space="preserve">
+    <value>Choose the kind of change first.</value>
+  </data>
+  <data name="endorsement.changeType.hint" xml:space="preserve">
+    <value>One endorsement is one kind of change.</value>
+  </data>
+  <data name="endorsement.confirm.changes" xml:space="preserve">
+    <value>The change that will be written</value>
+  </data>
+  <data name="endorsement.confirm.empty" xml:space="preserve">
+    <value>Nothing is changed yet: go back to the change and edit the policy.</value>
+  </data>
+  <data name="endorsement.coverage.hint" xml:space="preserve">
+    <value>Add a coverage the policy does not carry, or take one out.</value>
+  </data>
+  <data name="endorsement.deductible.hint" xml:space="preserve">
+    <value>The deductible of a coverage. A deductible of a group is chosen for every coverage of the group.</value>
+  </data>
+  <data name="endorsement.driver.add" xml:space="preserve">
+    <value>Add a driver</value>
+  </data>
+  <data name="endorsement.driver.hint" xml:space="preserve">
+    <value>A driver added is a new party of the policy, with a name, an address and a licence. The party that holds another role keeps its place: the change set removes a party, not one of its roles.</value>
+  </data>
+  <data name="endorsement.limit.hint" xml:space="preserve">
+    <value>The limit set of a coverage, as the catalog publishes it.</value>
+  </data>
+  <data name="endorsement.notIssued" xml:space="preserve">
+    <value>Only an issued policy is amended. This one is cancelled and stays in the registry as it is.</value>
+  </data>
+  <data name="endorsement.object.hint" xml:space="preserve">
+    <value>The details of the insured object the line prices from.</value>
+  </data>
+  <data name="endorsement.picker.choose" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="endorsement.picker.empty" xml:space="preserve">
+    <value>The registry holds no issued policy to change.</value>
+  </data>
+  <data name="endorsement.policy.held" xml:space="preserve">
+    <value>The change amends this policy and writes its next version.</value>
+  </data>
+  <data name="endorsement.progress" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="endorsement.premium.change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="endorsement.premium.current" xml:space="preserve">
+    <value>Version {0} today</value>
+  </data>
+  <data name="endorsement.premium.effective" xml:space="preserve">
+    <value>Takes effect {0}</value>
+  </data>
+  <data name="endorsement.premium.empty" xml:space="preserve">
+    <value>The premium of the change appears as soon as the policy has one.</value>
+  </data>
+  <data name="endorsement.premium.next" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="endorsement.premium.title" xml:space="preserve">
+    <value>Premium of the change</value>
+  </data>
+  <data name="endorsement.premium.written" xml:space="preserve">
+    <value>Written after</value>
+  </data>
+  <data name="endorsement.reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="endorsement.reasonText" xml:space="preserve">
+    <value>The reason, in words</value>
+  </data>
+  <data name="endorsement.step.change" xml:space="preserve">
+    <value>The change</value>
+  </data>
+  <data name="endorsement.step.changeType" xml:space="preserve">
+    <value>Kind of change</value>
+  </data>
+  <data name="endorsement.step.confirm" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="endorsement.step.policy" xml:space="preserve">
+    <value>Policy</value>
+  </data>
+  <data name="endorsement.title" xml:space="preserve">
+    <value>Change a policy</value>
+  </data>
+  <data name="endorsement.type.COVERAGE" xml:space="preserve">
+    <value>Coverage</value>
+  </data>
+  <data name="endorsement.type.DEDUCTIBLE" xml:space="preserve">
+    <value>Deductible</value>
+  </data>
+  <data name="endorsement.type.DRIVER" xml:space="preserve">
+    <value>Driver</value>
+  </data>
+  <data name="endorsement.type.INSURED_OBJECT" xml:space="preserve">
+    <value>Insured object</value>
+  </data>
+  <data name="endorsement.type.LIMIT" xml:space="preserve">
+    <value>Limit</value>
+  </data>
+  <data name="endorsement.version" xml:space="preserve">
+    <value>version {0}</value>
   </data>
   <data name="error.answer.coverage_missing" xml:space="preserve">
     <value>An answer requires a coverage that is not selected.</value>
@@ -119,6 +254,12 @@
   </data>
   <data name="error.answer.value_invalid" xml:space="preserve">
     <value>The answer is not a usable value of its type.</value>
+  </data>
+  <data name="error.cancellation.already_cancelled" xml:space="preserve">
+    <value>The policy is already cancelled.</value>
+  </data>
+  <data name="error.cancellation.reason_invalid" xml:space="preserve">
+    <value>The cancellation names a reason it does not carry.</value>
   </data>
   <data name="error.coverage.attribute_mismatch" xml:space="preserve">
     <value>A coverage repeats a category or a scope the catalog does not give it.</value>
@@ -192,6 +333,27 @@
   <data name="error.draft.source_unresolved" xml:space="preserve">
     <value>An answer the premium needs is still missing.</value>
   </data>
+  <data name="error.driver.last_removed" xml:space="preserve">
+    <value>An auto policy keeps at least one driver.</value>
+  </data>
+  <data name="error.endorsement.effective_date_invalid" xml:space="preserve">
+    <value>The change would take effect before the version it follows or outside the term.</value>
+  </data>
+  <data name="error.endorsement.empty" xml:space="preserve">
+    <value>The change names nothing: an endorsement changes at least one thing.</value>
+  </data>
+  <data name="error.endorsement.field_forbidden" xml:space="preserve">
+    <value>The change names another party as the named insured. That identity is fixed at issue.</value>
+  </data>
+  <data name="error.endorsement.item_invalid" xml:space="preserve">
+    <value>The change declares something the two versions do not show, or something the document does not allow for what it changes.</value>
+  </data>
+  <data name="error.endorsement.reason_invalid" xml:space="preserve">
+    <value>Another reason needs the text that explains it.</value>
+  </data>
+  <data name="error.endorsement.version_invalid" xml:space="preserve">
+    <value>The resulting version breaks a rule of an issued policy.</value>
+  </data>
   <data name="error.fallback" xml:space="preserve">
     <value>The application refused the request ({0}).</value>
   </data>
@@ -212,6 +374,9 @@
   </data>
   <data name="error.object.duplicate_vin" xml:space="preserve">
     <value>Two objects of the policy carry the same vehicle identification number.</value>
+  </data>
+  <data name="error.object.last_removed" xml:space="preserve">
+    <value>A policy insures at least one object.</value>
   </data>
   <data name="error.object.missing" xml:space="preserve">
     <value>The policy has no insured object.</value>
@@ -291,8 +456,14 @@
   <data name="error.policy.not_editable" xml:space="preserve">
     <value>The policy is no longer a quote and cannot be changed.</value>
   </data>
+  <data name="error.policy.not_in_force" xml:space="preserve">
+    <value>The day is outside the days the policy covers.</value>
+  </data>
   <data name="error.policy.not_found" xml:space="preserve">
     <value>The entity is not part of the policy.</value>
+  </data>
+  <data name="error.policy.not_issued" xml:space="preserve">
+    <value>Only an issued policy is amended.</value>
   </data>
   <data name="error.policy.policy_number_invalid" xml:space="preserve">
     <value>The policy number does not have the shape of a policy number of this line and year.</value>
@@ -339,8 +510,20 @@
   <data name="error.rating.limit_unknown" xml:space="preserve">
     <value>The limit set is not offered by the coverage.</value>
   </data>
+  <data name="error.registry.catalog_unknown" xml:space="preserve">
+    <value>The line or the catalog version of the policy is not registered in this application.</value>
+  </data>
   <data name="error.storage.unavailable" xml:space="preserve">
     <value>The browser refused to store the draft: its storage is blocked, full or unavailable.</value>
+  </data>
+  <data name="error.transaction.date_invalid" xml:space="preserve">
+    <value>The change is dated before the entry it would follow.</value>
+  </data>
+  <data name="error.version.content_incomplete" xml:space="preserve">
+    <value>The version lacks a party, an object, a coverage or the author of the change.</value>
+  </data>
+  <data name="error.version.effective_date_invalid" xml:space="preserve">
+    <value>The version would take effect outside the term of the policy.</value>
   </data>
   <data name="error.underwriting.declined" xml:space="preserve">
     <value>An answer declines the risk; the policy cannot be bound.</value>
@@ -612,6 +795,9 @@
   <data name="policyDetails.effective" xml:space="preserve">
     <value>Cover from</value>
   </data>
+  <data name="policyDetails.endorse" xml:space="preserve">
+    <value>Change the policy</value>
+  </data>
   <data name="policyDetails.expiration" xml:space="preserve">
     <value>Cover to</value>
   </data>
@@ -767,6 +953,18 @@
   </data>
   <data name="reading.TERM_ENDED" xml:space="preserve">
     <value>Term ended</value>
+  </data>
+  <data name="reason.DATA_CORRECTION" xml:space="preserve">
+    <value>A correction of the record</value>
+  </data>
+  <data name="reason.INSURED_REQUEST" xml:space="preserve">
+    <value>At the insured's request</value>
+  </data>
+  <data name="reason.OTHER" xml:space="preserve">
+    <value>Another reason</value>
+  </data>
+  <data name="reason.UNDERWRITER" xml:space="preserve">
+    <value>By the underwriter</value>
   </data>
   <data name="registry.body" xml:space="preserve">
     <value>Every issued policy of every line. Open a policy to see its details and its journal.</value>

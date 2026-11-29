@@ -21,6 +21,11 @@
                    StartIcon="@Icons.Material.Filled.ListAlt"
                    OnClick="GoRegistry"
                    data-testid="nav-registry">@Ui["app.registry"]</MudButton>
+        <MudButton Variant="Variant.Text"
+                   Color="Color.Inherit"
+                   StartIcon="@Icons.Material.Filled.Edit"
+                   OnClick="GoEndorse"
+                   data-testid="nav-endorse">@Ui["endorsement.title"]</MudButton>
         <LanguageSwitch />
         <ThemeToggle />
     </MudAppBar>
@@ -39,6 +44,9 @@
     private void GoOverview() => Navigation.NavigateTo($"{Navigation.BaseUri}overview");
 
     private void GoRegistry() => Navigation.NavigateTo($"{Navigation.BaseUri}registry");
+
+    /// <summary>Opens the wizard on the choice of a policy, for a reader who has not found one yet.</summary>
+    private void GoEndorse() => Navigation.NavigateTo($"{Navigation.BaseUri}endorse");
 
     protected override void OnInitialized()
     {

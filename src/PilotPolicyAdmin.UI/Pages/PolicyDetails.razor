@@ -1,6 +1,7 @@
 @page "/registry/{PolicyId:guid}"
 @inherits LocalizedComponent
 @inject OpenPolicy Open
+@inject IDialogService Dialogs
 @inject NavigationManager Navigation
 
 <PageTitle>@Ui["policyDetails.title"]</PageTitle>
@@ -11,6 +12,20 @@
                StartIcon="@Icons.Material.Filled.ArrowBack"
                OnClick="BackToRegistry"
                data-testid="details-back">@Ui["registry.title"]</MudButton>
+
+    @if (_policy is { } policy && policy.Aggregate.Policy.Status == PolicyStatus.Issued)
+    {
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Edit"
+                   OnClick="Endorse"
+                   data-testid="details-endorse">@Ui["policyDetails.endorse"]</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Error"
+                   StartIcon="@Icons.Material.Filled.Block"
+                   OnClick="CancelAsync"
+                   data-testid="details-cancel">@Ui["cancellation.action"]</MudButton>
+    }
 </div>
 
 @if (_failure is { } failure)
@@ -117,7 +132,10 @@ else
     private OpenedPolicy? _policy;
     private Error? _failure;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    /// <summary>Opens the policy of the route, as the page reads it.</summary>
+    private async Task LoadAsync()
     {
         Result<OpenedPolicy> opened = await Open.ExecuteAsync(PolicyId);
 
@@ -126,6 +144,31 @@ else
     }
 
     private void BackToRegistry() => Navigation.NavigateTo($"{Navigation.BaseUri}registry");
+
+    /// <summary>Opens the wizard that writes the next version of this policy.</summary>
+    private void Endorse() => Navigation.NavigateTo($"{Navigation.BaseUri}registry/{PolicyId:D}/endorse");
+
+    /// <summary>Ends the cover of the policy, and reads the record again as it is after the cancellation.</summary>
+    /// <remarks>
+    /// The dialog calls the use case and answers with the cancelled policy: the page a reader is left on then
+    /// shows the status, the last entry of the journal and the refund the policy carries, instead of the state
+    /// it had a moment ago.
+    /// </remarks>
+    private async Task CancelAsync()
+    {
+        DialogParameters parameters = new()
+        {
+            [nameof(CancelPolicyDialog.PolicyId)] = PolicyId,
+        };
+
+        IDialogReference dialog = await Dialogs.ShowAsync<CancelPolicyDialog>(Ui["cancellation.dialog.title"], parameters);
+        DialogResult? result = await dialog.Result;
+
+        if (result is { Canceled: false })
+        {
+            await LoadAsync();
+        }
+    }
 
     private string InsuredName => _policy?.CurrentVersion.Content.Parties
         .FirstOrDefault(party => party.Roles.HasFlag(PartyRoles.NamedInsured)) is { } insured

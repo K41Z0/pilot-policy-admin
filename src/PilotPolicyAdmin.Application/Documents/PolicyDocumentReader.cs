@@ -413,9 +413,22 @@ internal static class PolicyDocumentReader
             ObjectId = source.ObjectId,
             PartyId = source.PartyId,
             Value = value.Value,
-            AnsweredAt = source.AnsweredAt,
+            AnsweredAt = MomentRecorded(source.AnsweredAt),
         });
     }
+
+    /// <summary>
+    /// The moment an answer was given, or <see langword="null"/> when the file records none.
+    /// </summary>
+    /// <remarks>
+    /// The document declares a moment for every answer (§ schema <c>answeredAt</c>, required), so a content
+    /// whose answer carries none — a seeded policy, or any content built without a clock — writes the default
+    /// moment. Reading that back as a moment would date every such answer to year 1, and the age of a driver
+    /// counted from it falls in no band the catalog prices. The file cannot say "not recorded"; the model can,
+    /// and this is where the two meet.
+    /// </remarks>
+    private static DateTimeOffset? MomentRecorded(DateTimeOffset answeredAt) =>
+        answeredAt == default ? null : answeredAt;
 
     /// <summary>The answer as the type of its question names it.</summary>
     private static Result<UnderwritingValue> Value(JsonNode value, AnswerType answerType, string questionCode) =>

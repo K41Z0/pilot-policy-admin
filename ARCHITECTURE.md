@@ -474,6 +474,7 @@ use cases nor the components change.
 | `RegisterIssuedPolicy` | the issued draft, a description, an author | the registry record | `policy.not_issued`, `registry.catalog_unknown`, a phase-1 finding, `policy.number_duplicate` |
 | `OpenPolicy` | a `policyId` | `OpenedPolicy`: the aggregate, the reading of the day, the premium figures | `policy.not_found` |
 | `ApplyEndorsement` | a `policyId` and an `EndorsementRequest` | the policy after the change | `policy.not_found`, `policy.not_issued`, `endorsement.*`, `driver.last_removed`, `object.last_removed`, a phase-1 finding |
+| `PreviewEndorsement` | a `policyId` and an `EndorsementRequest` | `EndorsementPreview`: the next version, its effective date, its premium and the change it would record | the findings of `ApplyEndorsement` |
 | `CancelPolicy` | a `policyId`, a reason and its text, a description, an author | the cancelled policy | `policy.not_found`, `policy.status_invalid`, `cancellation.*`, `policy.not_in_force` |
 | `ReadOverview` | a `PolicyRegistryQuery` | `RegistryOverview`: page, aggregates, last entries | the failure of the store |
 
@@ -487,6 +488,11 @@ content as the issued draft it describes (`PolicyContent.ToDraft`) and validates
 it prices the whole resulting version through `IRatingService` at the pinned catalog version; and it lets
 the aggregate write the version and the entry. A finding stops the whole batch — there is no draft
 endorsement to come back to.
+
+`PreviewEndorsement` is that evaluation without its ending: it stops before the store and answers the state
+the change would produce, so the amount a wizard shows while a reader edits is the amount the journal records
+after they confirm. The two use cases share one evaluator (`EndorsementEvaluator`), which is why a preview
+cannot price a change the apply would refuse — a second pricing path would be a second answer.
 
 `RegisterIssuedPolicy` is the bridge between the phases and the only way a policy enters the registry: the
 draft is issued by `IssuePolicy`, the content is priced one last time so the stored premium is the engine's

@@ -1,0 +1,323 @@
+@inherits LocalizedComponent
+@inject EndorsementSession Session
+@inject PolicyText Policy
+
+@if (Session.Line is not { } line || Session.Content is not { } content)
+{
+    <MudAlert Severity="Severity.Info" data-testid="change-empty">@Ui["endorsement.change.empty"]</MudAlert>
+}
+else
+{
+    switch (Session.ChangeType)
+    {
+        case EndorsementChangeType.Coverage:
+            <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["endorsement.coverage.hint"]</MudText>
+            <MudGrid Spacing="2">
+                @foreach (CoverageDefinition definition in line.Coverages)
+                {
+                    <MudItem xs="12" md="6" xl="4">
+                        <MudButton Variant="@(Selected(definition.Code) ? Variant.Filled : Variant.Outlined)"
+                                   Color="@(Selected(definition.Code) ? Color.Primary : Color.Default)"
+                                   FullWidth="true"
+                                   Class="coverage-toggle"
+                                   OnClick="@(() => Toggle(definition.Code))"
+                                   data-testid="@($"coverage-{definition.Code}")">
+                            @Ui.Coverage(definition.Code)
+                            @if (definition.Mandatory)
+                            {
+                                <span class="coverage-mandatory">@Ui["coverage.mandatory"]</span>
+                            }
+                        </MudButton>
+                    </MudItem>
+                }
+            </MudGrid>
+            break;
+
+        case EndorsementChangeType.Limit:
+            <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["endorsement.limit.hint"]</MudText>
+            @foreach (Coverage coverage in Session.LimitedCoverages())
+            {
+                CoverageDefinition? definition = line.FindCoverage(coverage.Code);
+                if (definition is null)
+                {
+                    continue;
+                }
+
+                <MudText Typo="Typo.subtitle2" Class="mt-4">@Ui.Coverage(coverage.Code)</MudText>
+                <MudStack Row="true" Spacing="1" Class="option-row">
+                    @foreach (LimitSet set in definition.LimitSets)
+                    {
+                        <MudButton Variant="@(CurrentLimitKey(definition, coverage) == set.Key ? Variant.Filled : Variant.Outlined)"
+                                   Color="@(CurrentLimitKey(definition, coverage) == set.Key ? Color.Primary : Color.Default)"
+                                   Size="Size.Small"
+                                   OnClick="@(() => ChangeLimit(coverage.CoverageId, set.Key))"
+                                   data-testid="@($"limit-{coverage.Code}-{set.Key}")">@Policy.LimitSet(set, Session.Currency)</MudButton>
+                    }
+                </MudStack>
+            }
+            break;
+
+        case EndorsementChangeType.Deductible:
+            <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["endorsement.deductible.hint"]</MudText>
+            @foreach (Coverage coverage in Session.DeductibleCoverages())
+            {
+                CoverageDefinition? definition = line.FindCoverage(coverage.Code);
+                if (definition is null)
+                {
+                    continue;
+                }
+
+                <MudText Typo="Typo.subtitle2" Class="mt-4">@Ui.Coverage(coverage.Code)</MudText>
+                <MudStack Row="true" Spacing="1" Class="option-row">
+                    @for (int index = 0; index < definition.Deductibles.Count; index++)
+                    {
+                        DeductibleOption option = definition.Deductibles[index];
+                        <MudButton Variant="@(IsCurrent(coverage, option) ? Variant.Filled : Variant.Outlined)"
+                                   Color="@(IsCurrent(coverage, option) ? Color.Primary : Color.Default)"
+                                   Size="Size.Small"
+                                   OnClick="@(() => ChangeDeductible(coverage.CoverageId, option))"
+                                   data-testid="@($"deductible-{coverage.Code}-{index}")">@Policy.DeductibleOption(option, Session.Currency)</MudButton>
+                    }
+                </MudStack>
+            }
+            break;
+
+        case EndorsementChangeType.Driver:
+            <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["endorsement.driver.hint"]</MudText>
+            <MudSimpleTable Dense="true" data-testid="driver-table">
+                <thead>
+                    <tr>
+                        <th>@Ui["field.fullName"]</th>
+                        <th>@Ui["field.dateOfBirth"]</th>
+                        <th>@Ui["field.licenceNumber"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (Party driver in Session.Drivers())
+                    {
+                        <tr data-testid="@($"driver-row-{driver.PartyId}")">
+                            <td>@(driver.FullName ?? Ui["value.notSet"])</td>
+                            <td>@(driver.DateOfBirth is { } birth ? Ui.Date(birth) : Ui["value.notSet"])</td>
+                            <td>@(driver.LicenseNumber ?? Ui["value.notSet"])</td>
+                            <td>
+                                <MudButton Color="Color.Error"
+                                           Variant="Variant.Text"
+                                           Size="Size.Small"
+                                           Disabled="@(!EndorsementSession.CanRemoveDriver(driver))"
+                                           OnClick="@(() => RemoveDriver(driver.PartyId))"
+                                           data-testid="@($"remove-driver-{driver.PartyId}")">@Ui["action.remove"]</MudButton>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+
+            <MudText Typo="Typo.subtitle2" Class="mt-4">@Ui["endorsement.driver.add"]</MudText>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" md="6">
+                    <MudTextField Label="@Ui["field.fullName"]" @bind-Value="_fullName" @bind-Value:after="StateHasChanged" data-testid="driver-full-name" />
+                </MudItem>
+                <MudItem xs="12" md="6">
+                    <MudTextField Label="@Ui["field.identifier"]" @bind-Value="_identifier" @bind-Value:after="StateHasChanged" data-testid="driver-identifier" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <DateField Label="@Ui["field.dateOfBirth"]" Value="_dateOfBirth" ValueChanged="OnDateOfBirth" TestId="driver-date-of-birth" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudTextField Label="@Ui["field.licenceNumber"]" @bind-Value="_licenceNumber" @bind-Value:after="StateHasChanged" data-testid="driver-licence-number" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <DateField Label="@Ui["field.licenceSince"]" Value="_licenceSince" ValueChanged="OnLicenceSince" TestId="driver-licence-since" />
+                </MudItem>
+                <MudItem xs="12" md="6">
+                    <MudTextField Label="@Ui["field.country"]" @bind-Value="_country" @bind-Value:after="StateHasChanged" data-testid="driver-address-country" />
+                </MudItem>
+                <MudItem xs="12" md="6">
+                    <MudTextField Label="@Ui["field.city"]" @bind-Value="_city" @bind-Value:after="StateHasChanged" data-testid="driver-address-city" />
+                </MudItem>
+                <MudItem xs="12" md="8">
+                    <MudTextField Label="@Ui["field.street"]" @bind-Value="_street" @bind-Value:after="StateHasChanged" data-testid="driver-address-street" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudTextField Label="@Ui["field.postalCode"]" @bind-Value="_postalCode" @bind-Value:after="StateHasChanged" data-testid="driver-address-postal-code" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.PersonAdd"
+                               Disabled="@(!CanAddDriver)"
+                               OnClick="AddDriverAsync"
+                               data-testid="driver-add">@Ui["action.add"]</MudButton>
+                </MudItem>
+            </MudGrid>
+            break;
+
+        case EndorsementChangeType.InsuredObject:
+            <MudText Typo="Typo.body2" Class="mud-text-secondary" GutterBottom="true">@Ui["endorsement.object.hint"]</MudText>
+            @foreach (InsuredObject insuredObject in content.Objects)
+            {
+                <MudText Typo="Typo.subtitle2" Class="mt-4" data-testid="@($"object-{insuredObject.ObjectId}")">
+                    @Ui[insuredObject.ObjectType switch
+                    {
+                        InsuredObjectType.Vehicle => "field.vehicle",
+                        InsuredObjectType.PropertyLocation => "field.property",
+                        _ => "field.trip",
+                    }]
+                </MudText>
+                <MudGrid Spacing="2">
+                    @switch (insuredObject)
+                    {
+                        case Vehicle vehicle:
+                            <MudItem xs="12" md="4">
+                                <MudNumericField T="decimal?"
+                                                 Label="@Ui["field.costNew"]"
+                                                 Value="@vehicle.CostNew"
+                                                 ValueChanged="@(value => ChangeObject(vehicle with { CostNew = value }))"
+                                                 Min="0"
+                                                 Immediate="true"
+                                                 data-testid="object-cost-new" />
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudNumericField T="int?"
+                                                 Label="@Ui["field.year"]"
+                                                 Value="@vehicle.Year"
+                                                 ValueChanged="@(value => ChangeObject(vehicle with { Year = value }))"
+                                                 Min="1950"
+                                                 Max="2100"
+                                                 Immediate="true"
+                                                 data-testid="object-year" />
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudNumericField T="int?"
+                                                 Label="@Ui["field.annualMileage"]"
+                                                 Value="@vehicle.AnnualMileage"
+                                                 ValueChanged="@(value => ChangeObject(vehicle with { AnnualMileage = value }))"
+                                                 Min="0"
+                                                 Immediate="true"
+                                                 data-testid="object-annual-mileage" />
+                            </MudItem>
+                            break;
+
+                        case PropertyLocation location:
+                            <MudItem xs="12" md="4">
+                                <MudNumericField T="int?"
+                                                 Label="@Ui["field.protectionClass"]"
+                                                 Value="@location.ProtectionClass"
+                                                 ValueChanged="@(value => ChangeObject(location with { ProtectionClass = value }))"
+                                                 Min="1"
+                                                 Max="10"
+                                                 Immediate="true"
+                                                 data-testid="object-protection-class" />
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudNumericField T="decimal?"
+                                                 Label="@Ui["field.replacementCost"]"
+                                                 Value="@location.ReplacementCost"
+                                                 ValueChanged="@(value => ChangeObject(location with { ReplacementCost = value }))"
+                                                 Min="0"
+                                                 Immediate="true"
+                                                 data-testid="object-replacement-cost" />
+                            </MudItem>
+                            break;
+
+                        case Trip trip:
+                            <MudItem xs="12" md="4">
+                                <MudNumericField T="decimal?"
+                                                 Label="@Ui["field.tripCost"]"
+                                                 Value="@trip.TripCost"
+                                                 ValueChanged="@(value => ChangeObject(trip with { TripCost = value }))"
+                                                 Min="0"
+                                                 Immediate="true"
+                                                 data-testid="object-trip-cost" />
+                            </MudItem>
+                            break;
+                    }
+                </MudGrid>
+            }
+            break;
+    }
+}
+
+@code {
+    private string? _fullName;
+    private string? _identifier;
+    private DateOnly? _dateOfBirth;
+    private string? _licenceNumber;
+    private DateOnly? _licenceSince;
+    private string _country = "LV";
+    private string? _city;
+    private string? _street;
+    private string? _postalCode;
+
+    private bool CanAddDriver =>
+        !string.IsNullOrWhiteSpace(_fullName)
+        && !string.IsNullOrWhiteSpace(_identifier)
+        && _dateOfBirth is not null
+        && _licenceSince is not null
+        && !string.IsNullOrWhiteSpace(_country)
+        && !string.IsNullOrWhiteSpace(_city)
+        && !string.IsNullOrWhiteSpace(_street)
+        && !string.IsNullOrWhiteSpace(_postalCode);
+
+    private bool Selected(string coverageCode) =>
+        Session.Content?.Coverages.Any(coverage =>
+            string.Equals(coverage.Code, coverageCode, StringComparison.Ordinal)) == true;
+
+    /// <summary>The key of the limit set a coverage of the policy came from, or null.</summary>
+    private static string? CurrentLimitKey(CoverageDefinition definition, Coverage coverage) =>
+        LimitSetMatcher.Find(definition, coverage);
+
+    /// <summary>Whether a coverage of the policy carries the deductible of an option of the catalog.</summary>
+    private static bool IsCurrent(Coverage coverage, DeductibleOption option) =>
+        coverage.Deductibles.Count == 1
+        && coverage.Deductibles[0].Type == option.Type
+        && coverage.Deductibles[0].Amount == option.Amount
+        && coverage.Deductibles[0].Basis == option.Basis
+        && string.Equals(coverage.Deductibles[0].Group, option.Group, StringComparison.Ordinal);
+
+    private Task Toggle(string coverageCode) => Session.ToggleCoverageAsync(coverageCode);
+
+    private Task ChangeLimit(Guid coverageId, string limitSetKey) => Session.ChangeLimitAsync(coverageId, limitSetKey);
+
+    private Task ChangeDeductible(Guid coverageId, DeductibleOption option) =>
+        Session.ChangeDeductibleAsync(coverageId, option);
+
+    private Task RemoveDriver(Guid partyId) => Session.RemoveDriverAsync(partyId);
+
+    private Task ChangeObject(InsuredObject insuredObject) => Session.ChangeObjectAsync(insuredObject);
+
+    private void OnFieldChanged() => StateHasChanged();
+
+    private void OnDateOfBirth(DateOnly? value) => _dateOfBirth = value;
+
+    private void OnLicenceSince(DateOnly? value) => _licenceSince = value;
+
+    private Task AddDriverAsync()
+    {
+        Party driver = new()
+        {
+            PartyId = Guid.NewGuid(),
+            Type = PartyType.Individual,
+            Roles = PartyRoles.Driver,
+            FullName = _fullName,
+            Identifier = _identifier,
+            DateOfBirth = _dateOfBirth,
+            LicenseNumber = _licenceNumber,
+            LicenseCountry = _country,
+            LicenseSince = _licenceSince,
+            Address = new Address(_country, _city ?? string.Empty, _street ?? string.Empty, _postalCode ?? string.Empty),
+        };
+
+        _fullName = null;
+        _identifier = null;
+        _dateOfBirth = null;
+        _licenceNumber = null;
+        _licenceSince = null;
+        _city = null;
+        _street = null;
+        _postalCode = null;
+
+        return Session.AddDriverAsync(driver);
+    }
+}
