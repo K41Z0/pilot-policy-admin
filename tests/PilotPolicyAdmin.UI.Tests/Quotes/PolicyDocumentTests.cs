@@ -27,7 +27,7 @@ public sealed class PolicyDocumentTests : UiTestContext
         Assert.IsNotNull(session.Report);
         Assert.IsTrue(session.Report.IsValid, string.Join(" ", session.Report.Issues));
         Assert.IsTrue(session.Bind().IsSuccess, session.Failure?.ToString());
-        Assert.IsTrue(session.Issue().IsSuccess, session.Failure?.ToString());
+        Assert.IsTrue(Issue(session).IsSuccess, session.Failure?.ToString());
         Assert.AreEqual(PolicyStatus.Issued, session.Draft!.Status);
 
         string json = session.DocumentJson() ?? throw new AssertFailedException("The issued policy has no document.");
@@ -76,7 +76,7 @@ public sealed class PolicyDocumentTests : UiTestContext
         WizardSession session = Resolve<WizardSession>();
         Complete(session, "LOB_PROPERTY");
         Assert.IsTrue(session.Bind().IsSuccess);
-        Assert.IsTrue(session.Issue().IsSuccess);
+        Assert.IsTrue(Issue(session).IsSuccess);
 
         IRenderedComponent<TestHost> cut = RenderInHost<PolicyPage>();
 

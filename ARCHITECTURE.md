@@ -542,7 +542,10 @@ would break the sum.
   arithmetic, and that is what makes a stored policy a record rather than a picture.
 - How the store lays the file out is the adapter's business. The mock keeps an index of the policies it
   holds and one file per policy under its own keys; a backend keeps rows. Both write the file and both read
-  it through the same two classes.
+  it through the same two classes. On an empty registry the mock also installs the seeded book of
+  `docs/phase2-domain.md` §5 — several policies across the three lines, one amended and one cancelled — and
+  it installs it the way every other policy is written: replayed as an issued draft, priced, registered,
+  endorsed and cancelled through the use cases, so the book cannot drift from the model.
 
 ### 10.6 What a real backend must implement, and what it must not
 

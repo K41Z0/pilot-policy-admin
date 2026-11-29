@@ -4,6 +4,7 @@ using PilotPolicyAdmin.Infrastructure.Mock.DraftStore;
 using PilotPolicyAdmin.Infrastructure.Mock.LineCatalog;
 using PilotPolicyAdmin.Infrastructure.Mock.Rating;
 using PilotPolicyAdmin.Infrastructure.Mock.Registry;
+using PilotPolicyAdmin.Infrastructure.Mock.Registry.Seed;
 using PilotPolicyAdmin.Infrastructure.Mock.Runtime;
 
 namespace PilotPolicyAdmin.Infrastructure.Mock;
@@ -25,6 +26,10 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPolicyNumberGenerator, PolicyNumberGenerator>();
         services.AddSingleton<IPolicyDraftStore, LocalStoragePolicyDraftStore>();
+
+        // The seeded book of the pilot is written once, when the registry is empty, through the same use
+        // cases a reader's policy goes through (docs/phase2-domain.md §5).
+        services.AddScoped<RegistrySeeder>();
 
         // The registry and the journal are two views of one store, so one adapter answers both ports: a
         // second instance over the same keys would be a second way to write a policy twice.

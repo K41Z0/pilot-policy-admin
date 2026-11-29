@@ -1,10 +1,12 @@
 using PilotPolicyAdmin.Application.Abstractions;
 using PilotPolicyAdmin.Application.Documents;
 using PilotPolicyAdmin.Application.Policies;
+using PilotPolicyAdmin.Application.Registry;
 using PilotPolicyAdmin.Domain.Common;
 using PilotPolicyAdmin.Domain.Lines;
 using PilotPolicyAdmin.Domain.Policies;
 using PilotPolicyAdmin.Domain.Rating;
+using PilotPolicyAdmin.Domain.Registry;
 
 namespace PilotPolicyAdmin.UI.Services;
 
@@ -39,6 +41,7 @@ public sealed class WizardSession
     private readonly ValidateDraft _validateDraft;
     private readonly BindPolicy _bindPolicy;
     private readonly IssuePolicy _issuePolicy;
+    private readonly RegisterIssuedPolicy _registerPolicy;
     private readonly SavePolicyDraft _saveDraft;
     private readonly ImportPolicyDocument _importDocument;
     private readonly RestorePolicyDraft _restoreDraft;
@@ -57,6 +60,7 @@ public sealed class WizardSession
         ValidateDraft validateDraft,
         BindPolicy bindPolicy,
         IssuePolicy issuePolicy,
+        RegisterIssuedPolicy registerPolicy,
         SavePolicyDraft saveDraft,
         ImportPolicyDocument importDocument,
         RestorePolicyDraft restoreDraft)
@@ -73,6 +77,7 @@ public sealed class WizardSession
         ArgumentNullException.ThrowIfNull(validateDraft);
         ArgumentNullException.ThrowIfNull(bindPolicy);
         ArgumentNullException.ThrowIfNull(issuePolicy);
+        ArgumentNullException.ThrowIfNull(registerPolicy);
         ArgumentNullException.ThrowIfNull(saveDraft);
         ArgumentNullException.ThrowIfNull(importDocument);
         ArgumentNullException.ThrowIfNull(restoreDraft);
@@ -89,6 +94,7 @@ public sealed class WizardSession
         _validateDraft = validateDraft;
         _bindPolicy = bindPolicy;
         _issuePolicy = issuePolicy;
+        _registerPolicy = registerPolicy;
         _saveDraft = saveDraft;
         _importDocument = importDocument;
         _restoreDraft = restoreDraft;
@@ -248,8 +254,42 @@ public sealed class WizardSession
     /// <summary>Binds the quote.</summary>
     public Result Bind() => Apply(() => _bindPolicy.Execute(Draft!));
 
-    /// <summary>Issues the bound policy.</summary>
-    public Result Issue() => Apply(() => _issuePolicy.Execute(Draft!));
+    /// <summary>
+    /// Issues the bound policy and registers it in the registry: an issued policy is a record of the registry,
+    /// and this is the only way one enters (docs/phase2-domain.md §4.1, §10.3).
+    /// </summary>
+    /// <remarks>
+    /// The two steps are one operation from the reader's side. A draft that is issued but not registered is a
+    /// contract the registry does not hold, so a refused registration is reported as the failure of the issue:
+    /// the number the draft was given stays on the page, and the message says why the registry does not carry
+    /// it. Whatever the storage refuses is the storage's answer and not a silent loss.
+    /// </remarks>
+    /// <returns>Success, or the first reason the policy was not issued or not registered.</returns>
+    public async ValueTask<Result> IssueAsync()
+    {
+        if (Draft is null || Line is null)
+        {
+            Error missing = Error.Of("policy.not_found", "The session holds no draft.");
+            Failure = missing;
+            return Result.Failure(missing);
+        }
+
+        Result issued = _issuePolicy.Execute(Draft);
+        if (issued.IsFailure)
+        {
+            Failure = issued.Error;
+            Refresh();
+            return issued;
+        }
+
+        Result<IssuedPolicy> registered = await _registerPolicy
+            .ExecuteAsync(Draft, RegistryJournalText.NewBusiness, RegistryJournalText.Operator)
+            .ConfigureAwait(false);
+        Failure = registered.Error;
+        Refresh();
+
+        return registered.IsFailure ? Result.Failure(registered.Error!) : Result.Success();
+    }
 
     /// <summary>The document of the draft, or <see langword="null"/> while it cannot be produced.</summary>
     public PolicyDocument? Document()

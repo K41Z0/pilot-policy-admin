@@ -38,7 +38,7 @@ public sealed class DraftPersistenceTests : UiTestContext
         WizardSession session = Resolve<WizardSession>();
         Complete(session, "LOB_PROPERTY");
         Assert.IsTrue(session.Bind().IsSuccess);
-        Assert.IsTrue(session.Issue().IsSuccess);
+        Assert.IsTrue(Issue(session).IsSuccess);
         string document = session.DocumentJson()!;
 
         WizardSession reloaded = NewSession();

@@ -6,6 +6,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using PilotPolicyAdmin.Application;
 using PilotPolicyAdmin.Application.Abstractions;
+using PilotPolicyAdmin.Domain.Common;
 using PilotPolicyAdmin.Infrastructure.Mock;
 using PilotPolicyAdmin.UI.Services;
 
@@ -60,6 +61,21 @@ public abstract class UiTestContext : BunitContext
     /// <summary>Fills the draft of a line with a complete quote, through the use cases the wizard calls.</summary>
     protected static void Complete(WizardSession session, string lobCode) =>
         QuoteFlow.Complete(session, lobCode);
+
+    /// <summary>
+    /// Issues the draft of a session and writes it to the registry, waiting for the write the way the review
+    /// step does.
+    /// </summary>
+    /// <remarks>
+    /// The registry ports are asynchronous (ARCHITECTURE.md §4.16) and the localStorage adapter answers in the
+    /// same turn, so a test of the wizard can wait for it without turning every test of the document into an
+    /// asynchronous one.
+    /// </remarks>
+    protected static Result Issue(WizardSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.IssueAsync().AsTask().GetAwaiter().GetResult();
+    }
 
     /// <summary>Renders a component of the application inside the host that provides its surroundings.</summary>
     protected IRenderedComponent<TestHost> RenderInHost<TComponent>(params (string Name, object? Value)[] parameters)
