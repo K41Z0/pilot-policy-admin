@@ -11,6 +11,11 @@
         <MudIconButton Icon="@Icons.Material.Filled.Policy" OnClick="GoHome" Color="Color.Inherit" Edge="Edge.Start" />
         <MudText Typo="Typo.subtitle1" Class="app-title" data-testid="app-title">@Ui["app.title"]</MudText>
         <MudSpacer />
+        <MudButton Variant="Variant.Text"
+                   Color="Color.Inherit"
+                   StartIcon="@Icons.Material.Filled.ListAlt"
+                   OnClick="GoRegistry"
+                   data-testid="nav-registry">@Ui["app.registry"]</MudButton>
         <LanguageSwitch />
         <ThemeToggle />
     </MudAppBar>
@@ -25,6 +30,8 @@
     private readonly MudTheme _theme = new();
 
     private void GoHome() => Navigation.NavigateTo(Navigation.BaseUri);
+
+    private void GoRegistry() => Navigation.NavigateTo($"{Navigation.BaseUri}registry");
 
     protected override void OnInitialized()
     {

@@ -161,6 +161,68 @@ h1:focus {
     padding-block: 0;
 }
 
+/* The registry: the filter bar, the rows of the book and the policy it opens. */
+.registry-intro {
+    max-width: 60rem;
+}
+
+.registry-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 0.75rem 1rem;
+    margin-block: 1rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-label {
+    font-weight: 600;
+    margin-inline-end: 0.25rem;
+}
+
+.registry-search {
+    flex: 1 1 16rem;
+    max-width: 24rem;
+    margin-inline-start: auto;
+}
+
+.registry-total {
+    display: block;
+    margin-block-end: 0.5rem;
+}
+
+.registry-table .number,
+.registry-table .money,
+.journal-table .number,
+.journal-table .money {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.details-actions {
+    margin-block-end: 0.5rem;
+}
+
+.policy-details td:first-child {
+    width: 14rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.journal-title {
+    margin-block: 1.5rem 0.5rem;
+}
+
+.journal-table td:nth-child(3) {
+    min-width: 18rem;
+}
+
 #blazor-error-ui {
     color-scheme: light only;
     background: lightyellow;
